@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoke fitness RPG</title>
+<meta name="claude:search" content="Stoke is a working concept for a fitness app that plays like a role-playing game. You create a character from a short fitness test, your body stats, your equipment and anything you can't do, then confirm daily quests that change every day to earn XP, level up and grow your stats, and pass a hard exam to climb each rank from E to S. It also logs food, water and weight and nudges you to drink, eat and move. A watch, a phone and a web character sheet stay in sync on a dark page that warms from indigo to white-hot. Also known as a gamified workout tracker prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<style>
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --hot { syntax: '<color>'; inherits: true; initial-value: #a3246f; }
+@property --glow { syntax: '<color>'; inherits: true; initial-value: rgba(163,36,111,.3); }
+
+:root{
+  /* Layout: three live devices in one row, ordered wrist, pocket, desk, all driven by one state.
+     One bold idea: thermal colour is data. The interface warms from indigo to white-hot as today's quests fill.
+     Thermal is reserved for today's effort; long-term numbers (XP, stats) stay in ink. Single dark theme by choice. */
+  --void:#130a2a;      /* page */
+  --screen:#1b113a;    /* device screens */
+  --raise:#28194b;     /* raised controls */
+  --ink:#f4eeff;       /* text, XP, primary controls */
+  --mute:#ab9dcc;      /* secondary text */
+  --line:rgba(244,238,255,.13);
+  --cold:#2e1a5c;      /* empty track, the cold end */
+  --t1:#5c1d82; --t2:#a3246f; --t3:#e04a3d; --t4:#f98f1f; --t5:#fbd24a; --t6:#fff3bf;
+  --thermal:linear-gradient(90deg,var(--t1) 0%,var(--t2) 28%,var(--t3) 52%,var(--t4) 72%,var(--t5) 90%,var(--t6) 100%);
+  --ember:#1f0a13;     /* text on hot surfaces */
+  --heat-pct:50%;
+  --display:'Dela Gothic One','Arial Black','Hiragino Kaku Gothic StdN',Impact,sans-serif;
+  --body:'Instrument Sans','Avenir Next','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+  transition:--hot .6s, --glow .6s;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--void);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(95% 70% at 50% 122%,var(--glow) 0%,transparent 72%),
+    radial-gradient(55% 45% at 4% -12%,rgba(92,29,130,.38),transparent 70%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- top ---------- */
+.top{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;max-width:1380px;margin:0 auto;padding:20px 24px 0}
+.brand{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 30px;min-width:0}
+.mark{position:relative;display:inline-block;font:400 clamp(44px,5.4vw,66px)/.92 var(--display);letter-spacing:-.02em}
+.mark-base{color:transparent;-webkit-text-stroke:1.5px var(--mute)}
+.mark-fill{position:absolute;left:0;top:0;background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent;clip-path:inset(-10% calc(100% - var(--heat-pct)) -10% 0);transition:clip-path .5s ease-out}
+.pitch{max-width:44ch;color:var(--mute);padding-bottom:6px;text-wrap:pretty}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:6px}
+.note{color:var(--mute);font-size:13px;margin-right:4px}
+.btn{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--void);border-color:var(--ink)}
+.btn.primary:hover{background:#fff}
+claude-share,claude-comment,claude-people{--claude-color:var(--ink);--claude-background:transparent;--claude-radius:999px;--claude-height:42px;--claude-font-family:var(--body)}
+claude-share:not(:defined),claude-comment:not(:defined),claude-people:not(:defined){display:none}
+
+/* ---------- stage ---------- */
+.stage{position:relative;z-index:1;display:grid;grid-template-columns:240px 316px minmax(0,700px);justify-content:center;align-items:center;gap:32px 56px;max-width:1380px;margin:0 auto;padding:18px 24px 18px}
+.dev{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.dev-web{align-items:stretch}
+.cap{max-width:31ch;text-align:center;color:var(--mute);font-size:13px;text-wrap:balance}
+.dev-web .cap{align-self:center}
+.cap b{color:var(--ink);font-weight:600}
+.wire{position:absolute;z-index:0;height:2px;background:var(--line);pointer-events:none}
+.wire i{position:absolute;top:-3px;left:0;width:54px;height:8px;margin-left:-27px;border-radius:8px;background:radial-gradient(closest-side,var(--t6),var(--hot) 60%,transparent);filter:blur(1px)}
+.fine{position:relative;z-index:1;max-width:1380px;margin:0 auto;padding:0 24px 36px;color:var(--mute);font-size:13px;text-align:center}
+
+.scr{position:relative;background:var(--screen);overflow:hidden}
+.flash{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 60%,#fff 0%,var(--t5) 38%,var(--t3) 85%)}
+.is-flash>.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+.pop{animation:pop .6s cubic-bezier(.2,.9,.2,1)}
+
+/* shared bars: the gradient spans the whole track and the fill reveals it, like a thermometer */
+.bar{position:relative;display:block;height:8px;border-radius:99px;background:var(--cold);overflow:hidden}
+.bar>i{position:absolute;inset:0;background:var(--thermal);clip-path:inset(0 calc(100% - var(--w,0%)) 0 0);transition:clip-path .25s ease-out}
+.bar.xp{background:rgba(244,238,255,.14)}
+.bar.xp>i{background:var(--ink)}
+.bar.stat{height:6px;background:rgba(244,238,255,.1)}
+.bar.stat>i{background:var(--mute)}
+
+/* ---------- watch ---------- */
+.watch{display:flex;flex-direction:column;align-items:center}
+.band{width:136px;height:50px;background:linear-gradient(#22154a,#170d33);border:1px solid var(--line)}
+.band.top-b{border-radius:20px 20px 0 0;margin-bottom:-8px}
+.band.bot-b{border-radius:0 0 20px 20px;margin-top:-8px;background:linear-gradient(#170d33,#22154a)}
+.watch-body{position:relative;z-index:1;width:228px;height:272px;padding:12px;border-radius:62px;background:#0c0619;border:1px solid rgba(244,238,255,.24);box-shadow:0 34px 60px -24px rgba(0,0,0,.75)}
+.crown{position:absolute;right:-10px;top:78px;width:11px;height:46px;padding:0;border-radius:5px;border:1px solid rgba(244,238,255,.3);background:repeating-linear-gradient(#3a2867 0 2px,#22154a 2px 5px)}
+.crown:hover{border-color:var(--ink)}
+.w-screen{width:100%;height:100%;border-radius:50px;padding:18px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.w-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;height:16px;padding:0 10px;font-size:12px;font-weight:600}
+.w-top span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-top>*{flex:none}
+.w-top span:first-child{flex:0 1 auto}
+.w-top span:last-child{color:var(--mute);font-weight:500}
+.ring{--p:0;position:relative;flex:none;width:122px;height:122px;transition:--p .3s ease-out}
+.ring::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent calc(var(--p)*1%),var(--cold) 0),conic-gradient(from 0deg,var(--t1),var(--t2) 28%,var(--t3) 52%,var(--t4) 72%,var(--t5) 90%,var(--t6));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px))}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ring-n{font:400 38px/1 var(--display);letter-spacing:-.02em}
+.ring-n.long{font-size:27px}
+.ring-of{font-size:11px;color:var(--mute)}
+.w-slot{display:flex;align-items:center;justify-content:center;width:100%;height:24px}
+.segs{display:flex;gap:6px}
+.seg{position:relative;width:36px;height:24px;padding:0;border:0;background:none;border-radius:6px}
+.seg i{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:var(--cold);overflow:hidden}
+.seg i::after{content:'';position:absolute;inset:0;background:var(--thermal);clip-path:inset(0 calc(100% - var(--w,0%)) 0 0)}
+.seg[aria-selected="true"]::before{content:'';position:absolute;left:14px;top:1px;width:8px;height:4px;border-radius:2px;background:var(--ink)}
+#wWave{width:172px;height:24px}
+.w-btns{display:flex;gap:8px;width:100%;margin-top:auto}
+.wb{flex:1 1 0;min-width:0;height:34px;padding:0;border-radius:17px;border:1px solid var(--line);background:var(--raise);font-weight:600;font-size:13px}
+.wb:hover:not(:disabled){border-color:var(--ink)}
+.wb:disabled{opacity:.45}
+.wb.solid{flex:1.3 1 0;background:var(--ink);color:var(--void);border-color:var(--ink)}
+.w-done{width:100%;margin-top:auto;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.3;color:var(--mute);text-align:center}
+.w-done b{color:var(--ink);font-weight:600;font-size:12px}
+.hotface{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ember);background:linear-gradient(180deg,var(--t5) 0%,var(--t4) 48%,var(--t3) 100%)}
+.w-level{gap:2px;font-weight:600;font-size:13px}
+.w-level b{font:400 84px/1 var(--display);letter-spacing:-.03em}
+
+/* ---------- phone ---------- */
+.phone{width:316px;max-width:100%;height:744px;padding:9px;border-radius:50px;background:#0c0619;border:1px solid rgba(244,238,255,.24);box-shadow:0 44px 80px -34px rgba(0,0,0,.85)}
+.p-screen{height:100%;border-radius:42px;display:flex;flex-direction:column}
+.p-status{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:12px;font-weight:600}
+.p-status span:last-child{color:var(--mute);font-weight:500}
+.p-view{flex:1;min-height:0;overflow-y:auto;padding:12px 18px 10px;display:flex;flex-direction:column;gap:12px}
+.p-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lv{display:flex;align-items:baseline;gap:8px;min-width:0}
+.lv span{font-size:13px;color:var(--mute)}
+.lv b{font:400 68px/.9 var(--display);letter-spacing:-.03em;display:inline-block;transform-origin:left bottom}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0;text-align:right;padding-bottom:4px}
+.who-name{font-weight:600;font-size:16px;max-width:130px;overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:none;font-size:12px;font-weight:600;white-space:nowrap}
+.chip:hover{border-color:var(--ink)}
+.chip.hot{background:var(--ink);color:var(--void);border-color:var(--ink)}
+.p-exam{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;gap:14px;padding:46px 18px 18px;background:var(--screen);overflow-y:auto;animation:sheet .35s cubic-bezier(.2,.9,.2,1)}
+.pe-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pe-head h2{font:400 24px/1.1 var(--display)}
+.pe-lead{font-size:13px;color:var(--mute);text-wrap:pretty}
+.pe-list{display:flex;flex-direction:column;gap:8px}
+.pe-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:8px 10px 8px 12px;border-radius:16px;background:rgba(244,238,255,.045);font-size:13px;line-height:1.35}
+.pe-list li.is-done{color:var(--mute)}
+.pe-list b{font-weight:600;white-space:nowrap}
+.pe-list .q-add{width:68px}
+.pe-list li.pe-task{align-items:start}
+.pe-list li.is-miss{outline:1px solid var(--ink)}
+.pe-list li>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pe-link{padding:0;border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.pe-link:hover{color:var(--ink)}
+.pe-short{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px 8px;margin-top:4px}
+.pe-short label{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.pe-short input{min-width:0;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(244,238,255,.05);font-size:14px;-moz-appearance:textfield;appearance:textfield}
+.pe-short input::-webkit-outer-spin-button,.pe-short input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pe-short input:focus{border-color:var(--ink);outline:0}
+.focus{padding:10px 12px;border-radius:14px;border:1px solid var(--ink);font-size:13px;line-height:1.4;color:var(--ink)}
+.stats li.is-focus{outline:1px solid var(--ink);outline-offset:3px;border-radius:10px}
+.stats li.is-focus>span:first-child{font-weight:700}
+.pe-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.pe-foot .btn{width:100%;height:44px}
+.pe-foot p{font-size:12px;color:var(--mute)}
+.w-exam{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:20px 18px 16px;background:var(--screen);text-align:center;font-size:12px;font-weight:600}
+.w-exam b{font:400 44px/1.05 var(--display)}
+.w-exam p{min-height:29px;font-size:11px;font-weight:400;line-height:1.3;color:var(--mute)}
+.w-exam .wb{flex:none;width:100%;margin-top:6px}
+.who small{font-size:12px;color:var(--mute)}
+.xp-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;color:var(--mute)}
+.xp-meta span:first-child{color:var(--ink)}
+.p-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:8px 6px;border-radius:14px;border:1px solid var(--line);background:none;text-align:center}
+.p-strip:hover{border-color:var(--mute)}
+.p-strip .cell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.bar.stat.mini{width:68%;height:3px;margin-top:4px}
+.p-strip b{font-size:16px;font-weight:600;line-height:1.2}
+.p-strip small{font-size:11px;font-stretch:85%;line-height:1.2;color:var(--mute)}
+.p-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:2px}
+.p-sec h2{font-size:15px;font-weight:600}
+.p-sec span{font-size:12px;color:var(--mute)}
+.quests{display:flex;flex-direction:column;gap:8px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:12px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(244,238,255,.045);border:1px solid transparent}
+.q.is-active{border-color:var(--line)}
+.q-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-bottom:8px}
+.q-name{font-weight:600;font-size:14px;white-space:nowrap}
+.q-count{font-size:12px;color:var(--mute);white-space:nowrap}
+.q.is-done .q-count{color:var(--ink)}
+.q-add{height:40px;padding:0;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--void);font-weight:700;font-size:13px}
+.q-add:hover:not(:disabled){background:#fff}
+.q-add.alt{background:var(--raise);color:var(--ink);border-color:var(--line)}
+.q-add.alt:hover:not(:disabled){background:var(--raise);border-color:var(--ink)}
+.q-add:disabled{background:transparent;color:var(--mute);border-color:var(--line);font-weight:600}
+.p-tabs button.has-dot::after{content:'';display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--ink);vertical-align:middle}
+.w-nudge{height:18px;padding:0 8px;border:0;border-radius:9px;background:var(--ink);color:var(--void);font-size:11px;font-weight:700;line-height:18px;white-space:nowrap}
+.nudges{display:flex;flex-direction:column;gap:8px}
+.nudges li{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:12px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(244,238,255,.045);border:1px solid transparent}
+.nudges li.is-due{border-color:var(--ink)}
+.nudges b{display:block;font-size:14px;font-weight:600}
+.nudges span{display:block;font-size:12px;line-height:1.35;color:var(--mute)}
+.nudges li.is-due span{color:var(--ink)}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:8px}
+.inline input{min-width:0;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(244,238,255,.05);font-size:14px;-moz-appearance:textfield;appearance:textfield}
+.inline input::-webkit-outer-spin-button,.inline input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.inline input:focus{border-color:var(--ink);outline:0}
+.foods{display:flex;flex-direction:column;gap:6px}
+.foods li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.35}
+.foods time{color:var(--mute);white-space:nowrap}
+.foods li>span:only-child{grid-column:1/-1;color:var(--mute)}
+.x-tabs{display:flex;gap:4px;margin-left:8px}
+.x-tabs button{height:24px;padding:0 10px;border:0;border-radius:6px;background:none;font-size:12px;color:var(--mute)}
+.x-tabs button:hover{color:var(--ink)}
+.x-tabs button[aria-selected="true"]{background:rgba(244,238,255,.1);color:var(--ink)}
+.x-grid.x-body{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none}
+.x-body .btn{margin-top:12px}
+.x-body .log li>span:only-child{grid-column:1/-1}
+.meta{font-size:12px;color:var(--mute)}
+#xWeight{display:block;width:100%;height:auto;max-height:130px;margin-bottom:8px}
+#xWeight text{font:500 11px var(--body);fill:var(--mute)}
+.tot li span small{display:block;font-size:11px;line-height:1.2;color:var(--mute)}
+.rest{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+.p-foot{font-size:12px;color:var(--mute);text-wrap:pretty}
+.p-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:0 18px 10px}
+.p-tabs button{position:relative;height:46px;border:0;background:none;font-size:13px;font-weight:600;color:var(--mute)}
+.p-tabs button[aria-selected="true"]{color:var(--ink)}
+.p-tabs button[aria-selected="true"]::before{content:'';position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--ink)}
+.c-head{display:flex;align-items:center;gap:14px}
+.rank{display:grid;place-items:center;align-content:center;flex:none;width:76px;height:76px;border-radius:20px;background:var(--raise);font-size:11px;color:var(--mute);line-height:1.1}
+.rank b{font:400 42px/1 var(--display);color:var(--ink);display:inline-block}
+.c-id{min-width:0}
+.c-id div:first-child{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.c-id div:last-child{font-size:13px;color:var(--mute)}
+.points{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--ink);color:var(--void);font-size:13px;font-weight:600}
+.stats{display:flex;flex-direction:column;gap:2px}
+.stats li{display:grid;grid-template-columns:72px minmax(0,1fr) 54px 30px;align-items:center;gap:10px;min-height:28px;font-size:13px}
+.p-view .stats li{min-height:34px}
+.s-val{display:flex;justify-content:flex-end;align-items:baseline;gap:5px;white-space:nowrap}
+.s-val small{font-size:12px;color:var(--mute)}
+.s-val b{font-weight:600}
+.btn.small{height:32px;padding:0 12px;font-size:13px}
+#cRetest{align-self:flex-start}
+.stat-foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}
+.stat-foot .hint{font-size:12px}
+.s-add{width:30px;height:28px;padding:0;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:var(--void);font-weight:700;font-size:15px;line-height:1}
+.s-add:hover{background:#fff}
+.s-add.off{visibility:hidden}
+.c-life{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding-top:12px;border-top:1px solid var(--line)}
+.c-life div{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.c-life b{font-size:17px;font-weight:600;color:var(--ink)}
+.p-sheet{padding:26px 22px 22px;align-items:stretch;justify-content:flex-start;animation:sheet .45s cubic-bezier(.2,.9,.2,1)}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+.ps-l{font-size:15px;font-weight:600;margin-top:34px}
+.ps-n{font:400 150px/.95 var(--display);letter-spacing:-.04em;margin-left:-6px}
+.ps-r{font:400 24px/1.15 var(--display);margin-top:6px}
+.ps-list{margin-top:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}
+.ps-list li{padding:10px 12px;border-radius:12px;background:rgba(31,10,19,.14)}
+.ps-btns{margin-top:auto;display:grid;gap:8px}
+.ps-btns .btn{width:100%;height:46px;border-color:var(--ember);color:var(--ember)}
+.ps-btns .btn.dark{background:var(--ember);color:var(--t6)}
+
+/* ---------- web ---------- */
+.web{border-radius:18px;border:1px solid rgba(244,238,255,.24);background:#0c0619;box-shadow:0 44px 80px -34px rgba(0,0,0,.85);overflow:hidden}
+.web-bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;font-size:12px;color:var(--mute)}
+.web-bar i{width:9px;height:9px;border-radius:50%;background:rgba(244,238,255,.2)}
+.web-bar span{margin-left:8px}
+.x-screen{container-type:inline-size}
+.x-head{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(180px,230px);align-items:center;gap:14px 20px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.x-id{min-width:0;display:flex;flex-direction:column;gap:2px}
+#xName{width:100%;min-width:0;padding:2px 0;border:0;border-bottom:1px dashed transparent;border-radius:0;background:none;font-size:22px;font-weight:600}
+#xName:hover,#xName:focus{border-bottom-color:var(--mute);outline:0}
+.x-id div{font-size:13px;color:var(--mute)}
+.x-lv-n{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.x-lv-n span{font-size:13px;color:var(--mute)}
+.x-lv-n b{font:400 34px/1 var(--display);display:inline-block;transform-origin:left bottom}
+.x-grid{display:grid;grid-template-columns:1.04fr 1fr;grid-template-areas:"stats cal" "stats tot" "log next";gap:1px;background:var(--line)}
+.pane{background:var(--screen);padding:14px 22px 16px;min-width:0}
+.pane-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px;margin-bottom:10px}
+.pane h2{font-size:14px;font-weight:600}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:var(--ink);color:var(--void);font-size:12px;font-weight:700}
+.a-stats{grid-area:stats}.a-cal{grid-area:cal}.a-tot{grid-area:tot}.a-log{grid-area:log}.a-next{grid-area:next}
+#radar{display:block;width:100%;max-width:270px;height:auto;max-height:158px;margin:0 auto 6px}
+#radar text{font:500 13px var(--body);fill:var(--mute)}
+.cal{max-width:262px;display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.cal i{aspect-ratio:1;border-radius:4px;background:rgba(244,238,255,.06)}
+.cal i.future{background:none;border:1px dashed rgba(244,238,255,.1)}
+.cal i.today{outline:1.5px solid var(--ink);outline-offset:1px}
+.legend{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--mute)}
+.legend i{flex:1;max-width:110px;height:6px;border-radius:3px;background:var(--thermal)}
+.tot{display:flex;flex-direction:column;gap:9px}
+.tot li{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px}
+.tot b{font-weight:600;min-width:74px;text-align:right}
+.tot b small{font-weight:400;font-size:12px;color:var(--mute)}
+.log{display:flex;flex-direction:column;gap:8px}
+.log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.35}
+.log time{color:var(--mute);white-space:nowrap}
+.log li:first-child span{color:var(--ink)}
+.log span{color:var(--mute)}
+.next{display:flex;flex-direction:column;gap:10px}
+.next li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;line-height:1.35}
+.next b{font-weight:600}
+.next em{font-style:normal;color:var(--mute);white-space:nowrap;text-align:right}
+.next span{grid-column:1/-1;color:var(--mute)}
+@container (max-width:540px){
+  .x-head{grid-template-columns:auto minmax(0,1fr)}
+  .x-lv{grid-column:1/-1}
+  .x-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stats" "cal" "tot" "log" "next"}
+  .x-grid.x-body{grid-template-columns:minmax(0,1fr)}
+  .pane{padding:16px 18px 18px}
+}
+
+/* ---------- notes ---------- */
+.notes{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:30px 24px 14px}
+.notes h2{font:400 26px/1.15 var(--display);margin-bottom:18px;text-wrap:balance}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px}
+.notes h3{font-size:15px;font-weight:600;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.notes ul{display:flex;flex-direction:column;gap:10px}
+.notes li{max-width:62ch;font-size:14px;line-height:1.5;color:var(--mute)}
+.notes li b{color:var(--ink);font-weight:600}
+@media (max-width:820px){.notes-grid{grid-template-columns:minmax(0,1fr)}.notes{padding:26px 16px 10px}}
+
+/* ---------- dialog ---------- */
+.modal{position:fixed;inset:0;z-index:20;display:flex;padding:16px;background:rgba(10,5,24,.74);backdrop-filter:blur(6px);overflow-y:auto}
+.dialog{margin:auto;width:min(480px,100%);padding:26px 26px 22px;border-radius:24px;background:var(--screen);border:1px solid rgba(244,238,255,.24);display:flex;flex-direction:column;gap:18px}
+.dialog h2{font:400 26px/1.1 var(--display);text-wrap:balance}
+.dialog>p{color:var(--mute);font-size:14px;margin-top:-8px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.field input{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(244,238,255,.05);font-size:15px;font-weight:400}
+.field input{min-width:0;width:100%;-moz-appearance:textfield;appearance:textfield}
+.field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.field input:focus{border-color:var(--ink);outline:0}
+.triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.set{display:flex;flex-direction:column;gap:10px}
+.set legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:600}
+.hint{font-size:13px;color:var(--mute);text-wrap:pretty}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pick label{position:relative;display:block;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:grid;place-items:center;min-height:42px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.pick label:hover span{border-color:var(--mute)}
+.pick input:checked+span{background:var(--ink);color:var(--void);border-color:var(--ink)}
+.pick input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.checks.one{grid-template-columns:minmax(0,1fr)}
+.checks label{position:relative;display:block;cursor:pointer}
+.checks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.checks span{display:flex;align-items:center;gap:9px;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);font-size:13px;line-height:1.2}
+.checks span::before{content:'';flex:none;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--mute)}
+.checks label:hover span{border-color:var(--mute)}
+.checks input:checked+span{border-color:var(--ink);background:rgba(244,238,255,.07)}
+.checks input:checked+span::before{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 2.5px var(--screen)}
+.checks input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 92px;align-items:center;gap:10px;font-size:14px;line-height:1.3}
+.mrow input{width:100%;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(244,238,255,.05);font-size:15px;text-align:right;-moz-appearance:textfield;appearance:textfield}
+.mrow input::-webkit-outer-spin-button,.mrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mrow input:focus{border-color:var(--ink);outline:0}
+.mrow output{font-size:13px;color:var(--mute);white-space:nowrap}
+.mrow output b{margin-left:3px;font-size:16px;font-weight:600;color:var(--ink)}
+.srow{display:grid;grid-template-columns:72px minmax(0,1fr) 26px;align-items:center;gap:12px;min-height:36px;font-size:14px}
+.srow input{width:100%;margin:0;accent-color:var(--ink)}
+.srow output{text-align:right;font-size:16px;font-weight:600}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn.link{height:auto;padding:6px 0;border:0;color:var(--mute);font-weight:500;text-decoration:underline;white-space:normal;text-align:left}
+.btn.link:hover{color:var(--ink)}
+@media (max-width:440px){
+  .dialog{padding:22px 18px 18px}
+  .mrow{grid-template-columns:minmax(0,1fr) 60px 86px;gap:8px;font-size:13px}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1199px){
+  .stage{display:flex;flex-wrap:wrap}
+  .dev-watch{flex:0 0 240px}
+  .dev-phone{flex:0 0 316px}
+  .dev-web{flex:0 0 100%;max-width:760px}
+  .wire{display:none}
+}
+@media (max-width:699px){
+  .top{padding:20px 16px 0}
+  .stage{flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:22px 16px 16px;gap:30px}
+  .dev-watch,.dev-phone,.dev-web{flex:0 0 auto;max-width:none}
+  .fine{padding:0 16px 28px}
+  .actions .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1 class="mark"><span class="mark-base">Stoke</span><span class="mark-fill" aria-hidden="true">Stoke</span></h1>
+    <p class="pitch">A fitness app that treats you like the player character. It issues the quest, you do it and confirm it, and your numbers go up. All three screens are live: act on one and the other two follow.</p>
+  </div>
+  <div class="actions">
+    <span class="note" id="modeNote">Example character</span>
+    <button class="btn primary" id="demoBtn" type="button">Run a demo workout</button>
+    <button class="btn" id="ownBtn" type="button">Start my own character</button>
+    <button class="btn link" id="skipBtn" type="button" title="A prototype control: move the calendar forward one day">Skip to tomorrow</button>
+    <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="wire" id="wire" aria-hidden="true"></div>
+
+  <!-- watch -->
+  <section class="dev dev-watch" id="devWatch" aria-label="Watch">
+    <div class="watch">
+      <div class="band top-b"></div>
+      <div class="watch-body">
+        <button class="crown" id="crown" type="button" aria-label="Next quest" title="Next quest"></button>
+        <div class="w-screen scr">
+          <div class="w-top"><span id="wQuest"></span><span class="num" id="wTime"></span><button class="w-nudge" id="wNudge" type="button" hidden></button></div>
+          <div class="ring" id="wRing"><div class="ring-in"><span class="ring-n num" id="wCount"></span><span class="ring-of" id="wOf"></span></div></div>
+          <div class="w-slot">
+            <div class="segs" id="wSegs" role="tablist" aria-label="Quest on the watch"></div>
+            <canvas id="wWave" width="344" height="48" hidden aria-hidden="true"></canvas>
+          </div>
+          <div class="w-btns" id="wBtns">
+            <button class="wb num" id="wAdd" type="button"></button>
+            <button class="wb solid" id="wMain" type="button"></button>
+          </div>
+          <div class="w-done" id="wDone" hidden><b id="wDoneT">All four cleared</b><span class="num" id="wNext"></span></div>
+          <div class="w-exam" id="wExam" hidden><span id="weT"></span><b class="num" id="weN"></b><p id="weTask"></p><button class="wb solid" id="weDone" type="button">I did it</button></div>
+          <div class="hotface w-level" id="wLevel" hidden><span id="wLevelL">Level</span><b id="wLevelN"></b><span id="wLevelR"></span></div>
+          <div class="flash"></div>
+        </div>
+      </div>
+      <div class="band bot-b"></div>
+    </div>
+    <p class="cap"><b>On your wrist.</b> Counts your sets and tracks the run. You still confirm every quest yourself.</p>
+  </section>
+
+  <!-- phone -->
+  <section class="dev dev-phone" id="devPhone" aria-label="Phone">
+    <div class="phone">
+      <div class="p-screen scr">
+        <div class="p-status"><span class="num" id="pTime"></span><span>Stoke</span></div>
+
+        <div class="p-view" id="pToday" role="tabpanel" aria-labelledby="tabToday">
+          <div class="p-hero">
+            <div class="lv"><span>Level</span><b class="num" id="pLevel"></b></div>
+            <div class="who"><span class="who-name" id="pName"></span><button class="chip" id="pRank" type="button"></button><small id="pStreak"></small></div>
+          </div>
+          <div>
+            <span class="bar xp"><i id="pXpFill"></i></span>
+            <div class="xp-meta num"><span id="pXp"></span><span id="pXpLeft"></span></div>
+          </div>
+          <button class="p-strip" id="pStrip" type="button" aria-label="Open your stats"></button>
+          <div class="p-sec"><h2 id="pSecTitle"></h2><span class="num" id="pReset"></span></div>
+          <ul class="quests" id="pQuests"></ul>
+          <div class="rest" id="pRest" hidden>
+            <p id="pRestText"></p>
+            <button class="btn small primary" id="pResume" type="button">Resume training</button>
+          </div>
+          <p class="p-foot" id="pFoot"></p>
+        </div>
+
+        <div class="p-view" id="pChar" role="tabpanel" aria-labelledby="tabChar" hidden>
+          <div class="c-head">
+            <div class="rank"><span>Rank</span><b id="cRank"></b></div>
+            <div class="c-id"><div id="cName"></div><div id="cTitle"></div></div>
+          </div>
+          <div class="points" id="cPoints" hidden></div>
+          <div class="focus" id="cFocus" hidden></div>
+          <ul class="stats" id="pStats"></ul>
+          <div class="btn-row"><button class="btn small" id="cRetest" type="button">Measure again</button><button class="btn small" id="cRest" type="button">Injury or rest</button><button class="btn small" id="cGear" type="button">Inventory</button></div>
+          <div class="c-life" id="cLife"></div>
+        </div>
+
+        <div class="p-view" id="pBody" role="tabpanel" aria-labelledby="tabBody" hidden>
+          <div class="p-sec"><h2>System check</h2></div>
+          <ul class="nudges" id="pNudges"></ul>
+          <div class="p-sec"><h2>Food log</h2></div>
+          <form class="inline" id="pFoodForm" novalidate>
+            <label class="sr" for="pFoodIn">What did you eat?</label>
+            <input id="pFoodIn" name="food" type="text" maxlength="40" autocomplete="off" placeholder="What did you eat?">
+            <button class="q-add" type="submit">Log</button>
+          </form>
+          <ul class="foods" id="pFoods"></ul>
+          <div class="p-sec"><h2>Body</h2><span class="num" id="pBodyMeta"></span></div>
+          <form class="inline" id="pWeightForm" novalidate>
+            <label class="sr" for="pWeightIn">Today's weight in pounds</label>
+            <input id="pWeightIn" name="weight" type="number" inputmode="decimal" min="50" max="700" step="0.1" placeholder="Today's weight, lb">
+            <button class="q-add" type="submit">Log</button>
+          </form>
+        </div>
+
+        <nav class="p-tabs" role="tablist" aria-label="Phone sections">
+          <button type="button" role="tab" id="tabToday" aria-controls="pToday" aria-selected="true">Today</button>
+          <button type="button" role="tab" id="tabChar" aria-controls="pChar" aria-selected="false">Character</button>
+          <button type="button" role="tab" id="tabBody" aria-controls="pBody" aria-selected="false">Body</button>
+        </nav>
+
+        <div class="p-exam" id="pExam" role="dialog" aria-labelledby="peTitle" hidden>
+          <div class="pe-head"><h2 id="peTitle"></h2><button class="btn small" id="peClose" type="button">Close</button></div>
+          <p class="pe-lead" id="peLead"></p>
+          <ul class="pe-list" id="peList"></ul>
+          <div class="pe-foot"><button class="btn" id="peMain" type="button"></button><p id="peNote"></p></div>
+        </div>
+        <div class="hotface p-sheet" id="pSheet" role="dialog" aria-label="Level or rank up" hidden>
+          <span class="ps-l" id="psL">Level</span>
+          <b class="ps-n num" id="psN"></b>
+          <p class="ps-r" id="psR"></p>
+          <ul class="ps-list" id="psList"></ul>
+          <div class="ps-btns">
+            <button class="btn dark" id="psSpend" type="button">Spend points</button>
+            <button class="btn" id="psKeep" type="button">Keep going</button>
+          </div>
+        </div>
+        <div class="flash"></div>
+      </div>
+    </div>
+    <p class="cap"><b>In your pocket.</b> Today's quests, your level and your stats.</p>
+  </section>
+
+  <!-- web -->
+  <section class="dev dev-web" id="devWeb" aria-label="Web">
+    <div class="web">
+      <div class="web-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><div class="x-tabs" role="tablist" aria-label="Web sections"><button type="button" role="tab" id="xTabChar" aria-controls="xChar" aria-selected="true">Character sheet</button><button type="button" role="tab" id="xTabBody" aria-controls="xBody" aria-selected="false">Body and food</button></div></div>
+      <div class="x-screen scr">
+        <div class="x-head">
+          <div class="rank"><span>Rank</span><b id="xRank"></b></div>
+          <div class="x-id">
+            <label class="sr" for="xName">Character name</label>
+            <input id="xName" type="text" maxlength="24" autocomplete="off" spellcheck="false">
+            <div id="xTitle"></div>
+          </div>
+          <div class="x-lv">
+            <div class="x-lv-n"><span>Level</span><b class="num" id="xLevel"></b></div>
+            <span class="bar xp"><i id="xXpFill"></i></span>
+            <div class="xp-meta num"><span id="xXp"></span><span id="xXpLeft"></span></div>
+          </div>
+        </div>
+        <div class="x-grid" id="xChar">
+          <section class="pane a-stats">
+            <div class="pane-h"><h2>Stats</h2><span class="tag num" id="xPoints" hidden></span></div>
+            <svg id="radar" viewBox="0 0 280 200" role="img" aria-label="Radar chart of the five stats"></svg>
+            <ul class="stats" id="xStats"></ul>
+            <div class="stat-foot"><p class="focus" id="xFocus" hidden></p><p class="hint" id="xSince"></p><div class="btn-row"><button class="btn small" id="xRetest" type="button">Measure again</button><button class="btn small" id="xRest" type="button">Injury or rest</button></div></div>
+          </section>
+          <section class="pane a-cal">
+            <div class="pane-h"><h2>Last 12 weeks</h2><span class="num" id="xStreak" style="font-size:12px;color:var(--mute)"></span></div>
+            <div class="cal" id="xCal" role="img" aria-label="Daily quest completion for the last 12 weeks"></div>
+            <div class="legend"><span>Rest day</span><i></i><span>Quest cleared</span></div>
+          </section>
+          <section class="pane a-tot">
+            <div class="pane-h"><h2>Today and all time</h2></div>
+            <ul class="tot" id="xTot"></ul>
+          </section>
+          <section class="pane a-log">
+            <div class="pane-h"><h2>System log</h2></div>
+            <ol class="log" id="xLog"></ol>
+          </section>
+          <section class="pane a-next">
+            <div class="pane-h"><h2>Next unlocks</h2></div>
+            <ul class="next" id="xNext"></ul>
+          </section>
+        </div>
+        <div class="x-grid x-body" id="xBody" hidden>
+          <section class="pane">
+            <div class="pane-h"><h2>Body</h2><span class="meta num" id="xBodyMeta"></span></div>
+            <svg id="xWeight" viewBox="0 0 300 96" role="img" aria-label="Weight over time"></svg>
+            <p class="hint" id="xWeightNote"></p>
+          </section>
+          <section class="pane">
+            <div class="pane-h"><h2>System check</h2></div>
+            <ul class="next" id="xNudges"></ul>
+          </section>
+          <section class="pane">
+            <div class="pane-h"><h2>Food log</h2></div>
+            <ol class="log" id="xFoods"></ol>
+          </section>
+          <section class="pane">
+            <div class="pane-h"><h2>Inventory</h2></div>
+            <p class="hint" id="xGear"></p>
+            <button class="btn small" id="xGearBtn" type="button">Edit inventory</button>
+          </section>
+        </div>
+        <div class="flash"></div>
+      </div>
+    </div>
+    <p class="cap"><b>At your desk.</b> The full character sheet: stats, history, body and food.</p>
+  </section>
+</main>
+
+<section class="notes" aria-labelledby="notesH">
+  <h2 id="notesH">How progression works</h2>
+  <div class="notes-grid">
+    <div>
+      <h3>Built into this prototype</h3>
+      <ul>
+        <li><b>Starting stats.</b> Measured, set by hand, or all 1s. The test turns 10 reps, 1 minute of moving or 1 training day into 1 point, so 20 push-ups is Strength 2 and a 5-minute run is Stamina 5.</li>
+        <li><b>You confirm every quest.</b> The app issues the quest and you say "I did it". The watch can count sets and track distance, but a tracked quest still waits for your confirmation, because a wrist can be shaken.</li>
+        <li><b>Quests pay on confirmation.</b> Each one pays XP toward your level and progress toward the stat it trains: Strength, Core, Agility or Stamina. Confirming all four feeds Resolve and pays a bonus.</li>
+        <li><b>Stats grow in fractions.</b> A confirmed quest moves its stat half a point divided by the stat's current value, scaled by quest size and capped at half a point. At the Standard size, a Strength of 1 gains 50% per quest and a Strength of 10 gains 5%.</li>
+        <li><b>Quests change every day.</b> Each stat draws its quest from a pool of workouts and rotates by date, so no two days in a row match. Each workout names the muscles it works.</li>
+        <li><b>Inventory.</b> Every quest works with body weight alone. List equipment you own and the workouts that use it join the rotation.</li>
+        <li><b>Exceptions, never skips.</b> Say what you can't do, for an injury or for good, and the quest for that stat is swapped for a workout you can do. There is no skip button.</li>
+        <li><b>Rest has a price.</b> Full rest pauses quests and freezes the streak. After 2 days in a row without a confirmed quest, every stat slips 10% of a point a day, then 20% a day after a week.</li>
+        <li><b>Levels pay points.</b> Each level grants 3 stat points to place wherever you like.</li>
+        <li><b>Ranks are earned by exam.</b> Ranks run E, D, C, B, A, S. Reaching a rank's stat bar only unlocks its exam. Confirm every exam task in one day and you rank up. Fall short on a task and you record what you really managed: the exam fails, the sheet names the stat to work on, and you wait 3 days. From rank B, owning a barbell adds a bench press.</li>
+        <li><b>Body, food and reminders.</b> The sheet keeps height and weight with a weight trend. The food log takes plain words, no calories. The system nudges you after 2 hours without water, 5 without food and 1 without moving.</li>
+        <li><b>Measure again.</b> Retake the test any time. The character sheet draws where you started against where you are now, and a re-test can raise a stat but never lower it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ideas for the back end</h3>
+      <ul>
+        <li><b>A real workout database.</b> This prototype holds 29 workouts, each tagged with the stat it trains, the muscles it works, the equipment it uses and what it asks of the body. The real one needs many more, plus challenges, and review by a trainer or physiotherapist, above all for the adapted workouts.</li>
+        <li><b>Weighted quests.</b> A quest like 10 reps with a 20 kg dumbbell would pay Strength progress from load times reps, judged against your current Strength. Finish it and you could earn a full point. Fall short and you keep the fraction you did.</li>
+        <li><b>Exam standards.</b> The stat bars and exam tasks here are placeholders. The rank B bench press is 100 lb, or 0.6 times your body weight once you log it. Real standards should also scale with age and sex.</li>
+        <li><b>Exam results as measurements.</b> A failed task shows what the exam measured against what the sheet says, but leaves the stat alone. A stricter version would pull the stat down to the measured number.</li>
+        <li><b>Make the numbers add up.</b> Tune the growth and slip rates so a month of quests moves a stat about as far as a re-test says it should. Where the two disagree, the re-test is the truth and the rates need adjusting.</li>
+        <li><b>Earned and bonus points.</b> Points from levels are a game reward, so they drift from what a test measures. Storing them as a separate bonus keeps the measured number honest.</li>
+        <li><b>Keeping confirmation honest.</b> For tracked quests, require the watch to have seen plausible effort first, such as heart rate, pace or GPS distance, before the confirm button unlocks.</li>
+        <li><b>Rest that fits the injury.</b> Slip only the stats an injury actually idles, and let a doctor's rest order soften the penalty.</li>
+        <li><b>Muscle coverage.</b> Track which muscles each week's quests worked and steer the rotation toward whatever is behind, so variety never leaves a muscle out.</li>
+        <li><b>Smarter reminders.</b> Quiet hours overnight, intervals you can set, and optional calories for people who want them.</li>
+        <li><b>Real tracking.</b> Distance and sets from the watch's sensors, and progress synced across devices. Apple Watch first, Android after.</li>
+        <li><b>For the build.</b> Every rule on this page lives in a named table at the top of its script: TIERS, WORKOUTS, LIMITS, GEAR, NUDGES, RANKS and TESTS.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<p class="fine">This is a working prototype. The watch's tracking is simulated, the workout list is a stand-in, and progress is saved in this browser only.</p>
+
+<div class="modal" id="modal" hidden>
+  <form class="dialog" id="pf" role="dialog" aria-modal="true" aria-labelledby="pfTitle" novalidate>
+    <h2 id="pfTitle">Create your character</h2>
+    <p id="pfLead">You start at level 1. Your stats start wherever you are today.</p>
+    <label class="field" id="pfNameField" for="pfName"><span>Name</span>
+      <input id="pfName" name="name" type="text" maxlength="24" autocomplete="off" placeholder="What should the app call you?">
+    </label>
+
+    <fieldset class="set" id="pfBodyset">
+      <legend>Body</legend>
+      <div class="triple">
+        <label class="field" for="pfFt"><span>Height, ft</span><input id="pfFt" name="ft" type="number" inputmode="numeric" min="3" max="8" step="1" placeholder="5"></label>
+        <label class="field" for="pfIn"><span>in</span><input id="pfIn" name="in" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="10"></label>
+        <label class="field" for="pfLb"><span>Weight, lb</span><input id="pfLb" name="lb" type="number" inputmode="decimal" min="50" max="700" step="0.1" placeholder="170"></label>
+      </div>
+      <p class="hint">Optional. You can log your weight again any time, and it sets how heavy a rank exam lift is.</p>
+    </fieldset>
+
+    <fieldset class="set" id="pfLimitset">
+      <legend id="pfLimitLegend">Anything you can't do?</legend>
+      <p class="hint">Tick what applies, for an injury or for good. You are only ever issued quests you can do, and there is no skip button.</p>
+      <div class="checks" id="pfLimits"></div>
+      <div class="checks one" id="pfPauseRow" hidden>
+        <label><input type="checkbox" name="pause" id="pfPause"><span>Full rest: pause all quests</span></label>
+      </div>
+      <p class="hint" id="pfPauseHint" hidden>Full rest freezes your streak. After 2 days in a row without a confirmed quest, every stat loses 10% of a point a day, and 20% a day once a week has passed.</p>
+      <p class="hint" id="pfQuestPreview" hidden></p>
+    </fieldset>
+
+    <fieldset class="set" id="pfGearset">
+      <legend>Equipment you have</legend>
+      <p class="hint">None of it is needed. Tick what you own and quests that use it join the daily rotation.</p>
+      <div class="checks" id="pfGear"></div>
+      <p class="hint" id="pfGearPreview" hidden></p>
+    </fieldset>
+
+    <fieldset class="set" id="pfStatset">
+      <legend id="pfStatLegend">Starting stats</legend>
+      <div class="pick" id="pfModes">
+        <label><input type="radio" name="mode" id="pfModeTest" value="test"><span>Take the test</span></label>
+        <label><input type="radio" name="mode" id="pfModeManual" value="manual"><span>Set them myself</span></label>
+        <label><input type="radio" name="mode" id="pfModeBase" value="base"><span>Start at 1</span></label>
+      </div>
+      <div class="set" id="pfTest">
+        <p class="hint" id="pfTestHint"></p>
+        <div class="set" id="pfTestRows"></div>
+      </div>
+      <div class="set" id="pfManual" hidden>
+        <p class="hint">Slide each stat from 1 to 20. As a guide, 2 Strength is about 20 push-ups in one go and 5 Stamina is a 5-minute run.</p>
+        <div class="set" id="pfManualRows"></div>
+      </div>
+      <p class="hint" id="pfBase" hidden>Every stat starts at 1. Everything above that, you earn.</p>
+    </fieldset>
+
+    <fieldset class="set" id="pfTierset">
+      <legend>Daily quest size</legend>
+      <div class="pick">
+        <label><input type="radio" name="tier" id="pfTierStarter" value="starter"><span>Starter</span></label>
+        <label><input type="radio" name="tier" id="pfTierStandard" value="standard"><span>Standard</span></label>
+        <label><input type="radio" name="tier" id="pfTierFull" value="full"><span>Full</span></label>
+      </div>
+      <p class="hint" id="pfTierDesc"></p>
+    </fieldset>
+
+    <div class="dialog-actions">
+      <button class="btn primary" type="submit" id="pfSave">Create character</button>
+      <button class="btn" type="button" id="pfCancel">Cancel</button>
+    </div>
+    <button class="btn link" type="button" id="pfExample" hidden>Delete my character and load the example</button>
+  </form>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- rules of the system ---------- */
+const TIERS = {
+  starter:  {reps:10,  repStep:5,  miles:1, minutes:10, questXp:40,  statF:.6},
+  standard: {reps:50,  repStep:10, miles:3, minutes:20, questXp:100, statF:1},
+  full:     {reps:100, repStep:10, miles:6, minutes:40, questXp:160, statF:1.5}
+};
+const STATS = [
+  {id:'str', name:'Strength'}, {id:'cor', name:'Core'}, {id:'agi', name:'Agility'},
+  {id:'sta', name:'Stamina'},  {id:'res', name:'Resolve'}
+];
+/* A stand-in for the workout database. Every day issues one quest per trained stat, and the quest changes from day to day.
+   needs: what a body must be able to do (see LIMITS). gear: equipment it uses (see GEAR); no gear means body weight only.
+   alt:   0 is the main pool, 1 is an adapted workout, 2 is the last resort that needs nothing. A player draws from the lowest pool they can do,
+          so there is always a quest and never a skip. scale: share of the tier's rep count. focus: the muscles it works. */
+const WORKOUTS = [
+  {id:'pushups',   name:'Push-ups',          stat:'str', unit:'reps', needs:['floor','push','hands'], focus:'chest',     total:'push-ups'},
+  {id:'pikepush',  name:'Pike push-ups',     stat:'str', unit:'reps', needs:['floor','push','hands'], focus:'shoulders', total:'pike push-ups',     scale:.5},
+  {id:'dips',      name:'Chair dips',        stat:'str', unit:'reps', needs:['push','hands'],         focus:'triceps',   total:'chair dips',        scale:.6},
+  {id:'pullups',   name:'Pull-ups',          stat:'str', unit:'reps', needs:['hands'],                focus:'back',      total:'pull-ups',          scale:.2, gear:'pullup'},
+  {id:'dbpress',   name:'Dumbbell press',    stat:'str', unit:'reps', needs:['push','hands'],         focus:'shoulders', total:'dumbbell presses',  scale:.5, gear:'dumbbells'},
+  {id:'dbcurl',    name:'Dumbbell curls',    stat:'str', unit:'reps', needs:['hands'],                focus:'biceps',    total:'dumbbell curls',    scale:.5, gear:'dumbbells'},
+  {id:'bench',     name:'Bench press',       stat:'str', unit:'reps', needs:['push','hands'],         focus:'chest',     total:'bench presses',     scale:.4, gear:'barbell'},
+  {id:'kbswing',   name:'Kettlebell swings', stat:'str', unit:'reps', needs:['hands','stand'],        focus:'hips and back', total:'kettlebell swings', scale:.6, gear:'kettlebell'},
+  {id:'bandrows',  name:'Band rows',         stat:'str', unit:'reps', needs:['hands'],                focus:'back',      total:'band rows',         scale:.6, gear:'bands'},
+  {id:'wallpush',  name:'Wall push-ups',     stat:'str', unit:'reps', needs:['push','stand','hands'], focus:'chest',     total:'wall push-ups',     alt:1},
+  {id:'leglifts',  name:'Seated leg lifts',  stat:'str', unit:'reps', needs:[],                       focus:'thighs',    total:'seated leg lifts',  alt:2},
+
+  {id:'situps',    name:'Sit-ups',           stat:'cor', unit:'reps', needs:['floor'],                focus:'abs',       total:'sit-ups'},
+  {id:'legraises', name:'Leg raises',        stat:'cor', unit:'reps', needs:['floor'],                focus:'lower abs', total:'leg raises',        scale:.6},
+  {id:'bicycles',  name:'Bicycle crunches',  stat:'cor', unit:'reps', needs:['floor'],                focus:'obliques',  total:'bicycle crunches'},
+  {id:'hangraise', name:'Hanging raises',    stat:'cor', unit:'reps', needs:['hands'],                focus:'abs',       total:'hanging knee raises', scale:.3, gear:'pullup'},
+  {id:'kneeraise', name:'Knee raises',       stat:'cor', unit:'reps', needs:['stand'],                focus:'abs',       total:'knee raises',       alt:1},
+  {id:'twists',    name:'Seated twists',     stat:'cor', unit:'reps', needs:[],                       focus:'obliques',  total:'seated twists',     alt:2},
+
+  {id:'squats',    name:'Squats',            stat:'agi', unit:'reps', needs:['knees','stand'],        focus:'legs',      total:'squats'},
+  {id:'lunges',    name:'Lunges',            stat:'agi', unit:'reps', needs:['knees','stand'],        focus:'legs and glutes', total:'lunges'},
+  {id:'jumpsquat', name:'Jump squats',       stat:'agi', unit:'reps', needs:['knees','stand','impact'], focus:'legs',    total:'jump squats',       scale:.5},
+  {id:'jumprope',  name:'Jump rope',         stat:'agi', unit:'reps', needs:['impact','stand','hands'], focus:'calves',  total:'rope skips',        scale:2, gear:'rope'},
+  {id:'sidesteps', name:'Side steps',        stat:'agi', unit:'reps', needs:['stand'],                focus:'hips',      total:'side steps',        alt:1},
+  {id:'punches',   name:'Seated punches',    stat:'agi', unit:'reps', needs:['hands'],                focus:'shoulders', total:'seated punches',    alt:1},
+  {id:'toetaps',   name:'Toe taps',          stat:'agi', unit:'reps', needs:[],                       focus:'calves',    total:'toe taps',          alt:2},
+
+  {id:'run',       name:'Run',            stat:'sta', unit:'miles',   needs:['run','impact','stand'], focus:'heart and lungs', total:'miles run',                  issue:'run',             doing:'running',         test:'Minutes you can run without stopping'},
+  {id:'stairs',    name:'Stair climb',    stat:'sta', unit:'minutes', needs:['knees','stand'],        focus:'heart and legs',  total:'minutes of stair climbing',  issue:'stair climbing',  doing:'stair climbing',  test:'Minutes you can climb stairs without stopping'},
+  {id:'walk',      name:'Brisk walk',     stat:'sta', unit:'miles',   needs:['stand'],                focus:'heart and lungs', total:'miles walked',               issue:'brisk walk',      doing:'brisk walking',   test:'Minutes you can walk briskly without stopping', alt:1},
+  {id:'armbike',   name:'Arm cycling',    stat:'sta', unit:'minutes', needs:['hands'],                focus:'heart and arms',  total:'minutes of arm cycling',     issue:'arm cycling',     doing:'arm cycling',     test:'Minutes you can arm cycle without stopping', alt:1},
+  {id:'march',     name:'Seated march',   stat:'sta', unit:'minutes', needs:[],                       focus:'heart and lungs', total:'minutes of seated marching', issue:'seated marching', doing:'seated marching', test:'Minutes you can march in your seat without stopping', alt:2}
+];
+const W = Object.fromEntries(WORKOUTS.map(w => [w.id, w]));
+const LIMITS = [
+  {id:'run',    label:'Running'},
+  {id:'impact', label:'Jumping or high impact'},
+  {id:'floor',  label:'Getting down on the floor'},
+  {id:'knees',  label:'Squatting or kneeling'},
+  {id:'push',   label:'Pushing with my arms'},
+  {id:'hands',  label:'Using my hands or wrists'},
+  {id:'stand',  label:'Exercising on my feet'}
+];
+const GEAR = [
+  {id:'dumbbells',  label:'Dumbbells'},
+  {id:'barbell',    label:'Barbell and bench'},
+  {id:'pullup',     label:'Pull-up bar'},
+  {id:'bands',      label:'Resistance bands'},
+  {id:'kettlebell', label:'Kettlebell'},
+  {id:'rope',       label:'Jump rope'}
+];
+const QUEST_STATS = ['str', 'cor', 'agi', 'sta'];
+const can = (w, limits, gear) => !w.needs.some(n => limits.includes(n)) && (!w.gear || gear.includes(w.gear));
+function pool(stat, limits, gear) {                                              // the workouts this player draws from for one stat
+  const ok = WORKOUTS.filter(w => w.stat === stat && can(w, limits, gear));
+  const best = Math.min(...ok.map(w => w.alt || 0));
+  return ok.filter(w => (w.alt || 0) === best);
+}
+const dayNum = key => Math.round(parseDay(key).getTime() / 86400000);
+// Today's quests: one per stat, rotating through the pool by date, so no two days in a row are the same when there is a choice.
+const pickQuests = (limits, gear, day) => QUEST_STATS.map((st, i) => { const p = pool(st, limits, gear); return p[(dayNum(day) + i * 3) % p.length].id; });
+// The fixed body-weight benchmark per stat, used by the starting test and the rank exams.
+const baseline = limits => QUEST_STATS.map(st => pool(st, limits, [])[0].id);
+/* The system also checks on you between workouts. `every` is hours since the last log before it nudges. */
+const NUDGES = [
+  {id:'water', name:'Water', every:2, btn:'+1 glass', watch:'Water'},
+  {id:'food',  name:'Food',  every:5, btn:'Log food', watch:'Eat'},
+  {id:'move',  name:'Move',  every:1, btn:'I moved',  watch:'Stand up'}
+];
+const WATER_GOAL = 8;
+
+/* Ranks are not handed out by level. Stats at or above `req` unlock that rank's exam; passing the exam, every task in one day, is what ranks you up.
+   Every number here is a placeholder to tune. */
+const RANKS = [
+  {l:'E', title:'Newcomer'},
+  {l:'D', title:'Regular',   req:{str:3,  cor:3,  agi:3, sta:10, res:3},  exam:{reps:30,  perMin:30, minutes:10}},
+  {l:'C', title:'Contender', req:{str:5,  cor:5,  agi:4, sta:20, res:5},  exam:{reps:50,  perMin:40, minutes:20}},
+  {l:'B', title:'Veteran',   req:{str:8,  cor:8,  agi:5, sta:30, res:8},  exam:{reps:80,  perMin:50, minutes:30, lift:100, liftX:.6}},
+  {l:'A', title:'Vanguard',  req:{str:12, cor:12, agi:6, sta:45, res:12}, exam:{reps:120, perMin:60, minutes:45, lift:150, liftX:.9}},
+  {l:'S', title:'Apex',      req:{str:18, cor:18, agi:7, sta:60, res:18}, exam:{reps:180, perMin:70, minutes:60, lift:225, liftX:1.25}}
+];
+const EXAM_COOLDOWN = 3, POINTS_PER_RANK = 5;
+const STREAKS = [7, 14, 30, 60, 100, 200, 365];
+/* Starting stats can be measured: what you can do today, divided by `per`, is your points. The test uses the workouts you would be issued. */
+const TESTS = [
+  {s:'str', per:10, max:500, label: w => `${w.name} in one go`},
+  {s:'cor', per:10, max:500, label: w => `${w.name} in one go`},
+  {s:'agi', per:10, max:200, label: w => `${w.name} in one minute`},
+  {s:'sta', per:1,  max:300, label: w => w.test},
+  {s:'res', per:1,  max:7,   label: () => 'Days you trained in the last week'}
+];
+const fromTest = (t, v) => Math.max(1, Math.min(99, Math.floor(v / t.per)));
+const MANUAL_MAX = 20, SEED_V = 6;
+/* Rest is allowed, and it costs something: after GRACE days in a row without a confirmed quest, every stat slips a little each day. */
+const GRACE = 2;
+const slipFor = idleDay => idleDay <= GRACE ? 0 : idleDay <= 7 ? .1 : .2;      // share of a point lost per stat on that idle day
+let S = null, QUESTS = [];
+const today = () => new Date(Date.now() + ((S && S.dayOffset) || 0) * 86400000);   // "Skip to tomorrow" moves the prototype's calendar forward
+const POINTS_PER_LEVEL = 3, POINTS_PER_STREAK_MARK = 5;
+const KEY = 'stoke.v1';
+
+const need = level => 500 + 100 * (level - 1);          // XP to clear a level
+const statName = id => STATS.find(st => st.id === id).name;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const round2 = n => Math.round(n * 100) / 100;
+const fmt = n => Math.floor(n + 1e-9).toLocaleString('en-US');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const pad = n => String(n).padStart(2, '0');
+const dayKey = (d = today()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const clock = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+function set(el, text) { text = String(text); if (el.__t !== text) { el.textContent = text; el.__t = text; } }
+function setW(el, pc) { const v = pc.toFixed(2) + '%'; if (el.__w !== v) { el.style.setProperty('--w', v); el.__w = v; } }
+
+const STOPS = [[0,[46,26,92]],[.18,[92,29,130]],[.4,[163,36,111]],[.6,[224,74,61]],[.78,[249,143,31]],[.92,[251,210,74]],[1,[255,243,191]]];
+function ramp(t) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < STOPS.length; i++) {
+    if (t <= STOPS[i][0]) {
+      const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], k = (t - a) / (b - a);
+      return ca.map((c, j) => Math.round(c + (cb[j] - c) * k));
+    }
+  }
+  return STOPS[STOPS.length - 1][1];
+}
+
+/* ---------- state ---------- */
+const goal = (w, tierKey) => { const t = TIERS[tierKey]; return w.unit === 'reps' ? Math.max(5, Math.round(t.reps * (w.scale || 1) / 5) * 5) : w.unit === 'miles' ? t.miles : t.minutes; };
+const amount = (w, tierKey) => { const t = TIERS[tierKey]; return w.unit === 'reps' ? `${goal(w, tierKey)} ${w.total}` : w.unit === 'miles' ? `a ${t.miles}-mile ${w.issue}` : `${t.minutes} minutes of ${w.issue}`; };
+const questText = (tierKey, ids) => { const parts = ids.map(id => amount(W[id], tierKey)); return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]; };
+const issued = (tierKey, ids) => `Daily quest issued: ${questText(tierKey, ids)}.`;
+
+function seed() {
+  const now = Date.now(), started = now - 84 * 86400000, day = dayKey(new Date());
+  const pat = [0,.5,1,1,.25,1,0,1,.75,1,1,0,.5,1,1,1,.25,0,1,1,.75,1,.5,1,1,0,1,1,1,.5,1];
+  const history = [];
+  for (let i = 0; i < 61; i++) history.push(pat[i % pat.length]);
+  for (let i = 0; i < 22; i++) history.push(1);
+  const gear = ['dumbbells', 'pullup'], quests = pickQuests([], gear, day), q = quests.map(id => W[id]), g = i => goal(q[i], 'full');
+  const counted = Math.round(g(1) * .6 / 5) * 5, part = q[3].unit === 'miles' ? 2.5 : 16;      // today so far: first quest confirmed, second counted, last one part tracked
+  const life = {pushups: 2310, situps: 1980, squats: 2140, run: 118.5, pullups: 310, dbcurl: 720, dbpress: 640, pikepush: 900, dips: 1020, lunges: 1260, bicycles: 1410, legraises: 980, hangraise: 420, jumpsquat: 760, stairs: 520};
+  const wiggle = [0, .4, -.2, .3, -.4, .2, 0, -.3, .3, -.1, .2, -.2, 0];
+  return {
+    v: 1, seedV: SEED_V, example: true, name: 'Kestrel', tier: 'full', limits: [], gear, quests,
+    level: 9, xp: 1100, points: 0, rank: 0, exam: null, examRetry: null, lastExam: null,
+    stats: {str: 6, cor: 5, agi: 6, sta: 10, res: 7},
+    statXp: {str: .4, cor: .9, agi: .2, sta: .55, res: .93},
+    startStats: {str: 2, cor: 2, agi: 3, sta: 5, res: 3}, statMode: 'test', started,
+    tests: [{t: started, v: {str: 20, cor: 25, agi: 30, sta: 5, res: 3}}],
+    body: {heightIn: 70, weights: wiggle.map((w, i) => ({t: started + i * 7 * 86400000, lb: Math.round((182 - i * .5 + w) * 10) / 10}))},
+    food: [{t: now - 190 * 60000, text: 'Chicken and rice'}, {t: now - 7.2 * 3600000, text: 'Oatmeal and a banana'}],
+    water: {day, n: 3, last: now - 160 * 60000}, moved: now - 75 * 60000,
+    streak: 22, day, dayOffset: 0, paused: false, idle: 0, cleared: false,
+    progress: {[q[0].id]: g(0), [q[1].id]: counted, [q[3].id]: part}, done: {[q[0].id]: true}, gains: {[q[0].id]: .125},
+    life,
+    history, active: 1, tab: 'today',
+    log: [
+      {t: now - 4 * 60000, text: `${q[1].name} counted on the watch: ${counted} of ${g(1)}.`},
+      {t: now - 41 * 60000, text: `${q[0].name} confirmed. +160 XP, Strength +13%.`},
+      {t: now - 58 * 60000, text: `${q[3].name} tracked on the watch: ${q[3].unit === 'miles' ? part.toFixed(2) : part} of ${g(3)} ${q[3].unit}.`},
+      {t: now - 95 * 60000, text: issued('full', quests)}
+    ]
+  };
+}
+function fresh(name, tierKey, stats, mode, measured, limits, gear, body) {
+  const now = Date.now(), day = dayKey(new Date()), quests = pickQuests(limits, gear, day);
+  const how = mode === 'test' ? 'Starting stats measured' : mode === 'manual' ? 'Starting stats set by hand' : 'Starting stats';
+  return {
+    v: 1, example: false, name, tier: tierKey, limits: [...limits], gear: [...gear], quests,
+    body: {heightIn: body.heightIn, weights: body.lb ? [{t: now, lb: body.lb}] : []},
+    food: [], water: {day, n: 0, last: now}, moved: now,
+    level: 1, xp: 0, points: 0, rank: 0, exam: null, examRetry: null, lastExam: null,
+    stats: {...stats}, statXp: Object.fromEntries(STATS.map(st => [st.id, 0])),
+    startStats: {...stats}, statMode: mode, started: now,
+    tests: measured ? [{t: now, v: measured}] : [],
+    streak: 0, day, dayOffset: 0, paused: false, idle: 0, cleared: false,
+    progress: {}, done: {}, gains: {}, life: {},
+    history: new Array(83).fill(0), active: 0, tab: 'today',
+    log: [
+      {t: now, text: issued(tierKey, quests)},
+      {t: now, text: `${how}: ${STATS.map(s => `${s.name} ${stats[s.id]}`).join(', ')}.`},
+      {t: now, text: 'Character created at level 1.'}
+    ]
+  };
+}
+function valid(o) {
+  return !!(o && o.v === 1 && TIERS[o.tier] && o.progress && o.stats && o.life && Array.isArray(o.history) && Array.isArray(o.log)
+    && typeof o.level === 'number' && typeof o.xp === 'number' && typeof o.day === 'string');
+}
+function migrate() {                                                             // characters saved by earlier versions still load
+  if (S.example && S.seedV !== SEED_V) S = seed();                               // the example is ours to refresh
+  if (S.stats.pow != null && S.stats.agi == null) S.stats.agi = S.stats.pow;     // the stat once called Power
+  delete S.stats.pow;
+  for (const st of STATS) if (typeof S.stats[st.id] !== 'number') S.stats[st.id] = 1;
+  if (!S.statXp) S.statXp = {};
+  for (const st of STATS) if (typeof S.statXp[st.id] !== 'number') S.statXp[st.id] = 0;
+  if (!S.startStats) S.startStats = {...S.stats};
+  for (const st of STATS) if (typeof S.startStats[st.id] !== 'number') S.startStats[st.id] = S.stats[st.id];
+  S.limits = Array.isArray(S.limits) ? LIMITS.map(l => l.id).filter(id => S.limits.includes(id)) : [];
+  S.gear = Array.isArray(S.gear) ? GEAR.map(g => g.id).filter(id => S.gear.includes(id)) : [];
+  if (!Array.isArray(S.quests) || S.quests.length !== 4 || S.quests.some(id => !W[id])) S.quests = pickQuests(S.limits, S.gear, S.day);
+  if (!S.body || !Array.isArray(S.body.weights)) S.body = {heightIn: null, weights: []};
+  if (!Array.isArray(S.food)) S.food = [];
+  if (!S.water || typeof S.water.n !== 'number') S.water = {day: S.day, n: 0, last: Date.now()};
+  if (typeof S.moved !== 'number') S.moved = Date.now();
+  if (!S.done) { S.done = {}; for (const id of S.quests) if ((S.progress[id] || 0) >= goal(W[id], S.tier) - 1e-9) S.done[id] = true; }
+  if (!S.gains) S.gains = {};
+  if (!S.started) S.started = Date.now();
+  if (!Array.isArray(S.tests)) S.tests = [];
+  if (!(S.rank >= 0 && S.rank < RANKS.length)) S.rank = S.level >= 75 ? 5 : S.level >= 50 ? 4 : S.level >= 35 ? 3 : S.level >= 20 ? 2 : S.level >= 10 ? 1 : 0;   // ranks once came with levels
+  if (!S.exam || !Array.isArray(S.exam.tasks) || S.exam.tasks.some(t => typeof t.target !== 'number')) S.exam = null;
+  if (!S.lastExam || !Array.isArray(S.lastExam.tasks)) S.lastExam = null;
+  if (typeof S.examRetry !== 'string') S.examRetry = null;
+  S.paused = !!S.paused; S.idle = S.idle > 0 ? S.idle : 0; S.dayOffset = S.dayOffset > 0 ? S.dayOffset : 0;
+  if (!(S.active >= 0 && S.active < 4)) S.active = 0;
+  if (S.tab !== 'char' && S.tab !== 'body') S.tab = 'today';
+}
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); return valid(o) ? o : null; } catch (e) { return null; } }
+let saveT = 0;
+function queueSave() { if (saveT) return; saveT = setTimeout(() => { saveT = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 400); }
+let logSig = '', nextSig = '', calSig = '', questSig = '';
+function adopt(state) { S = state; QUESTS = S.quests.map(id => W[id]); logSig = nextSig = calSig = ''; }
+
+const tier = () => TIERS[S.tier];
+const tracked = q => q.unit !== 'reps';                       // distance and time come from the watch; reps come from you
+const tgt = q => goal(q, S.tier);
+const prog = q => S.progress[q.id] || 0;
+const frac = q => Math.min(1, prog(q) / tgt(q));
+const isDone = i => !!S.done[QUESTS[i].id];
+const ready = i => prog(QUESTS[i]) >= tgt(QUESTS[i]) - 1e-9;
+const heat = () => QUESTS.reduce((a, q) => a + frac(q), 0) / QUESTS.length;
+const nextOpen = () => { const i = QUESTS.findIndex((q, k) => !isDone(k)); return i < 0 ? S.active : i; };
+const fq = (q, v) => q.unit === 'miles' ? v.toFixed(2) : q.unit === 'minutes' ? v.toFixed(1) : String(Math.round(v));
+const ft = q => q.unit === 'miles' ? `${tgt(q)} mi` : q.unit === 'minutes' ? `${tgt(q)} min` : String(tgt(q));
+const lifeNum = q => { const v = S.life[q.id] || 0; return q.unit === 'miles' ? v.toFixed(1) : fmt(v); };
+const lifeText = q => lifeNum(q) + (q.unit === 'miles' ? ' mi' : q.unit === 'minutes' ? ' min' : '');
+function say(text) { S.log.unshift({t: Date.now(), text}); if (S.log.length > 40) S.log.length = 40; }
+
+/* ---------- the loop: you confirm a quest, it pays XP and stat progress, XP becomes levels ---------- */
+// A confirmed quest moves its stat part of the way to the next point: fast when the stat is low, slow when it is high.
+const questGain = id => Math.min(.5, tier().statF * .5 / S.stats[id]);
+const pct = g => Math.max(1, Math.round(g * 100));
+function trainStat(id, share) {
+  const g = questGain(id) * share;
+  let rose = false;
+  S.statXp[id] += g;
+  while (S.statXp[id] >= 1 - 1e-9) { S.statXp[id] = Math.max(0, S.statXp[id] - 1); S.stats[id]++; rose = true; }
+  return {g, rose};
+}
+function gainXp(x, events) {
+  S.xp += x;
+  while (S.xp >= need(S.level) - 1e-6) {
+    S.xp = Math.max(0, S.xp - need(S.level));
+    S.level++; S.points += POINTS_PER_LEVEL;
+    say(`Level ${S.level} reached. ${POINTS_PER_LEVEL} stat points granted.`);
+    events.push({type: 'level', level: S.level});
+  }
+}
+function clearDay(events) {
+  S.cleared = true; S.streak++;
+  const bonus = tier().questXp * 2, r = trainStat('res', 1);
+  S.gains.clear = r.g;
+  say(`Daily quest cleared. +${bonus} XP, Resolve +${pct(r.g)}%. Streak: ${plural(S.streak, 'day')}.`);
+  if (r.rose) say(`Resolve rose to ${S.stats.res}.`);
+  if (STREAKS.includes(S.streak)) { S.points += POINTS_PER_STREAK_MARK; say(`${S.streak}-day streak. ${POINTS_PER_STREAK_MARK} stat points granted.`); }
+  gainXp(bonus, events);
+  events.push({type: 'clear'});
+}
+// Counting is only bookkeeping: sets you tap in, or distance the watch tracks. Nothing is paid until you confirm.
+function count(qi, n, origin) {
+  const q = QUESTS[qi], t = tgt(q), before = prog(q);
+  if (S.cleared || S.paused || isDone(qi) || before >= t - 1e-9) return;
+  const after = Math.min(t, round2(before + n));
+  S.progress[q.id] = after;
+  S.life[q.id] = round2((S.life[q.id] || 0) + after - before);
+  S.active = qi;
+  render(); pulse(origin); queueSave();
+}
+// The person says "I did it". Reps can be confirmed outright; a tracked quest must reach its distance first, and still waits for this.
+function confirmQuest(qi, origin) {
+  const q = QUESTS[qi], t = tgt(q), before = prog(q);
+  if (S.cleared || S.paused || isDone(qi) || (tracked(q) && before < t - 1e-9)) return;
+  if (before < t) { S.life[q.id] = round2((S.life[q.id] || 0) + t - before); S.progress[q.id] = t; }
+  S.done[q.id] = true; S.active = qi;
+  const events = [], xp = tier().questXp, tr = trainStat(q.stat, 1);
+  S.gains[q.id] = tr.g;
+  say(`${q.name} confirmed. +${xp} XP, ${statName(q.stat)} +${pct(tr.g)}%.`);
+  if (tr.rose) say(`${statName(q.stat)} rose to ${S.stats[q.stat]}.`);
+  gainXp(xp, events);
+  if (QUESTS.every((x, k) => isDone(k))) clearDay(events); else if (!T.on) autoAdvance();
+  let lvl = null, clear = false;
+  for (const e of events) {
+    if (e.type === 'level') lvl = {kind: 'level', level: e.level};
+    if (e.type === 'clear') clear = true;
+  }
+  if (clear && T.on) stopTrack(true);
+  render(); pulse(origin);
+  if (lvl) celebrate(lvl); else if (clear) flash();
+  queueSave();
+}
+/* ---------- between workouts: water, food, movement, body weight ---------- */
+const clockNow = () => today().getTime();
+const lastWeight = () => S.body.weights.length ? S.body.weights[S.body.weights.length - 1].lb : null;
+const lastOf = id => id === 'water' ? S.water.last : id === 'food' ? (S.food[0] ? S.food[0].t : S.started) : S.moved;
+const isDue = n => clockNow() - lastOf(n.id) >= n.every * 3600000;
+const since = t => { const m = Math.max(0, Math.floor((clockNow() - t) / 60000)); return m < 60 ? `${m} min` : m < 2880 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.floor(m / 1440)} days`; };
+function logWater(origin) { S.water.n++; S.water.last = clockNow(); say(`Water logged: ${S.water.n} of ${WATER_GOAL} glasses.`); render(); pulse(origin); queueSave(); }
+function logMove(origin) { S.moved = clockNow(); say('Movement logged. The stand-up timer starts over.'); render(); pulse(origin); queueSave(); }
+function logFood(text, origin) {
+  text = String(text).trim().slice(0, 40); if (!text) return;
+  S.food.unshift({t: clockNow(), text}); if (S.food.length > 30) S.food.length = 30;
+  say(`Food logged: ${text}.`); render(); pulse(origin); queueSave();
+}
+function logWeight(lb, origin) {
+  if (!(lb >= 50 && lb <= 700)) return;
+  S.body.weights.push({t: clockNow(), lb: Math.round(lb * 10) / 10}); if (S.body.weights.length > 120) S.body.weights.shift();
+  say(`Weight logged: ${lastWeight()} lb.`); render(); pulse(origin); queueSave();
+}
+
+/* ---------- ranks: stats earn the invitation, the exam is the proof ---------- */
+const rank = () => RANKS[S.rank];
+const nextRank = () => RANKS[S.rank + 1] || null;
+const short = () => { const n = nextRank(); return n ? STATS.filter(st => S.stats[st.id] < n.req[st.id]) : []; };   // stats still under the next rank's bar
+const examWait = () => S.examRetry ? Math.max(0, Math.round((parseDay(S.examRetry) - parseDay(dayKey())) / 86400000)) : 0;
+const examState = () => !nextRank() ? 'top' : S.exam ? 'on' : examWait() > 0 ? 'wait' : short().length ? 'locked' : 'ready';
+function examTasks(n) {                                                          // built from this player's benchmark workouts, so the exam respects their limits too
+  const ids = baseline(S.limits), e = n.exam, w = i => W[ids[i]];
+  const mk = (text, stat, target, per, unit) => ({text, stat, target, per, unit, done: false});   // per: units of this task that equal one stat point
+  const tasks = [
+    mk(`${e.reps} ${w(0).total} in one go`, 'str', e.reps, 10, w(0).total),
+    mk(`${e.reps} ${w(1).total} in one go`, 'cor', e.reps, 10, w(1).total),
+    mk(`${e.perMin} ${w(2).total} in one minute`, 'agi', e.perMin, 10, w(2).total),
+    mk(`${e.minutes} minutes of ${w(3).doing} without stopping`, 'sta', e.minutes, 1, 'minutes')
+  ];
+  if (e.lift && S.gear.includes('barbell') && !['push', 'hands'].some(l => S.limits.includes(l))) {   // a lift only for those who own the bar and can press
+    const body = lastWeight(), lb = body ? Math.round(body * e.liftX / 5) * 5 : e.lift;
+    tasks.push(mk(body ? `Bench press ${lb} lb, ${e.liftX} times your body weight, for one clean rep` : `Bench press ${lb} lb for one clean rep`, 'str', lb, 0, 'lb'));
+  }
+  return tasks;
+}
+function startExam() {
+  if (examState() !== 'ready' || S.paused) return;
+  const n = nextRank();
+  S.exam = {rank: n.l, day: S.day, tasks: examTasks(n)};
+  say(`Rank ${n.l} exam started. Every task must be confirmed today.`);
+  render(); pulse('phone'); queueSave();
+}
+function failExam(why, miss) {                                                   // miss: index of the task the player fell short on, if they recorded one
+  if (!S.exam) return;
+  const ex = S.exam, d = today(), t = miss != null ? ex.tasks[miss] : null; d.setDate(d.getDate() + EXAM_COOLDOWN);
+  S.lastExam = {rank: ex.rank, why, miss: miss != null ? miss : -1, tasks: ex.tasks.map(x => ({...x}))};
+  S.exam = null; S.examRetry = dayKey(d);
+  say(t ? `Rank ${ex.rank} exam failed: ${t.got} of ${t.target} ${t.unit}. Work on ${statName(t.stat)}. You can try again in ${EXAM_COOLDOWN} days.`
+        : `Rank ${ex.rank} exam ${why}. You can try again in ${EXAM_COOLDOWN} days.`);
+}
+// The player could not finish a task and records what they really managed. That fails the exam and names the stat to work on.
+function shortTask(i, got, origin) {
+  const ex = S.exam;
+  if (!ex || !ex.tasks[i] || ex.tasks[i].done) return;
+  got = Math.max(0, Math.floor(Number(got) || 0));
+  if (got >= ex.tasks[i].target) { confirmTask(i, origin); return; }
+  ex.tasks[i].got = got;
+  failExam('failed', i);
+  shortOpen = -1;
+  render(); pulse(origin); queueSave();
+}
+const missed = () => S.lastExam && S.lastExam.miss >= 0 ? S.lastExam.tasks[S.lastExam.miss] : null;
+const focusText = (t, l) => {
+  const pts = t.per ? Math.max(1, Math.floor(t.got / t.per)) : 0;
+  return `Work on ${statName(t.stat)}. The rank ${l} exam asked for ${t.target} ${t.unit} and you managed ${t.got}.`
+    + (pts ? ` That measures as ${statName(t.stat)} ${pts}, and the rank ${l} bar is ${RANKS.find(r => r.l === l).req[t.stat]}.` : '');
+};
+function confirmTask(i, origin) {
+  const ex = S.exam;
+  if (!ex || !ex.tasks[i] || ex.tasks[i].done) return;
+  ex.tasks[i].done = true;
+  say(`Exam task confirmed: ${ex.tasks[i].text}.`);
+  if (ex.tasks.every(t => t.done)) {
+    S.rank++; S.exam = null; S.lastExam = null; S.points += POINTS_PER_RANK;
+    const r = rank();
+    say(`Rank ${r.l} exam passed. Title unlocked: ${r.title}. ${POINTS_PER_RANK} stat points granted.`);
+    examOpen = false;
+    render(); pulse(origin); celebrate({kind: 'rank', rank: r}); queueSave();
+    return;
+  }
+  render(); pulse(origin); queueSave();
+}
+let examOpen = false, examSig = '', giveUpArmed = false, shortOpen = -1;
+
+// The one button on a quest: confirm it, or start and stop its tracking.
+const actLabel = i => isDone(i) ? 'Done' : (!tracked(QUESTS[i]) || ready(i)) ? 'I did it' : (T.on && S.active === i ? 'Stop' : 'Track');
+function act(i, origin) {
+  if (isDone(i) || S.cleared || S.paused) return;
+  if (T.demo) stopTrack(true);
+  if (!tracked(QUESTS[i]) || ready(i)) { if (T.on) stopTrack(true); confirmQuest(i, origin); return; }
+  if (T.on && S.active === i) { stopTrack(); return; }
+  if (T.on) stopTrack(true);
+  S.active = i; startTrack(false);
+}
+function spend(statId, origin) {
+  if (S.points < 1) return;
+  S.points--; S.stats[statId]++;
+  say(`1 point spent on ${statName(statId)}.`);
+  render(); pulse(origin); queueSave();
+}
+let advT = 0;
+function autoAdvance() {
+  clearTimeout(advT);
+  advT = setTimeout(() => { if (!T.on && !S.cleared && isDone(S.active)) { S.active = nextOpen(); render(); queueSave(); } }, 900);
+}
+function rollover() {
+  const key = dayKey();
+  if (S.day === key) return false;
+  const gap = Math.round((parseDay(key) - parseDay(S.day)) / 86400000);
+  if (gap > 0) {
+    if (S.exam) failExam('ran out of time');
+    let slipped = 0; const fell = [];
+    for (let d = 0; d < Math.min(gap, 90); d++) {
+      const trained = d === 0 && QUESTS.some((q, i) => isDone(i));              // only the day being closed can hold confirmed quests
+      S.history.push(d === 0 ? round2(heat()) : 0);
+      if (trained) { S.idle = 0; continue; }
+      S.idle++;
+      const slip = slipFor(S.idle);
+      if (!slip) continue;
+      slipped += slip;
+      for (const st of STATS) {
+        S.statXp[st.id] -= slip;
+        while (S.statXp[st.id] < 0 && S.stats[st.id] > 1) { S.stats[st.id]--; S.statXp[st.id] += 1; if (!fell.includes(st.id)) fell.push(st.id); }
+        if (S.statXp[st.id] < 0) S.statXp[st.id] = 0;
+      }
+    }
+    S.history = S.history.slice(-83);
+    if (!S.paused && !(S.cleared && gap === 1)) { if (S.streak > 0) say(`Streak lost at ${plural(S.streak, 'day')}.`); S.streak = 0; }   // rest freezes a streak; a missed day ends it
+    if (slipped > 0) say(`${plural(S.idle, 'day')} without a confirmed quest. Every stat slipped ${Math.round(slipped * 100)}% of a point.` + (fell.length ? ` ${fell.map(id => `${statName(id)} fell to ${S.stats[id]}`).join(', ')}.` : ''));
+    S.quests = pickQuests(S.limits, S.gear, key); QUESTS = S.quests.map(id => W[id]);
+    S.progress = {}; S.done = {}; S.gains = {};
+    S.water = {day: key, n: 0, last: S.water.last};
+    S.cleared = false; S.active = 0;
+    say(S.paused ? 'Resting. No quest issued today.' : issued(S.tier, S.quests));
+  }
+  S.day = key;
+  return true;
+}
+function setSetup(lim, gear) {                                                   // limits or inventory changed: confirmed quests stay, untouched ones are re-issued
+  if (lim.join() === S.limits.join() && gear.join() === S.gear.join()) return false;
+  S.limits = lim; S.gear = gear;
+  const picks = pickQuests(lim, gear, S.day);
+  S.quests = S.quests.map((id, i) => {
+    if (S.done[id] || picks[i] === id || (can(W[id], lim, gear) && (S.progress[id] || 0) > 0)) return id;
+    S.progress[picks[i]] = 0; return picks[i];
+  });
+  QUESTS = S.quests.map(id => W[id]);
+  return true;
+}
+function setPaused(on) {
+  if (on === S.paused) return false;
+  S.paused = on;
+  if (on && T.on) stopTrack(true);
+  if (on && S.exam) failExam('abandoned for rest');
+  say(on ? 'Full rest started. Quests are paused and your streak is frozen.' : 'Back to training. Quests are live again.');
+  return true;
+}
+
+/* ---------- the tracker (simulated motion) and the demo ---------- */
+const T = {on: false, demo: false, acc: 0, last: 0, hold: 0, rate: 0, raf: 0};
+function setRate() {
+  const q = QUESTS[S.active], left = tgt(q) - prog(q);
+  T.rate = T.demo ? Math.max(left / 4.2, .05) : (q.unit === 'miles' ? .08 : .6);
+  T.acc = 0;
+}
+function startTrack(demo) {
+  if (S.cleared || S.paused) return;
+  if (demo) { if (isDone(S.active)) S.active = nextOpen(); }
+  else if (!tracked(QUESTS[S.active]) || isDone(S.active)) return;
+  T.on = true; T.demo = !!demo; T.hold = 0; T.last = performance.now();
+  setRate();
+  cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick);
+  render();
+}
+function stopTrack(silent) {
+  T.on = false; T.demo = false; cancelAnimationFrame(T.raf);
+  if (!silent) render();
+}
+function tick(now) {
+  if (!T.on) return;
+  const dt = Math.min(.1, (now - T.last) / 1000); T.last = now;
+  const qi = S.active, q = QUESTS[qi];
+  let moving = false;
+  if (now >= T.hold) {
+    if (isDone(qi)) {                                             // demo: move to the next open quest
+      if (T.demo && !S.cleared) { S.active = nextOpen(); setRate(); T.hold = now + 500; render(); }
+      else { stopTrack(); return; }
+    } else if (ready(qi)) {                                       // the count is in; a person still has to confirm it
+      if (T.demo) { confirmQuest(qi, 'watch'); if (T.on) T.hold = Math.max(T.hold, performance.now() + 800); }
+      else { stopTrack(); return; }
+    } else if (tracked(q)) {                                      // the watch measures distance or time
+      moving = true;
+      T.acc += T.rate * dt;
+      const unit = q.unit === 'miles' ? .01 : .1, n = Math.floor(T.acc / unit + 1e-9);
+      if (n > 0) { T.acc -= n * unit; count(qi, n * unit, 'watch'); if (ready(qi) && T.demo) T.hold = now + 700; }
+    } else {                                                      // demo: sets tapped in by hand
+      count(qi, tier().repStep, 'watch'); T.hold = now + (ready(qi) ? 700 : 230);
+    }
+  }
+  if (T.on) { if (tracked(QUESTS[S.active])) waveStep(moving); T.raf = requestAnimationFrame(tick); }
+}
+const wave = {buf: new Array(86).fill(0), phase: 0, ctx: null};
+function waveStep(moving) {
+  const c = $('wWave'); if (!wave.ctx) wave.ctx = c.getContext('2d');
+  const ctx = wave.ctx, Wd = c.width, H = c.height;
+  wave.phase += moving ? .5 : .12;
+  const noise = (Math.random() - .5) * .16, v = moving ? Math.sin(wave.phase) * .75 + noise : noise * .5;
+  if (!reduced) { wave.buf.push(v); wave.buf.shift(); }
+  ctx.clearRect(0, 0, Wd, H);
+  ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgb(${ramp(.45 + .55 * heat())})`;
+  ctx.beginPath();
+  wave.buf.forEach((s, i) => { const x = i / (wave.buf.length - 1) * Wd, y = H / 2 - Math.max(-1, Math.min(1, s)) * (H / 2 - 4); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+}
+
+/* ---------- moments ---------- */
+function flash() {
+  if (reduced) return;
+  document.querySelectorAll('.scr').forEach(el => {
+    el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
+    setTimeout(() => el.classList.remove('is-flash'), 950);
+  });
+}
+let wLevelT = 0, sheetT = 0;
+function celebrate(ev) {
+  const isRank = ev.kind === 'rank';
+  set($('psL'), isRank ? 'Rank' : 'Level'); set($('psN'), isRank ? ev.rank.l : ev.level);
+  set($('wLevelL'), isRank ? 'Rank' : 'Level'); set($('wLevelN'), isRank ? ev.rank.l : ev.level);
+  $('psR').hidden = !isRank; set($('psR'), 'Exam passed');
+  set($('wLevelR'), isRank ? 'Exam passed' : `${POINTS_PER_LEVEL} points`);
+  const list = $('psList'); list.textContent = '';
+  const items = isRank ? [`New title: ${ev.rank.title}`, `${POINTS_PER_RANK} stat points to spend`] : [`${POINTS_PER_LEVEL} stat points to spend`];
+  for (const text of items) { const li = document.createElement('li'); li.textContent = text; list.appendChild(li); }
+  const sheet = $('pSheet'); sheet.hidden = true; void sheet.offsetWidth; sheet.hidden = false;
+  $('wLevel').hidden = false;
+  clearTimeout(wLevelT); wLevelT = setTimeout(() => { $('wLevel').hidden = true; }, 2800);
+  clearTimeout(sheetT); if (T.demo) sheetT = setTimeout(closeSheet, 3300);
+  if (T.on) T.hold = performance.now() + 2500;
+  flash();
+  for (const id of ['pLevel', 'xLevel', 'cRank', 'xRank']) {
+    const el = $(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+}
+function closeSheet() { clearTimeout(sheetT); $('pSheet').hidden = true; }
+
+let lastPulse = 0, wireOn = false, wireX = {watch: 0, phone: 0, web: 0};
+function layoutWire() {
+  const line = $('wire'), stage = $('stage').getBoundingClientRect();
+  wireOn = getComputedStyle(line).display !== 'none';
+  if (!wireOn) return;
+  const w = $('devWatch').querySelector('.watch-body').getBoundingClientRect();
+  const p = $('devPhone').querySelector('.phone').getBoundingClientRect();
+  const x = $('devWeb').querySelector('.web').getBoundingClientRect();
+  const left = w.left + w.width / 2, right = x.left + 16;
+  line.style.left = (left - stage.left) + 'px';
+  line.style.width = (right - left) + 'px';
+  line.style.top = (p.top + p.height / 2 - stage.top) + 'px';
+  wireX = {watch: 0, phone: p.left + p.width / 2 - left, web: right - left};
+}
+function pulse(origin) {
+  if (reduced || !wireOn || !origin) return;
+  const now = performance.now(); if (now - lastPulse < 240) return; lastPulse = now;
+  for (const k of ['watch', 'phone', 'web']) {
+    if (k === origin) continue;
+    const dot = document.createElement('i');
+    $('wire').appendChild(dot);
+    const a = dot.animate([
+      {transform: `translateX(${wireX[origin]}px)`, opacity: 0},
+      {opacity: 1, offset: .15}, {opacity: 1, offset: .8},
+      {transform: `translateX(${wireX[k]}px)`, opacity: 0}
+    ], {duration: 460, easing: 'ease-in-out'});
+    a.onfinish = a.oncancel = () => dot.remove();
+  }
+}
+
+/* ---------- build the static parts once ---------- */
+const RADAR = {cx: 140, cy: 104, r: 72};
+const ray = (i, k) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [RADAR.cx + RADAR.r * k * Math.cos(a), RADAR.cy + RADAR.r * k * Math.sin(a)]; };
+function build() {
+  const statRow = where => STATS.map(s =>
+    `<li><span>${s.name}</span><span class="bar stat"><i></i></span><span class="s-val num"><small></small><b></b></span><button class="s-add off" type="button" data-s="${s.id}" data-o="${where}" aria-label="Add a point to ${s.name}">+</button></li>`).join('');
+  $('pStats').innerHTML = statRow('phone');
+  $('xStats').innerHTML = statRow('web');
+  $('pStrip').innerHTML = STATS.map(st => `<span class="cell"><b class="num"></b><small>${st.name}</small><span class="bar stat mini"><i></i></span></span>`).join('');
+  $('xCal').innerHTML = new Array(84).fill('<i></i>').join('');
+  $('pfGear').innerHTML = GEAR.map(g => `<label><input type="checkbox" name="gear" id="pfG-${g.id}" value="${g.id}"><span>${g.label}</span></label>`).join('');
+  $('pNudges').innerHTML = NUDGES.map(n => `<li><div><b>${n.name}</b><span></span></div><button class="q-add" type="button" data-n="${n.id}">${n.btn}</button></li>`).join('');
+  $('xNudges').innerHTML = NUDGES.map(n => `<li><b>${n.name}</b><em></em><span></span></li>`).join('');
+  $('pfLimits').innerHTML = LIMITS.map(l => `<label><input type="checkbox" name="limit" id="pfL-${l.id}" value="${l.id}"><span>${l.label}</span></label>`).join('');
+  $('pfTestRows').innerHTML = TESTS.map(t =>
+    `<div class="mrow"><label for="pfT-${t.s}" id="pfTL-${t.s}"></label><input id="pfT-${t.s}" name="t-${t.s}" type="number" inputmode="numeric" min="0" max="${t.max}" step="1" placeholder="0"><output id="pfO-${t.s}" for="pfT-${t.s}">${statName(t.s)}<b class="num">1</b></output></div>`).join('');
+  $('pfManualRows').innerHTML = STATS.map(st =>
+    `<div class="srow"><label for="pfM-${st.id}">${st.name}</label><input id="pfM-${st.id}" name="m-${st.id}" type="range" min="1" max="${MANUAL_MAX}" step="1" value="3"><output id="pfV-${st.id}" for="pfM-${st.id}" class="num">3</output></div>`).join('');
+
+  const poly = k => STATS.map((s, i) => ray(i, k).map(n => n.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  for (const k of [1 / 3, 2 / 3, 1]) g += `<polygon points="${poly(k)}" fill="none" stroke="rgba(244,238,255,.13)"/>`;
+  STATS.forEach((s, i) => {
+    const [x, y] = ray(i, 1), [lx, ly] = ray(i, 1.2);
+    g += `<line x1="${RADAR.cx}" y1="${RADAR.cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(244,238,255,.13)"/>`;
+    const anchor = Math.abs(lx - RADAR.cx) < 8 ? 'middle' : lx > RADAR.cx ? 'start' : 'end';
+    g += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}">${s.name}</text>`;
+  });
+  g += `<polygon id="radarStart" points="" fill="none" stroke="rgba(244,238,255,.6)" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>`;
+  g += `<polygon id="radarShape" points="" fill="rgba(244,238,255,.16)" stroke="#f4eeff" stroke-width="1.6" stroke-linejoin="round"/>`;
+  $('radar').innerHTML = g;
+}
+// The parts that depend on which workouts were issued today.
+function mountQuests() {
+  questSig = S.quests.join();
+  $('pQuests').innerHTML = QUESTS.map((q, i) =>
+    `<li class="q"><div><div class="q-line"><span class="q-name">${q.name}</span><span class="q-count num"></span></div><span class="bar"><i></i></span></div><button class="q-add" type="button" data-q="${i}"></button></li>`).join('');
+  $('wSegs').innerHTML = QUESTS.map((q, i) =>
+    `<button class="seg" type="button" role="tab" data-q="${i}" aria-label="${q.name}" title="${q.name}"><i></i></button>`).join('');
+  $('cLife').innerHTML = QUESTS.map(q => `<div><b class="num"></b><span>${q.total}</span></div>`).join('');
+  $('xTot').innerHTML = QUESTS.map(q => `<li><span>${q.name}<small>${q.focus}</small></span><span class="bar"><i></i></span><b class="num"></b></li>`).join('');
+}
+
+/* ---------- render: one state, three screens ---------- */
+function render() {
+  if (questSig !== S.quests.join()) { QUESTS = S.quests.map(id => W[id]); mountQuests(); }
+  const h = heat(), rk = rank(), nx = nextRank(), es = examState(), needXp = need(S.level);
+  const left = Math.max(1, Math.ceil(needXp - S.xp - 1e-6)), xpPct = Math.min(100, S.xp / needXp * 100);
+  const doneN = QUESTS.filter((q, i) => isDone(i)).length;
+  const streak = S.streak === 0 ? 'No streak yet' : `${S.streak}-day streak`;
+
+  root.style.setProperty('--heat-pct', (h * 100).toFixed(1) + '%');
+  root.style.setProperty('--hot', `rgb(${ramp(.36 + .64 * h)})`);
+  root.style.setProperty('--glow', `rgba(${ramp(.3 + .58 * h)},${(.12 + .46 * h).toFixed(3)})`);
+
+  // top bar
+  set($('modeNote'), S.example ? 'Example character' : 'Your character');
+  const demo = $('demoBtn');
+  demo.hidden = !S.example; demo.disabled = S.paused && !S.cleared;
+  set(demo, T.demo ? 'Stop the demo' : S.cleared ? 'Reset the example' : 'Run a demo workout');
+  set($('ownBtn'), S.example ? 'Start my own character' : 'Edit my character');
+
+  // watch
+  const ai = S.active, aq = QUESTS[ai], aDone = isDone(ai), aTracked = tracked(aq), tracking = T.on && aTracked && !aDone;
+  const resting = S.paused && !S.cleared;
+  set($('wQuest'), S.cleared ? 'Cleared' : resting ? 'Resting' : aq.name); $('wQuest').title = aq.name;
+  set($('wCount'), S.cleared || resting ? S.streak : fq(aq, prog(aq)));
+  $('wCount').classList.toggle('long', !S.cleared && !resting && aTracked);
+  set($('wOf'), S.cleared ? 'day streak' : resting ? 'streak frozen' : 'of ' + ft(aq));
+  $('wRing').style.setProperty('--p', ((S.cleared ? 1 : resting ? 0 : frac(aq)) * 100).toFixed(2));
+  [...$('wSegs').children].forEach((b, i) => { setW(b.firstChild, frac(QUESTS[i]) * 100); b.setAttribute('aria-selected', String(i === ai && !S.cleared)); });
+  $('wSegs').hidden = tracking; $('wWave').hidden = !tracking;
+  $('wAdd').hidden = aTracked || aDone; set($('wAdd'), '+' + tier().repStep); $('wAdd').disabled = ready(ai);
+  set($('wMain'), aDone ? 'Confirmed' : actLabel(ai)); $('wMain').disabled = aDone;
+  $('wBtns').hidden = S.cleared || resting; $('wDone').hidden = !(S.cleared || resting);
+  set($('wDoneT'), S.cleared ? 'All four cleared' : 'Quests paused');
+
+  // phone, today
+  set($('pLevel'), S.level); set($('pName'), S.name); set($('pStreak'), streak);
+  const exDone = S.exam ? S.exam.tasks.filter(t => t.done).length : 0;
+  set($('pRank'), es === 'on' ? `Exam ${exDone}/${S.exam.tasks.length}` : es === 'ready' ? `Rank ${nx.l} exam` : 'Rank ' + rk.l);
+  $('pRank').classList.toggle('hot', es === 'ready' || es === 'on');
+  renderExam(es, rk, nx, exDone);
+  setW($('pXpFill'), xpPct);
+  set($('pXp'), `${fmt(S.xp)} / ${fmt(needXp)} XP`); set($('pXpLeft'), `${fmt(left)} to level ${S.level + 1}`);
+  set($('pSecTitle'), S.cleared ? 'Daily quest cleared' : resting ? 'Resting' : "Today's quest");
+  $('pQuests').hidden = resting; $('pFoot').hidden = resting; $('pRest').hidden = !resting;
+  const nextSlip = slipFor(S.idle + 1);
+  set($('pRestText'), `No quests are issued while you rest, and your streak is frozen at ${plural(S.streak, 'day')}. ` + (nextSlip
+    ? `This is rest day ${S.idle + 1}: every stat slips ${Math.round(nextSlip * 100)}% of a point tonight.`
+    : `Rest day ${S.idle + 1} of ${GRACE} before your stats start to slip.`));
+  [...$('pQuests').children].forEach((li, i) => {
+    const q = QUESTS[i], done = isDone(i), btn = li.lastChild, label = actLabel(i);
+    li.classList.toggle('is-done', done); li.classList.toggle('is-active', i === ai && !S.cleared);
+    set(li.querySelector('.q-count'), done ? (S.gains[q.id] ? `${statName(q.stat)} +${pct(S.gains[q.id])}%` : 'Confirmed') : `${fq(q, prog(q))} / ${ft(q)}`);
+    setW(li.querySelector('.bar i'), frac(q) * 100);
+    set(btn, label); btn.disabled = done; btn.classList.toggle('alt', label === 'Track' || label === 'Stop');
+    const al = done ? `${q.name} done` : `${label}: ${q.name}`;
+    if (btn.__a !== al) { btn.setAttribute('aria-label', al); btn.__a = al; }
+  });
+  set($('pFoot'), S.cleared
+    ? `All four confirmed. You earned the ${tier().questXp * 2} XP bonus and your streak is safe.`
+    : `${doneN} of 4 confirmed. Confirm all four by midnight for +${tier().questXp * 2} XP, or your streak resets.`);
+
+  // phone, character
+  set($('cRank'), rk.l); set($('cName'), S.name); set($('cTitle'), `${rk.title}, level ${S.level}`);
+  $('cPoints').hidden = S.points < 1; set($('cPoints'), `${plural(S.points, 'point')} to spend`);
+  $('tabChar').classList.toggle('has-dot', S.points > 0);
+  const miss = missed();
+  const maxStat = Math.max(5, Math.ceil((Math.max(...STATS.map(s => Math.max(S.stats[s.id], S.startStats[s.id]))) + 1) / 5) * 5);
+  for (const id of ['pStats', 'xStats']) {
+    [...$(id).children].forEach((li, i) => {
+      const sid = STATS[i].id, v = S.stats[sid], was = S.startStats[sid], val = li.querySelector('.s-val');
+      setW(li.querySelector('.bar i'), S.statXp[sid] * 100);
+      set(val.firstChild, was !== v ? `${was} →` : ''); set(val.lastChild, v);
+      const tip = `${Math.round(S.statXp[sid] * 100)}% of the way to ${v + 1}`;
+      if (li.title !== tip) li.title = tip;
+      li.lastChild.classList.toggle('off', S.points < 1);
+      li.classList.toggle('is-focus', !!miss && miss.stat === sid);
+    });
+  }
+  for (const id of ['cFocus', 'xFocus']) { $(id).hidden = !miss; if (miss) set($(id), focusText(miss, S.lastExam.rank)); }
+  [...$('pStrip').children].forEach((c, i) => { set(c.firstChild, S.stats[STATS[i].id]); setW(c.lastChild.firstChild, S.statXp[STATS[i].id] * 100); });
+  [...$('cLife').children].forEach((d, i) => set(d.firstChild, lifeNum(QUESTS[i])));
+  $('pToday').hidden = S.tab !== 'today'; $('pChar').hidden = S.tab !== 'char'; $('pBody').hidden = S.tab !== 'body';
+  $('tabToday').setAttribute('aria-selected', String(S.tab === 'today'));
+  $('tabChar').setAttribute('aria-selected', String(S.tab === 'char'));
+  $('tabBody').setAttribute('aria-selected', String(S.tab === 'body'));
+  $('xChar').hidden = webTab !== 'char'; $('xBody').hidden = webTab !== 'body';
+  $('xTabChar').setAttribute('aria-selected', String(webTab === 'char')); $('xTabBody').setAttribute('aria-selected', String(webTab === 'body'));
+
+  // web
+  set($('xRank'), rk.l); set($('xTitle'), `${rk.title}. ${streak}.`);
+  const nameIn = $('xName'); if (document.activeElement !== nameIn && nameIn.value !== S.name) nameIn.value = S.name;
+  set($('xLevel'), S.level); setW($('xXpFill'), xpPct);
+  set($('xXp'), `${fmt(S.xp)} / ${fmt(needXp)} XP`); set($('xXpLeft'), `${fmt(left)} to go`);
+  $('xPoints').hidden = S.points < 1; set($('xPoints'), `${S.points} to spend`);
+  const shape = src => STATS.map((s, i) => ray(i, Math.min(1, src[s.id] / maxStat)).map(n => n.toFixed(1)).join(',')).join(' ');
+  $('radarShape').setAttribute('points', shape(S.stats)); $('radarStart').setAttribute('points', shape(S.startStats));
+  const days = Math.floor((today() - S.started) / 86400000);
+  const ago = days < 1 ? 'today' : days < 14 ? `${plural(days, 'day')} ago` : `${Math.round(days / 7)} weeks ago`;
+  set($('xSince'), `Bars fill toward the next point. The dashed outline is where you started ${ago}.`);
+  set($('xStreak'), streak);
+  [...$('xTot').children].forEach((li, i) => {
+    const q = QUESTS[i]; setW(li.querySelector('.bar i'), frac(q) * 100);
+    const b = li.lastChild, txt = lifeText(q);
+    if (b.__t !== txt) { b.__t = txt; b.textContent = txt + ' '; const sm = document.createElement('small'); sm.textContent = 'total'; b.appendChild(sm); }
+  });
+
+  // calendar: 12 weeks, rows are weekdays, the last filled square is today
+  const todayIdx = 77 + today().getDay(), cells = $('xCal').children, sig = S.day + '|' + S.history.length + '|' + S.history[S.history.length - 1] + '|' + S.example;
+  const paint = (el, v) => { el.style.background = v > 0 ? `rgb(${ramp(.14 + .78 * v)})` : ''; };
+  if (sig !== calSig) {
+    calSig = sig;
+    for (let i = 0; i < 84; i++) {
+      const el = cells[i]; el.className = i > todayIdx ? 'future' : i === todayIdx ? 'today' : '';
+      if (i < todayIdx) { const v = S.history[S.history.length - (todayIdx - i)]; paint(el, v || 0); } else el.style.background = '';
+    }
+  }
+  paint(cells[todayIdx], h);
+
+  const ls = S.log.length + '|' + (S.log[0] ? S.log[0].t + S.log[0].text : '');
+  if (ls !== logSig) {
+    logSig = ls;
+    const ol = $('xLog'); ol.textContent = '';
+    for (const e of S.log.slice(0, 3)) {
+      const li = document.createElement('li'), tm = document.createElement('time'), sp = document.createElement('span');
+      tm.textContent = clock(e.t); sp.textContent = e.text; li.append(tm, sp); ol.appendChild(li);
+    }
+  }
+  const items = [[`Level ${S.level + 1}`, `${POINTS_PER_LEVEL} stat points to spend`, `${fmt(left)} XP to go`]];
+  if (nx) {
+    const sh = short();
+    items.push([`Rank ${nx.l} exam`,
+      es === 'on' ? 'In progress on your phone. Every task has to be confirmed today.'
+        : es === 'wait' ? (missed() ? `Fell short on ${missed().text}: managed ${missed().got}. Work on ${statName(missed().stat)}.` : 'The last attempt did not go through. The exam reopens after the wait.')
+        : es === 'ready' ? `Your stats clear the rank ${nx.l} bar. Take the exam on your phone.`
+        : `Unlocks at ${sh.map(st => `${st.name} ${nx.req[st.id]}`).join(', ')}.`,
+      es === 'on' ? `${exDone} of ${S.exam.tasks.length} done` : es === 'wait' ? `${plural(examWait(), 'day')} to wait` : es === 'ready' ? 'Ready' : `${plural(sh.length, 'stat')} short`]);
+  }
+  const mark = STREAKS.find(m => m > S.streak);
+  if (mark) items.push([`${mark}-day streak`, `${POINTS_PER_STREAK_MARK} stat points`, `${plural(mark - S.streak, 'day')} to go`]);
+  const ns = JSON.stringify(items);
+  if (ns !== nextSig) {
+    nextSig = ns;
+    const ul = $('xNext'); ul.textContent = '';
+    for (const [k, v, d] of items) {
+      const li = document.createElement('li'), b = document.createElement('b'), em = document.createElement('em'), sp = document.createElement('span');
+      b.textContent = k; em.textContent = d; sp.textContent = v; li.append(b, em, sp); ul.appendChild(li);
+    }
+  }
+  clockText();
+}
+function renderExam(es, rk, nx, exDone) {
+  $('pExam').hidden = !examOpen;
+  const ex = S.exam, open = ex ? ex.tasks.findIndex(t => !t.done) : -1;
+  $('wExam').hidden = !ex;
+  if (ex) { set($('weT'), `Rank ${ex.rank} exam`); set($('weN'), `${exDone}/${ex.tasks.length}`); set($('weTask'), open >= 0 ? ex.tasks[open].text : ''); }
+  if (!examOpen) { examSig = ''; return; }
+  const last = S.lastExam, miss = missed();
+  const sig = JSON.stringify([es, S.rank, ex && ex.tasks.map(t => t.done), S.paused, examWait(), giveUpArmed, shortOpen, last && [last.rank, last.miss, last.why], es === 'locked' ? STATS.map(st => S.stats[st.id]) : 0]);
+  if (sig === examSig) return;
+  examSig = sig;
+  const list = $('peList'), main = $('peMain'); list.textContent = '';
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const row = (text, cls, right) => { const li = el('li', cls); li.append(el('span', '', text)); if (right) li.append(right); list.appendChild(li); };
+  const note = `Fail and you wait ${EXAM_COOLDOWN} days to try again.`;
+  set($('peTitle'), es === 'top' ? `Rank ${rk.l}` : `Rank ${nx.l} exam`);
+  main.hidden = !(es === 'ready' || es === 'on'); main.disabled = false; main.classList.toggle('primary', es === 'ready');
+  if (es === 'top') { set($('peLead'), `Rank ${rk.l} is the top rank in this prototype.`); set($('peNote'), ''); }
+  else if (es === 'wait') {
+    set($('peLead'), `Not this time. You can take the rank ${nx.l} exam again in ${plural(examWait(), 'day')}.`);
+    if (last) last.tasks.forEach((t, i) => row(t.text, i === last.miss ? 'is-miss' : t.done ? 'is-done' : '', el('b', '', i === last.miss ? `${t.got} of ${t.target}` : t.done ? 'Done' : 'Not tried')));
+    set($('peNote'), miss ? focusText(miss, last.rank) : last ? `The last attempt was ${last.why}.` : '');
+  } else if (es === 'locked') {
+    set($('peLead'), `The exam unlocks when every stat reaches the rank ${nx.l} bar.`);
+    for (const st of STATS) row(st.name, S.stats[st.id] >= nx.req[st.id] ? 'is-done' : '', el('b', '', `${S.stats[st.id]} of ${nx.req[st.id]}`));
+    set($('peNote'), miss ? focusText(miss, last.rank) : 'Raise stats with daily quests, level points or a re-test.');
+  } else if (es === 'ready') {
+    set($('peLead'), 'Your stats earned the invitation. The exam is the proof: finish every task today, with no partial credit.');
+    for (const t of examTasks(nx)) row(t.text);
+    set(main, 'Start the exam'); main.disabled = S.paused;
+    set($('peNote'), (S.paused ? 'Resume training to take the exam.' : note) + (miss && last.rank === nx.l ? ` Last time you managed ${miss.got} of ${miss.target} ${miss.unit}.` : ''));
+  } else {
+    set($('peLead'), 'Confirm each task as you finish it. If you fall short on one, record what you really managed.');
+    ex.tasks.forEach((t, i) => {
+      const li = el('li', t.done ? 'is-done' : 'pe-task'), box = el('div');
+      box.append(el('span', '', t.text));
+      if (!t.done) { const lk = el('button', 'pe-link', 'I fell short'); lk.type = 'button'; lk.dataset.s = i; box.append(lk); }
+      const b = el('button', 'q-add', t.done ? 'Done' : 'I did it'); b.type = 'button'; b.dataset.t = i; b.disabled = t.done;
+      li.append(box, b);
+      if (!t.done && shortOpen === i) {
+        const f = el('form', 'pe-short'), lab = el('label', '', `How many ${t.unit} did you manage?`), inp = el('input'), sb = el('button', 'q-add', 'Record');
+        f.dataset.i = i; f.noValidate = true; lab.htmlFor = 'peGot'; sb.type = 'submit';
+        inp.id = 'peGot'; inp.name = 'got'; inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.max = String(t.target); inp.step = '1'; inp.placeholder = `Out of ${t.target}`;
+        f.append(lab, inp, sb); li.append(f);
+      }
+      list.appendChild(li);
+    });
+    set(main, giveUpArmed ? 'Press again to give up' : 'Give up');
+    set($('peNote'), note);
+  }
+}
+let webTab = 'char', weightSig = '', foodSig = '';
+function renderVitals() {
+  const due = NUDGES.filter(isDue), first = due[0];
+  $('tabBody').classList.toggle('has-dot', due.length > 0);
+  $('wNudge').hidden = !first; $('wTime').hidden = !!first;
+  if (first) { set($('wNudge'), first.watch); $('wNudge').dataset.n = first.id; }
+  const status = n => n.id === 'water' ? `${S.water.n} of ${WATER_GOAL} glasses today. Last one ${since(S.water.last)} ago.`
+    : n.id === 'food' ? (S.food[0] ? `Last ate ${since(S.food[0].t)} ago.` : 'Nothing logged yet.')
+    : `Last moved ${since(S.moved)} ago.`;
+  NUDGES.forEach((n, i) => {
+    const d = isDue(n), li = $('pNudges').children[i], xi = $('xNudges').children[i];
+    li.classList.toggle('is-due', d); set(li.querySelector('span'), (d ? 'Due now. ' : '') + status(n));
+    set(xi.querySelector('em'), d ? 'Due now' : `Every ${plural(n.every, 'hour')}`); set(xi.querySelector('span'), status(n));
+  });
+  // food log
+  const fs = S.food.length + '|' + (S.food[0] ? S.food[0].t : 0);
+  if (fs !== foodSig) {
+    foodSig = fs;
+    for (const [id, max] of [['pFoods', 3], ['xFoods', 6]]) {
+      const ul = $(id); ul.textContent = '';
+      for (const f of S.food.slice(0, max)) { const li = document.createElement('li'), tm = document.createElement('time'), sp = document.createElement('span'); tm.textContent = clock(f.t); sp.textContent = f.text; li.append(tm, sp); ul.appendChild(li); }
+      if (!S.food.length) { const li = document.createElement('li'), sp = document.createElement('span'); sp.textContent = 'Nothing logged yet.'; li.append(sp); ul.appendChild(li); }
+    }
+  }
+  // body
+  const ws = S.body.weights, lb = lastWeight(), hi = S.body.heightIn;
+  const parts = []; if (hi) parts.push(`${Math.floor(hi / 12)} ft ${hi % 12} in`); if (lb) parts.push(`${lb} lb`);
+  const meta = parts.length ? parts.join(', ') : 'No height or weight yet';
+  set($('pBodyMeta'), meta); set($('xBodyMeta'), meta);
+  const diff = ws.length > 1 ? Math.round((lb - ws[0].lb) * 10) / 10 : 0;
+  set($('xWeightNote'), ws.length > 1 ? (diff === 0 ? 'Same weight as when you started.' : `${Math.abs(diff)} lb ${diff < 0 ? 'down' : 'up'} since you started, over ${plural(ws.length, 'weigh-in')}.`) : 'Log your weight on the phone to start a trend.');
+  set($('xGear'), (S.gear.length ? `You own: ${GEAR.filter(g => S.gear.includes(g.id)).map(g => g.label.toLowerCase()).join(', ')}.` : 'No equipment listed. Every quest uses body weight.')
+    + (S.limits.length ? ` Ruled out: ${LIMITS.filter(l => S.limits.includes(l.id)).map(l => l.label.toLowerCase()).join(', ')}.` : ''));
+  const sig = ws.length + '|' + (lb || 0);
+  if (sig !== weightSig) {
+    weightSig = sig;
+    const svg = $('xWeight'), Wd = 300, H = 96, px = 8, top = 16, bot = 20;
+    if (ws.length < 2) { svg.innerHTML = ''; return; }
+    const lo = Math.min(...ws.map(w => w.lb)), hiV = Math.max(...ws.map(w => w.lb)), span = Math.max(1, hiV - lo);
+    const x = i => px + i / (ws.length - 1) * (Wd - 2 * px - 44), y = v => top + (hiV - v) / span * (H - top - bot);
+    const pts = ws.map((w, i) => `${x(i).toFixed(1)},${y(w.lb).toFixed(1)}`), last = ws.length - 1;
+    svg.innerHTML =
+      `<line x1="${px}" x2="${Wd - px}" y1="${H - bot + 6}" y2="${H - bot + 6}" stroke="rgba(244,238,255,.13)"/>` +
+      `<polygon points="${pts.join(' ')} ${x(last).toFixed(1)},${H - bot + 6} ${x(0).toFixed(1)},${H - bot + 6}" fill="rgba(244,238,255,.08)"/>` +
+      `<polyline points="${pts.join(' ')}" fill="none" stroke="#f4eeff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${x(last).toFixed(1)}" cy="${y(ws[last].lb).toFixed(1)}" r="3.6" fill="#f4eeff"/>` +
+      `<text x="${px}" y="${(y(ws[0].lb) - 7).toFixed(1)}">${ws[0].lb}</text>` +
+      `<text x="${(x(last) + 9).toFixed(1)}" y="${(y(ws[last].lb) + 4).toFixed(1)}">${ws[last].lb} lb</text>`;
+  }
+}
+function clockText() {
+  const now = new Date(), t = clock(now);
+  set($('wTime'), t.replace(/\s?[AP]M$/i, '')); set($('pTime'), t);
+  const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), s = Math.max(0, Math.floor((mid - now) / 1000));
+  const cd = `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  set($('pReset'), (S.cleared ? 'Next in ' : S.paused ? 'Day ends in ' : 'Resets in ') + cd);
+  set($('wNext'), S.paused && !S.cleared ? 'Resume on your phone' : 'Next quest in ' + cd);
+  renderVitals();
+}
+function renderClock() {
+  clockText();
+  if (S.day !== dayKey()) { stopTrack(true); closeSheet(); rollover(); render(); queueSave(); }
+}
+
+/* ---------- wiring ---------- */
+function wire() {
+  $('pQuests').addEventListener('click', e => { const b = e.target.closest('.q-add'); if (b) act(+b.dataset.q, 'phone'); });
+  $('wMain').addEventListener('click', () => act(S.active, 'watch'));
+  $('wAdd').addEventListener('click', () => { if (T.on) stopTrack(true); count(S.active, tier().repStep, 'watch'); });
+  $('wSegs').addEventListener('click', e => { const b = e.target.closest('.seg'); if (!b) return; if (T.on) stopTrack(true); S.active = +b.dataset.q; render(); queueSave(); });
+  $('crown').addEventListener('click', () => { if (S.cleared) return; if (T.on) stopTrack(true); S.active = (S.active + 1) % QUESTS.length; render(); queueSave(); });
+  for (const id of ['pStats', 'xStats']) $(id).addEventListener('click', e => { const b = e.target.closest('.s-add'); if (b) spend(b.dataset.s, b.dataset.o); });
+  $('pStrip').addEventListener('click', () => { S.tab = 'char'; render(); });
+  $('tabToday').addEventListener('click', () => { S.tab = 'today'; render(); });
+  $('tabChar').addEventListener('click', () => { S.tab = 'char'; render(); });
+  $('tabBody').addEventListener('click', () => { S.tab = 'body'; render(); });
+  $('xTabChar').addEventListener('click', () => { webTab = 'char'; render(); });
+  $('xTabBody').addEventListener('click', () => { webTab = 'body'; render(); });
+  $('pNudges').addEventListener('click', e => {
+    const b = e.target.closest('.q-add'); if (!b) return;
+    if (b.dataset.n === 'water') logWater('phone'); else if (b.dataset.n === 'move') logMove('phone'); else $('pFoodIn').focus();
+  });
+  $('wNudge').addEventListener('click', e => {
+    const id = e.currentTarget.dataset.n;
+    if (id === 'water') logWater('watch'); else if (id === 'move') logMove('watch'); else { S.tab = 'body'; render(); }
+  });
+  $('pFoodForm').addEventListener('submit', e => { e.preventDefault(); logFood($('pFoodIn').value, 'phone'); $('pFoodIn').value = ''; });
+  $('pWeightForm').addEventListener('submit', e => { e.preventDefault(); logWeight(Number($('pWeightIn').value), 'phone'); $('pWeightIn').value = ''; });
+  $('psSpend').addEventListener('click', () => { closeSheet(); S.tab = 'char'; render(); });
+  $('psKeep').addEventListener('click', closeSheet);
+  $('pRank').addEventListener('click', () => { examOpen = true; giveUpArmed = false; shortOpen = -1; render(); });
+  $('peClose').addEventListener('click', () => { examOpen = false; giveUpArmed = false; render(); });
+  $('peList').addEventListener('click', e => {
+    const b = e.target.closest('.q-add[data-t]');
+    if (b) { giveUpArmed = false; shortOpen = -1; confirmTask(+b.dataset.t, 'phone'); return; }
+    const lk = e.target.closest('.pe-link');
+    if (lk) { shortOpen = +lk.dataset.s; giveUpArmed = false; render(); const inp = $('peGot'); if (inp) inp.focus(); }
+  });
+  $('peList').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target.closest('.pe-short'), inp = $('peGot');
+    if (f && inp && inp.value.trim() !== '') shortTask(+f.dataset.i, inp.value, 'phone');
+  });
+  $('peMain').addEventListener('click', () => {
+    if (!S.exam) { startExam(); return; }
+    if (!giveUpArmed) { giveUpArmed = true; render(); return; }
+    giveUpArmed = false; failExam('given up'); render(); pulse('phone'); queueSave();
+  });
+  $('weDone').addEventListener('click', () => { if (S.exam) confirmTask(S.exam.tasks.findIndex(t => !t.done), 'watch'); });
+  $('xName').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 24) || 'Player'; render(); queueSave(); });
+  $('xName').addEventListener('blur', e => { e.target.value = S.name; });
+
+  $('skipBtn').addEventListener('click', () => { stopTrack(true); closeSheet(); S.dayOffset = (S.dayOffset || 0) + 1; rollover(); render(); queueSave(); });
+  $('pResume').addEventListener('click', () => { setPaused(false); render(); pulse('phone'); queueSave(); });
+
+  $('demoBtn').addEventListener('click', () => {
+    if (T.demo) { stopTrack(); return; }
+    closeSheet();
+    if (S.cleared) { adopt(seed()); render(); queueSave(); return; }
+    if (T.on) stopTrack(true);
+    S.tab = 'today'; startTrack(true);
+  });
+
+  // character dialog: create (limits, then three ways to set starting stats), edit, measure again, or injury and rest
+  const modal = $('modal'), form = $('pf');
+  let armed = false, opener = null, tierTouched = false, dlg = 'create';
+  const COPY = {
+    create: ['Create your character', 'You start at level 1. Your stats start wherever you are today.', 'Create character'],
+    edit:   ['Edit your character', 'Change your name, body, equipment or the size of your daily quest. Your level, stats and history stay.', 'Save changes'],
+    gear:   ['Inventory', 'Tick the equipment you own. Quests that use it join the daily rotation.', 'Save'],
+    rest:   ['Injury or rest', 'A partial injury filters your quests. Full rest pauses them, and rest that runs long costs you stats.', 'Save'],
+    retest: ['Measure again', 'Enter what you can do today. Leave a row blank to skip it. A re-test can raise a stat, never lower it.', 'Save measurement']
+  };
+  const limitsNow = () => LIMITS.map(l => l.id).filter(id => $('pfL-' + id).checked);
+  const gearNow = () => GEAR.map(g => g.id).filter(id => $('pfG-' + id).checked);
+  const bodyNow = () => {
+    const ft = Number($('pfFt').value), inch = Number($('pfIn').value) || 0, lb = Number($('pfLb').value);
+    return {heightIn: ft >= 3 && ft <= 8 ? Math.round(ft) * 12 + Math.max(0, Math.min(11, Math.round(inch))) : null, lb: lb >= 50 && lb <= 700 ? Math.round(lb * 10) / 10 : null};
+  };
+  const filled = t => $('pfT-' + t.s).value.trim() !== '';
+  const testValue = t => Math.max(0, Math.min(t.max, Math.floor(Number($('pfT-' + t.s).value) || 0)));
+  const draftStats = () => {
+    const m = form.elements.mode.value;
+    if (m === 'test') return Object.fromEntries(TESTS.map(t => [t.s, fromTest(t, testValue(t))]));
+    if (m === 'manual') return Object.fromEntries(STATS.map(st => [st.id, Math.max(1, Math.min(MANUAL_MAX, Number($('pfM-' + st.id).value) || 1))]));
+    return Object.fromEntries(STATS.map(st => [st.id, 1]));
+  };
+  const suggestTier = st => { const a = (st.str + st.cor + st.agi) / 3; return a < 2 ? 'starter' : a < 6 ? 'standard' : 'full'; };
+  const refresh = () => {
+    const m = form.elements.mode.value;
+    const lim = dlg === 'create' || dlg === 'rest' ? limitsNow() : S.limits, gear = dlg === 'create' || dlg === 'edit' || dlg === 'gear' ? gearNow() : S.gear;
+    const ids = pickQuests(lim, gear, S.day), base = baseline(lim);
+    $('pfTest').hidden = m !== 'test'; $('pfManual').hidden = m !== 'manual'; $('pfBase').hidden = m !== 'base';
+    for (const t of TESTS) {
+      const pts = fromTest(t, testValue(t));
+      set($('pfTL-' + t.s), t.label(W[base[QUEST_STATS.indexOf(t.s)]]));
+      set($('pfO-' + t.s).lastChild, dlg === 'retest' ? (filled(t) ? Math.max(S.stats[t.s], pts) : S.stats[t.s]) : pts);
+    }
+    for (const st of STATS) set($('pfV-' + st.id), $('pfM-' + st.id).value);
+    const suggest = dlg === 'create' && !tierTouched;
+    if (suggest) form.elements.tier.value = suggestTier(draftStats());
+    set($('pfTierDesc'), `Today that would be ${questText(form.elements.tier.value, ids)}. The workouts change every day.` + (suggest ? ' Size suggested from your starting stats.' : ''));
+    set($('pfQuestPreview'), $('pfPause').checked ? 'No quests while you rest.' : `Today's quest becomes ${questText(S.tier, ids)}.`);
+    set($('pfGearPreview'), `Today's quest with this gear: ${questText(S.tier, ids)}.`);
+  };
+  const open = kind => {
+    opener = document.activeElement; armed = false;
+    dlg = kind || (S.example ? 'create' : 'edit');
+    set($('pfTitle'), COPY[dlg][0]); set($('pfLead'), COPY[dlg][1]); set($('pfSave'), COPY[dlg][2]);
+    const basics = dlg === 'create' || dlg === 'edit';
+    $('pfNameField').hidden = !basics; $('pfTierset').hidden = !basics;
+    $('pfLimitset').hidden = !(dlg === 'create' || dlg === 'rest');
+    $('pfPauseRow').hidden = $('pfQuestPreview').hidden = $('pfPauseHint').hidden = dlg !== 'rest';
+    set($('pfLimitLegend'), dlg === 'rest' ? "What can't you do right now?" : "Anything you can't do?");
+    $('pfPause').checked = dlg === 'rest' && S.paused;
+    $('pfStatset').hidden = !(dlg === 'create' || dlg === 'retest'); $('pfModes').hidden = dlg !== 'create';
+    $('pfBodyset').hidden = !basics; $('pfGearset').hidden = !(basics || dlg === 'gear'); $('pfGearPreview').hidden = dlg !== 'gear';
+    for (const g of GEAR) $('pfG-' + g.id).checked = dlg !== 'create' && S.gear.includes(g.id);
+    const hi = dlg === 'edit' ? S.body.heightIn : null;
+    $('pfFt').value = hi ? Math.floor(hi / 12) : ''; $('pfIn').value = hi ? hi % 12 : ''; $('pfLb').value = dlg === 'edit' && lastWeight() ? lastWeight() : '';
+    set($('pfStatLegend'), dlg === 'retest' ? 'What you can do today' : 'Starting stats');
+    set($('pfTestHint'), (dlg === 'retest' ? '' : 'Try each one, then enter what you managed. ') + '10 reps, 1 minute of moving or 1 training day is worth 1 point.');
+    $('pfName').value = dlg === 'edit' ? S.name : '';
+    for (const l of LIMITS) $('pfL-' + l.id).checked = dlg !== 'create' && S.limits.includes(l.id);
+    tierTouched = dlg !== 'create';
+    form.elements.mode.value = 'test';
+    for (const t of TESTS) $('pfT-' + t.s).value = '';
+    for (const st of STATS) $('pfM-' + st.id).value = 3;
+    form.elements.tier.value = dlg === 'create' ? 'starter' : S.tier;
+    $('pfExample').hidden = dlg !== 'edit'; set($('pfExample'), 'Delete my character and load the example');
+    refresh();
+    modal.hidden = false; modal.scrollTop = 0;
+    (dlg === 'retest' ? $('pfT-str') : dlg === 'rest' ? $('pfL-run') : dlg === 'gear' ? $('pfG-dumbbells') : $('pfName')).focus();
+  };
+  const close = () => { modal.hidden = true; if (opener && opener.focus) opener.focus(); };
+  $('ownBtn').addEventListener('click', () => open());
+  $('xRetest').addEventListener('click', () => open('retest'));
+  $('cRetest').addEventListener('click', () => open('retest'));
+  $('xRest').addEventListener('click', () => open('rest'));
+  $('cRest').addEventListener('click', () => open('rest'));
+  $('cGear').addEventListener('click', () => open('gear'));
+  $('xGearBtn').addEventListener('click', () => open('gear'));
+  $('pfCancel').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!modal.hidden) close(); else if (!$('pSheet').hidden) closeSheet(); else if (examOpen) { examOpen = false; render(); } });
+  form.addEventListener('input', e => { if (e.target.name === 'tier') tierTouched = true; refresh(); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (dlg === 'retest') {
+      const entered = TESTS.filter(filled);
+      if (entered.length) {
+        const vals = {}, moved = [];
+        for (const t of entered) {
+          const v = testValue(t), pts = fromTest(t, v); vals[t.s] = v;
+          if (pts > S.stats[t.s]) { moved.push(`${statName(t.s)} ${S.stats[t.s]} to ${pts}`); S.stats[t.s] = pts; S.statXp[t.s] = 0; }
+        }
+        S.tests.push({t: Date.now(), v: vals}); if (S.tests.length > 60) S.tests.shift();
+        say(moved.length ? `Re-test saved. ${moved.join(', ')}.` : 'Re-test saved. No stat moved.');
+        render(); pulse('web'); queueSave();
+      }
+      close(); return;
+    }
+    if (dlg === 'gear') {
+      if (setSetup(S.limits, gearNow())) { say(`Inventory updated. ${issued(S.tier, S.quests)}`); render(); pulse('phone'); queueSave(); }
+      close(); return;
+    }
+    if (dlg === 'rest') {
+      const swapped = setSetup(limitsNow(), S.gear), flipped = setPaused($('pfPause').checked);
+      if (swapped && !S.paused) say(issued(S.tier, S.quests));
+      if (swapped || flipped) { render(); pulse('phone'); queueSave(); }
+      close(); return;
+    }
+    const name = $('pfName').value.trim().slice(0, 24) || 'Player', tierKey = TIERS[form.elements.tier.value] ? form.elements.tier.value : 'standard', lim = limitsNow();
+    stopTrack(true); closeSheet();
+    if (dlg === 'create') {
+      const mode = form.elements.mode.value;
+      adopt(fresh(name, tierKey, draftStats(), mode, mode === 'test' ? Object.fromEntries(TESTS.map(t => [t.s, testValue(t)])) : null, lim, gearNow(), bodyNow()));
+    } else {
+      S.name = name;
+      const b = bodyNow(); if (b.heightIn) S.body.heightIn = b.heightIn;
+      if (b.lb && b.lb !== lastWeight()) S.body.weights.push({t: clockNow(), lb: b.lb});
+      if (setSetup(S.limits, gearNow())) say(`Inventory updated. ${issued(S.tier, S.quests)}`);
+      if (tierKey !== S.tier) {                                                  // open quests keep their share of the new target
+        const fr = QUESTS.map(frac); S.tier = tierKey;
+        QUESTS.forEach((q, i) => { S.progress[q.id] = isDone(i) || fr[i] >= 1 ? tgt(q) : round2(fr[i] * tgt(q)); });
+        say(issued(S.tier, S.quests));
+      }
+    }
+    render(); queueSave(); close();
+  });
+  $('pfExample').addEventListener('click', () => {
+    if (!armed) { armed = true; set($('pfExample'), 'Press again to delete your character for good'); return; }
+    stopTrack(true); closeSheet(); adopt(seed()); render(); queueSave(); close();
+  });
+
+  let rz = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layoutWire); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutWire);
+  addEventListener('load', layoutWire);
+  setInterval(renderClock, 1000);
+}
+
+/* ---------- boot ---------- */
+function start(data) {
+  S = valid(data) ? data : (load() || seed());
+  migrate();
+  adopt(S);
+  rollover();
+  build(); wire(); render(); renderClock(); layoutWire();
+}
+try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
