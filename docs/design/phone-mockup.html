@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoke phone mockup</title>
+<meta name="claude:search" content="A clickable mockup of the Stoke fitness RPG phone app after its redesign. You create a character, take a live fitness test, open a daily quest full screen, tap to count sets, hold to confirm, and see the level, rank exam, character sheet and Lock Screen. A dark page with a phone in the middle, a list of scenes on the left and design notes on the right. Also known as an app prototype or UI walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stoke.css">
+<style>
+/* Layout: the phone in the middle, the list of scenes on the left, what each scene answers on the right.
+   On a phone the mockup fills the screen and the list opens from a button.
+   Every colour, size and component comes from stoke.css; this file only lays screens out. */
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr) 320px;height:100%}
+.side{min-height:0;overflow-y:auto;padding:var(--s5) 20px;display:flex;flex-direction:column;gap:var(--s5)}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.brand b{display:block;font:400 var(--fs-d1)/1 var(--display)}
+.brand span{font-size:var(--fs-support);color:var(--ink-2)}
+.group{display:flex;flex-direction:column;gap:2px}
+.group h2{margin-bottom:6px;font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.group button{min-height:40px;padding:8px 12px;border:0;border-radius:var(--r-s);background:none;color:var(--ink-2);font:500 var(--fs-label)/1.2 var(--body);text-align:left}
+.group button:hover{color:var(--ink)}
+.group button[aria-current="true"]{background:var(--raise);color:var(--ink)}
+.notes h2{font:400 24px/1.15 var(--display);text-wrap:balance}
+.notes p{font-size:var(--fs-label);line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.notes p b{color:var(--ink);font-weight:600}
+.notes .ids{display:flex;flex-wrap:wrap;gap:6px}
+.notes .fine{padding-top:var(--s4);border-top:1px solid var(--line)}
+.stage{display:grid;place-items:center;min-width:0;min-height:0;padding:20px;overflow:hidden}
+.phone-box{width:calc(390px*var(--k,1));height:calc(844px*var(--k,1))}
+.phone{position:relative;width:390px;height:844px;transform:scale(var(--k,1));transform-origin:0 0;border-radius:54px;overflow:hidden;box-shadow:0 0 0 10px #05020c,0 0 0 11.5px var(--edge),0 50px 90px -30px #000}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
+.screen::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 50% at 50% 116%,var(--glow,transparent),transparent 72%)}
+.scenes-btn{display:none}
+
+/* ---------- shared pieces of a screen ---------- */
+.view{position:relative;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--s4);padding:54px 20px 20px}
+.view>*,.ob-body>*{flex:none}
+.tabs{position:relative;flex:none;padding-bottom:18px}
+.muted{color:var(--ink-2)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3)}
+.lv{display:flex;align-items:baseline;gap:10px;min-width:0}
+.lv span{font-size:var(--fs-label);color:var(--ink-2)}
+.lv b{font:400 var(--fs-d4)/.86 var(--display);letter-spacing:-.03em}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;padding-bottom:6px;text-align:right}
+.who strong{font:600 18px/1.2 var(--body);overflow-wrap:anywhere}
+.who small{font-size:var(--fs-support);color:var(--ink-2)}
+.meta{display:flex;justify-content:space-between;gap:var(--s2);margin-top:var(--s2);font-size:var(--fs-support);color:var(--ink-2)}
+.meta span:first-child{color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s1);width:100%;min-height:64px;padding:10px 6px;border-radius:var(--r-m);border:1.5px solid var(--edge);background:none;color:inherit;text-align:center}
+.strip:hover{border-color:var(--ink)}
+.strip b{display:block;font:600 20px/1.15 var(--body)}
+.strip small{display:block;font-size:var(--fs-support);font-stretch:80%;color:var(--ink-2)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin-top:var(--s1)}
+.sec h2{font:600 18px/1.2 var(--body)}
+.sec span{font-size:var(--fs-support);color:var(--ink-2)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.foot{font-size:var(--fs-support);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+
+/* ---------- today: exam card, rest day, exam day ---------- */
+.exam-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;min-height:88px;padding:var(--s3) 14px;border-radius:var(--r-l);border:1.5px solid var(--ink);background:var(--void);color:var(--ink);text-align:left}
+.exam-card .letter{display:grid;place-items:center;width:60px;height:60px;border-radius:var(--r-m);background:var(--ink);color:var(--void);font:400 36px/1 var(--display)}
+.exam-card b{display:block;font:600 var(--fs-body)/1.25 var(--body)}
+.exam-card span span{display:block;font-size:var(--fs-support);color:var(--ink-2)}
+.focus{padding:var(--s3) 14px;border-radius:var(--r-m);border:1.5px solid var(--edge);font-size:var(--fs-label);line-height:1.45}
+.rest{display:flex;flex-direction:column;gap:var(--s3);padding:20px var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise)}
+.rest h3{font:400 var(--fs-d1)/1.1 var(--display)}
+.task{display:flex;flex-direction:column;gap:var(--s3);padding:14px var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise)}
+.task b{display:block;font:600 var(--fs-body)/1.3 var(--body)}
+.task span.muted{font-size:var(--fs-support)}
+.task .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.task.is-done{background:transparent}
+.task .q-state{display:inline-flex;align-items:center;gap:6px;font:600 var(--fs-label)/1 var(--body)}
+
+/* ---------- the quest session ---------- */
+.session{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.session::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(150% var(--gh,30%) at 50% 100%,var(--glow,transparent),transparent 74%)}
+.session.is-ready{background:var(--hot-face);color:var(--ember)}
+.session.is-ready::before{display:none}
+.session.is-ready .muted{color:var(--ember)}
+.s-top{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:var(--s2);padding:54px var(--s4) 0}
+.s-top .btn{padding:0;justify-self:end;width:64px}
+.s-title{text-align:center;min-width:0}
+.s-title b{display:block;font:600 18px/1.2 var(--body)}
+.s-title span{font-size:var(--fs-support)}
+.s-tap{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;border:0;background:none;color:inherit}
+.s-count{font:400 var(--fs-d5)/.9 var(--display);letter-spacing:-.04em}
+.s-count.time{font-size:112px}
+.s-of{font:600 var(--fs-title)/1 var(--body)}
+.s-sets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:294px;margin-top:6px}
+.s-sets i{width:24px;height:10px;border-radius:5px;background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.s-sets i.on{background:currentColor;box-shadow:none}
+.s-hint{font-size:var(--fs-label)}
+.s-bottom{position:relative;display:flex;flex-direction:column;gap:10px;padding:0 20px 22px}
+.s-rest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s3);min-height:var(--target);padding:0 var(--s4);border-radius:var(--r-pill);border:1.5px solid var(--edge);background:var(--void);color:var(--ink);font:600 var(--fs-label)/1 var(--body)}
+.s-rest[data-off]{visibility:hidden}
+.s-rest .bar{height:8px}
+.s-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.setsize{display:flex;align-items:center;gap:10px;font-size:var(--fs-label)}
+.hold{position:relative;overflow:hidden;min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold::before{content:'';position:absolute;inset:0;background:currentColor;opacity:.28;transform:scaleX(0);transform-origin:left;transition:transform .15s}
+.hold.is-holding::before{transform:scaleX(1);transition:transform .9s linear}
+.hold span{position:relative}
+.row-btn{display:block;width:100%;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r-m);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:600 var(--fs-body)/1.3 var(--body);text-align:left}
+.row-btn:hover{border-color:var(--ink)}
+.row-btn small{display:block;font:400 var(--fs-support)/1.35 var(--body);color:var(--ink-2)}
+.on-hot .row-btn{border-color:var(--ember);color:var(--ember)}
+.on-hot .row-btn small{color:var(--ember)}
+
+/* ---------- sheets and windows over a screen ---------- */
+.scrim{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(8,4,20,.7);color:var(--ink)}
+.scrim.center{justify-content:center;padding:20px}
+.sheet{max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:var(--s3) 20px 26px;border-radius:var(--r-xl) var(--r-xl) 0 0;border-top:1.5px solid var(--edge);background:var(--surface)}
+.sheet.on-hot{border-top:0;background:var(--hot-face);color:var(--ember)}
+.grab{align-self:center;flex:none;width:44px;height:5px;border-radius:3px;background:var(--edge)}
+.on-hot .grab{background:var(--ember)}
+.sheet h2{font:400 24px/1.15 var(--display);text-wrap:balance}
+.how{display:flex;flex-direction:column;gap:var(--s3)}
+.how li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s3);font-size:var(--fs-body);line-height:1.4}
+.how li b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--edge);font:600 var(--fs-label)/1 var(--body)}
+.mistake{padding:var(--s3) 14px;border-radius:var(--r-m);border:1.5px solid var(--edge)}
+.mistake b{display:block;margin-bottom:var(--s1);font:600 var(--fs-label)/1.2 var(--body)}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px var(--s3);font:600 var(--fs-label)/1.2 var(--body)}
+.pay .bar{grid-column:1/-1}
+.pay small{grid-column:1/-1;font:400 var(--fs-support)/1.4 var(--body);color:var(--ink-2)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:var(--s4)}
+.stepper b{min-width:150px;text-align:center;font:400 var(--fs-d4)/1 var(--display)}
+.lines{display:flex;flex-direction:column;gap:var(--s2);font:600 var(--fs-body)/1.3 var(--body)}
+.lines li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) 14px;border-radius:var(--r-m);background:rgba(31,10,19,.14)}
+.hot{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:var(--s3);padding:70px 24px 26px;background:var(--hot-face);color:var(--ember)}
+.hot .label{font:600 var(--fs-title)/1 var(--body)}
+.hot .big{font:400 200px/.84 var(--display);letter-spacing:-.04em;margin-left:-8px}
+.hot h2{font:400 var(--fs-d1)/1.12 var(--display);text-wrap:balance}
+.hot .end{margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)}
+
+/* ---------- creating the character ---------- */
+.ob{flex:1;min-height:0;display:flex;flex-direction:column;gap:20px;padding:54px 20px 26px}
+.ob-top{display:flex;align-items:center;gap:var(--s3)}
+.steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.steps i{height:6px;border-radius:3px;background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.steps i.on{background:var(--ink);box-shadow:none}
+.step-n{font-size:var(--fs-support);color:var(--ink-2)}
+.ob h1{font:400 var(--fs-d1)/1.12 var(--display);text-wrap:balance}
+.ob .lead{color:var(--ink-2);text-wrap:pretty}
+.ob-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.ob-foot{display:flex;flex-direction:column;gap:6px}
+.mark{align-self:flex-start;margin-top:auto;font:400 92px/.9 var(--display);letter-spacing:-.03em;background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{min-height:64px;padding:0;border-radius:var(--r-m);border:1.5px solid var(--edge);background:none;font:600 var(--fs-label)/1.2 var(--body)}
+.days button small{display:block;margin-top:var(--s1);font:500 var(--fs-support)/1 var(--body);font-stretch:80%;color:var(--ink-2)}
+.days button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--void)}
+.days button[aria-pressed="true"] small{color:var(--void)}
+.plan li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line);font-size:var(--fs-body)}
+.plan li:first-child{border-top:0}
+.plan li span{color:var(--ink-2);font-size:var(--fs-label);text-align:right}
+.t-zone{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);width:100%;border:1.5px dashed var(--edge);border-radius:var(--r-xl);background:none;color:inherit;text-align:center}
+.t-clock{font:400 var(--fs-d4)/1 var(--display)}
+
+/* ---------- character, body ---------- */
+.c-head{display:flex;align-items:center;gap:14px}
+.rank-badge{display:grid;place-items:center;align-content:center;flex:none;width:80px;height:80px;border-radius:var(--r-l);background:var(--raise);border:1px solid var(--line);font-size:var(--fs-support);line-height:1.1;color:var(--ink-2)}
+.rank-badge b{font:400 44px/1 var(--display);color:var(--ink)}
+.c-id{min-width:0}
+.c-id strong{display:block;font:600 var(--fs-title)/1.2 var(--body);overflow-wrap:anywhere}
+.c-id span{font-size:var(--fs-support);color:var(--ink-2)}
+.points{padding:var(--s3) 14px;border-radius:var(--r-m);background:var(--ink);color:var(--void);font:600 var(--fs-label)/1.3 var(--body)}
+.radar{display:block;width:100%;height:auto}
+.radar text{font:500 13px var(--body);fill:var(--ink-2)}
+.radar text.rk{font-weight:700;fill:var(--ink)}
+.s-right{display:flex;align-items:center;gap:var(--s3)}
+.card{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise)}
+.card h3{font:600 var(--fs-body)/1.2 var(--body)}
+.figure{display:flex;align-items:baseline;gap:var(--s2)}
+.figure b{font:400 var(--fs-d2)/1 var(--display)}
+.chart{display:block;width:100%;height:auto}
+.chart text{font:500 13px var(--body);fill:var(--ink-2)}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:var(--target);padding:var(--s2) 0;border-top:1px solid var(--line);font-size:var(--fs-body)}
+.set-row:first-of-type{border-top:0}
+.set-row span{color:var(--ink-2);font-size:var(--fs-label);text-align:right}
+
+/* ---------- lock screen ---------- */
+.lock{flex:1;display:flex;flex-direction:column;gap:14px;padding:64px 14px 22px;background:radial-gradient(130% 60% at 50% 0%,#3b2a7c,#150c2e 72%)}
+.lock time{display:block;text-align:center;font:300 88px/1 var(--body);letter-spacing:-.02em}
+.lock .date{text-align:center;font:600 18px/1.2 var(--body)}
+.widgets{display:flex;justify-content:center;align-items:center;gap:var(--s3);margin:6px 0 auto}
+.widgets .ring{width:76px;height:76px}
+.widgets .ring>b{font-size:20px}
+.w-rect{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;height:76px;padding:0 var(--s4);border-radius:var(--r-l);background:rgba(244,238,255,.14);font:600 var(--fs-label)/1.25 var(--body)}
+.w-rect small{font:400 var(--fs-support)/1.25 var(--body);color:var(--ink-2)}
+.push{display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--s3);padding:14px;border-radius:22px;background:rgba(244,238,255,.16)}
+.push .app{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--hot-face);color:var(--ember);font:400 22px/1 var(--display)}
+.push b{display:flex;justify-content:space-between;gap:var(--s2);font:600 var(--fs-label)/1.3 var(--body)}
+.push b span{font-weight:400;color:var(--ink-2)}
+.push p{font-size:var(--fs-label);line-height:1.35}
+
+@media (max-width:1100px){
+  .shell{grid-template-columns:230px minmax(0,1fr)}
+  .side.right{display:none}
+}
+@media (max-width:760px){
+  body{overflow:auto}
+  .shell{display:block}
+  .stage{height:100%;padding:0}
+  .phone-box{width:100%;height:100%}
+  .phone{width:100%;height:100%;transform:none;border-radius:0;box-shadow:none}
+  .side.left{display:none;position:fixed;inset:0;z-index:20;background:var(--void);border:0}
+  .side.left.is-open{display:flex}
+  .scenes-btn{display:inline-flex;position:fixed;z-index:21;top:8px;right:8px;min-height:40px;padding:0 14px;font-size:var(--fs-support);background:var(--void)}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="side left" id="left" aria-label="Scenes">
+    <div class="brand"><b>Stoke</b><span>Phone mockup, 16 Dec 2026. Tap through it, or jump to a scene.</span></div>
+    <div id="groups" class="stack" style="gap:var(--s5)"></div>
+  </nav>
+  <main class="stage" id="stage">
+    <div class="phone-box"><div class="phone"><div class="screen" id="screen"></div></div></div>
+  </main>
+  <aside class="side right notes" id="notes" aria-label="Design notes"></aside>
+</div>
+<button class="btn scenes-btn" id="scenesBtn" type="button">Scenes</button>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const svg = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = {
+  x: svg('M6 6l12 12M18 6L6 18'), back: svg('M15 5l-7 7 7 7'), next: svg('M9 5l7 7-7 7'),
+  check: svg('M5 12.5l4.5 4.5L19 7.5'), plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14')
+};
+
+/* ---------- the rules the mockup shows (docs/concept.md has them in full) ---------- */
+const STATS = [['str', 'Strength'], ['cor', 'Core'], ['agi', 'Agility'], ['sta', 'Stamina'], ['res', 'Resolve']];
+const statName = id => STATS.find(s => s[0] === id)[1];
+const RANKS = [['E', 'Newcomer', 0], ['D', 'Regular', 3], ['C', 'Contender', 5], ['B', 'Veteran', 8], ['A', 'Vanguard', 12], ['S', 'Apex', 18]];
+// One scale for every stat: a stat's number is how far along the rank bars that part of the body is.
+// Each row is [what the body does, the number]; between rows the number moves in a straight line.
+const GO = [[0, 0], [10, 1], [30, 3], [50, 5], [80, 8], [120, 12], [180, 18]];
+const SCALE = {str: GO, cor: GO, agi: [[0, 0], [10, 1], [30, 3], [40, 5], [50, 8], [60, 12], [70, 18]], sta: [[0, 0], [3, 1], [10, 3], [20, 5], [30, 8], [45, 12], [60, 18]]};
+function along(tbl, x, from, to) {
+  for (let i = 1; i < tbl.length; i++) if (x <= tbl[i][from]) { const a = tbl[i - 1], b = tbl[i]; return a[to] + (b[to] - a[to]) * (x - a[from]) / (b[from] - a[from]); }
+  return tbl[tbl.length - 1][to];
+}
+const toScale = (st, measured) => Math.max(1, Math.floor(along(SCALE[st], measured, 0, 1) + 1e-9));
+const fromScale = (st, v) => Math.round(along(SCALE[st], v, 1, 0));
+const BODY = {str: n => `${n} push-ups in one go`, cor: n => `${n} sit-ups in one go`, agi: n => `${n} squats in a minute`, sta: n => `${n} minutes of running without stopping`};
+const round5 = n => Math.max(10, Math.round(n / 5) * 5);
+const XP_QUEST = 100, XP_DAY = 200;
+const gainOf = v => Math.min(.5, .5 / v);                       // a confirmed quest moves its stat this share of a point
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const clock = min => { const s = Math.max(0, Math.round(min * 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+const HOW = {
+  bicycles: {works: 'obliques and abs', steps: ['Lie on your back with your hands behind your head and your knees up at a right angle.', 'Bring one elbow toward the opposite knee while you straighten the other leg.', 'Switch sides in a slow pedaling motion. Both sides make one rep.'], mistake: 'Pulling on your neck with your hands. Keep your elbows wide and lift from the ribs.'},
+  lunges: {works: 'thighs and glutes', steps: ['Stand tall with your feet hip-width apart.', 'Step forward and lower until both knees are near a right angle.', 'Push through the front heel to stand, then switch legs. Each leg is one rep.'], mistake: 'Letting the front knee cave inward. Keep it in line with your foot.'},
+  pikepush: {works: 'shoulders and triceps', steps: ['From a push-up position, walk your feet in until your hips are high and your body makes an upside-down V.', 'Bend your elbows and lower the top of your head toward the floor between your hands.', 'Press back up until your arms are straight.'], mistake: 'Letting your hips drop, which turns it into a regular push-up. Keep them high.'}
+};
+// "I can't do this today": the reasons that apply to each workout, and what the System issues instead.
+const SWAPS = {
+  run: [["I can't go outside", {id: 'stairs', name: 'Stair climb', focus: 'heart and legs'}], ["I shouldn't run or jump today", {id: 'stairs', name: 'Stair climb', focus: 'heart and legs'}], ["I can't be on my feet today", {id: 'armbike', name: 'Arm cycling', focus: 'heart and arms'}]],
+  lunges: [['My knee hurts', {id: 'sidesteps', name: 'Side steps', focus: 'hips'}], ["I can't be on my feet today", {id: 'punches', name: 'Seated punches', focus: 'shoulders'}]],
+  bicycles: [["I can't get down on the floor", {id: 'hangraise', name: 'Hanging raises', focus: 'abs', goal: 30}]],
+  pikepush: [['My shoulder or arm hurts', {id: 'leglifts', name: 'Seated leg lifts', focus: 'thighs'}], ['My hand or wrist hurts', {id: 'leglifts', name: 'Seated leg lifts', focus: 'thighs'}], ["I can't get down on the floor", {id: 'dips', name: 'Chair dips', focus: 'triceps', goal: 70}]]
+};
+const LIMITS = ['Running', 'Jumping or high impact', 'Getting down on the floor', 'Squatting or kneeling', 'Pushing with my arms', 'Using my hands or wrists', 'Exercising on my feet'];
+const GEAR = ['Dumbbells', 'Barbell and bench', 'Pull-up bar', 'Resistance bands', 'Kettlebell', 'Jump rope'];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const TESTS = [
+  {stat: 'str', name: 'Push-ups', how: 'in one go', kind: 'go', say: 'Do as many push-ups as you can without stopping.', sample: 20},
+  {stat: 'cor', name: 'Sit-ups', how: 'in one go', kind: 'go', say: 'Do as many sit-ups as you can without stopping.', sample: 22},
+  {stat: 'agi', name: 'Squats', how: 'in one minute', kind: 'minute', say: 'Do as many squats as you can in one minute. The timer stops by itself.', sample: 26},
+  {stat: 'sta', name: 'Run', how: 'without stopping', kind: 'time', say: 'Run for as long as you can without stopping.', sample: 14}
+];
+
+/* ---------- thermal ramp ---------- */
+const STOPS = [[0, [154, 92, 240]], [.25, [221, 79, 166]], [.5, [240, 86, 63]], [.72, [249, 143, 31]], [.9, [251, 210, 74]], [1, [255, 243, 191]]];
+function ramp(t) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) { const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], k = (t - a) / (b - a); return ca.map((c, j) => Math.round(c + (cb[j] - c) * k)); }
+  return STOPS[STOPS.length - 1][1];
+}
+const glow = (t, a) => `rgba(${ramp(t).join(',')},${a})`;
+
+/* ---------- state: an example character, and the one being created ---------- */
+let S, T, cur = 'today';
+const N = {name: '', health: false, limits: [], gear: [2], rest: [6], measured: {}, tier: 0};
+const TIERS = [['Starter', 10, 10], ['Standard', 50, 20], ['Full', 100, 40]];   // name, reps, minutes: only for a stat that is not measured yet
+function reset() {
+  S = {
+    view: 'today', mode: '', name: 'Kestrel', level: 9, xp: 1100, need: 1300, rank: 0, streak: 22, points: 0, pendingLevel: false,
+    stats: {str: 6, cor: 5, agi: 4, sta: 4, res: 7}, placed: {str: 0, cor: 0, agi: 0, sta: 0, res: 0},
+    prog: {str: .4, cor: .9, agi: .2, sta: .55, res: .93}, start: {str: 2, cor: 2, agi: 3, sta: 2, res: 3},
+    rest: [6], fullRest: false, active: 1, sheet: null, sys: null, reward: null, cleared: null, short: null, restUntil: 0, tracking: false,
+    quests: [
+      {id: 'pikepush', stat: 'str', name: 'Pike push-ups', focus: 'shoulders', unit: 'reps', goal: 60, n: 60, set: 10, done: true, gain: 8},
+      {id: 'bicycles', stat: 'cor', name: 'Bicycle crunches', focus: 'obliques', unit: 'reps', goal: 100, n: 60, set: 10},
+      {id: 'lunges', stat: 'agi', name: 'Lunges', focus: 'legs and glutes', unit: 'reps', goal: 70, n: 0, set: 10},
+      {id: 'run', stat: 'sta', name: 'Run', focus: 'heart and lungs', unit: 'min', goal: 15, n: 0}
+    ],
+    exam: {state: 'ready', miss: null, tasks: [
+      {text: '30 push-ups in one go', stat: 'str', target: 30, unit: 'push-ups in one go'},
+      {text: '30 sit-ups in one go', stat: 'cor', target: 30, unit: 'sit-ups in one go'},
+      {text: '30 squats in one minute', stat: 'agi', target: 30, unit: 'squats in a minute'},
+      {text: '10 minutes of running without stopping', stat: 'sta', target: 10, unit: 'minutes of running'}
+    ]}
+  };
+}
+const shown = id => S.stats[id] + S.placed[id];
+const frac = q => Math.min(1, q.n / q.goal);
+const heat = () => S.quests.reduce((a, q) => a + frac(q), 0) / S.quests.length;
+const doneCount = () => S.quests.filter(q => q.done).length;
+const nextOpen = () => S.quests.findIndex(q => !q.done);
+const amount = q => q.unit === 'reps' ? `${q.goal}` : `${q.goal} min`;
+
+/* ---------- the loop ---------- */
+function gainXp(x) {
+  const before = S.xp, need = S.need;
+  S.xp += x;
+  let levelled = false;
+  if (S.xp >= S.need) { S.xp -= S.need; S.level++; S.need += 100; S.points += 3; levelled = true; S.pendingLevel = true; }
+  return {before, need, after: levelled ? need : S.xp, levelled};
+}
+function train(id) {
+  const g = gainOf(S.stats[id]), before = S.prog[id];
+  let rose = false;
+  S.prog[id] += g;
+  if (S.prog[id] >= 1 - 1e-9) { S.prog[id] = Math.max(0, S.prog[id] - 1); S.stats[id]++; rose = true; }
+  return {g, before, after: rose ? 1 : S.prog[id], rose};
+}
+function confirm() {
+  const q = S.quests[S.active];
+  if (q.done || (q.unit !== 'reps' && q.n < q.goal)) return;
+  q.n = q.goal; q.done = true; S.restUntil = 0; S.tracking = false; S.sheet = null;
+  const st = train(q.stat); q.gain = Math.round(st.g * 100);
+  const xp = gainXp(XP_QUEST);
+  if (S.quests.every(x => x.done)) {
+    S.streak++;
+    const bonus = gainXp(XP_DAY), res = train('res');
+    S.cleared = {q, st, res, bonus}; S.view = 'today'; cur = 'cleared';
+  } else { S.reward = {q, st, xp}; cur = 'reward'; }
+  render();
+}
+
+/* ---------- small pieces ---------- */
+const bar = (pct, cls = '') => `<span class="bar ${cls}" style="--w:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"><i></i></span>`;
+const tabs = on => `<nav class="tabs" role="tablist" aria-label="Sections">${[['today', 'Today'], ['character', 'Character'], ['body', 'Body']].map(([v, l]) => `<button type="button" role="tab" aria-selected="${v === on}" data-a="show" data-v="${v}">${l}</button>`).join('')}</nav>`;
+function sysWin(tag, title, body, actions) {
+  return `<div class="scrim center"><div class="sys" role="dialog" aria-label="System" style="--w:${(heat() * 100).toFixed(0)}%"><span class="sys-tag">${tag}</span><h3>${title}</h3>${body}<div class="sys-actions">${actions}</div></div></div>`;
+}
+function questCard(q, i) {
+  const state = q.done ? `${I.check} Done` : `<span class="num">${q.unit === 'reps' ? Math.round(q.n) : clock(q.n)} / ${amount(q)}</span>${I.next}`;
+  const sub = q.done ? `+${XP_QUEST} XP, ${statName(q.stat)} +${q.gain}%` : q.was ? `Swapped for today. Was ${q.was}.` : `${statName(q.stat)}, ${q.focus}`;
+  return `<button type="button" class="quest ${q.done ? 'is-done' : ''}" data-a="open" data-v="${i}" ${q.done ? 'disabled' : ''}><span><span class="q-name">${q.name}</span><span class="q-sub">${sub}</span></span><span class="q-state">${state}</span>${bar(frac(q) * 100)}</button>`;
+}
+function dayPicker() {
+  return `<div class="days">${DAYS.map((d, i) => `<button type="button" data-a="restday" data-v="${i}" aria-pressed="${S.rest.includes(i)}">${d}<small>${S.rest.includes(i) ? 'Rest' : 'Train'}</small></button>`).join('')}</div>`;
+}
+function statRows(stats, placed, prog, spend) {
+  return `<div>${STATS.map(([id, name]) => {
+    const v = stats[id] + (placed ? placed[id] : 0);
+    const means = id === 'res' ? 'Grows each day you clear all four quests' : stats[id] === 1 && prog === null ? 'Not measured yet' : BODY[id](fromScale(id, stats[id]));
+    const extra = placed && placed[id] ? `, plus ${placed[id]} placed` : '';
+    const p = prog ? prog[id] : 0;
+    return `<div class="stat"><div><span class="s-name">${name}</span><span class="s-means">${means}${extra}</span></div><div class="s-right"><span class="s-val num">${v}</span>${spend ? `<button type="button" class="icon-btn" data-a="spend" data-v="${id}" aria-label="Add a point to ${name}">${I.plus}</button>` : ''}</div>${prog ? `<div class="s-next">${bar(p * 100, 'stat slim')}<span class="num">${Math.round(p * 100)}% to ${stats[id] + 1}</span></div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+function radar() {
+  const cx = 160, cy = 124, R = 92, top = Math.max(...STATS.map(([id]) => shown(id)), RANKS[S.rank + 1][2]);
+  const max = (RANKS.find(r => r[2] >= top) || RANKS[5])[2];
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5, k = Math.min(1, v / max); return [cx + R * k * Math.cos(a), cy + R * k * Math.sin(a)]; };
+  const poly = f => STATS.map((s, i) => pt(i, f(s[0])).map(n => n.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  for (const [l, , barV] of RANKS.slice(1)) if (barV <= max) {
+    const nextBar = l === RANKS[S.rank + 1][0];
+    g += `<polygon points="${poly(() => barV)}" fill="none" stroke="${nextBar ? '#f4eeff' : '#7263b5'}" stroke-width="${nextBar ? 1.6 : 1}"/>`;
+    g += `<text class="rk" x="${cx + 5}" y="${(cy - R * barV / max + 14).toFixed(1)}">${l}</text>`;
+  }
+  STATS.forEach(([, name], i) => {
+    const [x, y] = pt(i, max), a = -Math.PI / 2 + i * 2 * Math.PI / 5, lx = cx + (R + 14) * Math.cos(a), ly = cy + (R + 14) * Math.sin(a) + 4;
+    g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(244,238,255,.16)"/>`;
+    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end'}">${name}</text>`;
+  });
+  g += `<polygon points="${poly(id => S.start[id])}" fill="none" stroke="#c3b8e2" stroke-width="1.4" stroke-dasharray="3 4"/>`;
+  g += `<polygon points="${poly(shown)}" fill="rgba(244,238,255,.2)" stroke="#f4eeff" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<svg class="radar" viewBox="0 0 320 240" role="img" aria-label="The five stats against the rank bars">${g}</svg>`;
+}
+
+/* ---------- screens ---------- */
+const obTop = (step, back) => `<div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="${back}" aria-label="Back">${I.back}</button><div class="steps" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><span class="step-n num">${step} of 6</span></div>`;
+const obNext = (to, label = 'Next') => `<div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="${to}">${label}</button></div>`;
+const picks = (list, key) => list.map((l, i) => `<button type="button" class="pick" data-a="pick" data-v="${key}:${i}" aria-pressed="${N[key].includes(i)}">${l}</button>`).join('');
+
+const VIEW = {
+  welcome: () => `<div class="ob"><div class="mark">Stoke</div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
+
+  'ob-name': () => `<div class="ob">${obTop(1, 'welcome')}<h1>What should the System call you?</h1><div class="ob-body"><label class="field" for="obName"><span>Name</span><input id="obName" type="text" maxlength="24" autocomplete="off" value="${N.name}" placeholder="Kestrel"></label></div>${obNext('ob-body')}</div>`,
+
+  'ob-body': () => `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body"><button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button><div class="triple"><label class="field" for="obFt"><span>Height, ft</span><input id="obFt" type="number" inputmode="numeric" value="${N.health ? 5 : ''}" placeholder="5"></label><label class="field" for="obIn"><span>in</span><input id="obIn" type="number" inputmode="numeric" value="${N.health ? 10 : ''}" placeholder="10"></label><label class="field" for="obLb"><span>Weight, lb</span><input id="obLb" type="number" inputmode="decimal" value="${N.health ? 178.4 : ''}" placeholder="170"></label></div>${N.health ? '<p class="foot">From Apple Health. Stoke keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`,
+
+  'ob-limits': () => `<div class="ob">${obTop(3, 'ob-body')}<h1>Anything you can't do?</h1><p class="lead">For an injury or for good. You are only issued quests you can do. There is no skip.</p><div class="ob-body">${picks(LIMITS, 'limits')}</div>${obNext('ob-gear', N.limits.length ? 'Next' : 'I can do all of these')}</div>`,
+
+  'ob-gear': () => `<div class="ob">${obTop(4, 'ob-limits')}<h1>Equipment you have</h1><p class="lead">None of it is needed. What you own joins the daily rotation.</p><div class="ob-body">${picks(GEAR, 'gear')}</div>${obNext('ob-rest', N.gear.length ? 'Next' : 'Body weight only')}</div>`,
+
+  'ob-rest': () => `<div class="ob">${obTop(5, 'ob-gear')}<h1>Pick your rest days</h1><p class="lead">One or two a week. On a rest day there is no quest, your streak holds and your stats don't slip.</p><div class="ob-body">${dayPicker()}<p class="foot">You train ${7 - S.rest.length} days a week. Rest: ${S.rest.map(i => DAYS[i]).join(' and ')}.</p></div>${obNext('ob-test')}</div>`,
+
+  'ob-test': () => `<div class="ob">${obTop(6, 'ob-rest')}<h1>Measure your starting stats</h1><p class="lead">Four short tests, about ten minutes. Each result becomes a stat, and your daily quest is sized from it.</p><div class="ob-body"><ul class="plan">${TESTS.map(t => `<li><b>${t.name}</b><span>${t.how}, for ${statName(t.stat)}</span></li>`).join('')}</ul></div><div class="ob-foot"><button type="button" class="btn primary block" data-a="teststart">Start the test</button><button type="button" class="btn quiet" data-a="later">Later. Start every stat at 1.</button></div></div>`,
+
+  test() {
+    const t = TESTS[T.i], head = `<div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="ob-test" aria-label="Leave the test">${I.x}</button><span class="step-n" style="margin-left:auto">Test ${T.i + 1} of ${TESTS.length}</span></div>`;
+    if (T.phase === 'intro') return `<div class="ob">${head}<h1>${t.name}, ${t.how}</h1><p class="lead">${t.say}</p><div class="ob-body"></div><div class="ob-foot"><button type="button" class="btn primary block" data-a="testrun">${t.kind === 'go' ? "Start. I'll tap when I stop." : 'Start the timer'}</button>${t.kind === 'time' ? `<button type="button" class="row-btn" data-a="testhealth">Use my last run from Apple Health<small>14 minutes without stopping, yesterday</small></button>` : ''}<button type="button" class="btn quiet" data-a="testskip">Do this one later. Start at 1.</button></div></div>`;
+    if (T.phase === 'run') return `<div class="ob">${head}<h1>${t.name}</h1><button type="button" class="t-zone" data-a="teststop"><span class="t-clock num" id="tClock">${t.kind === 'minute' ? '1:00' : '0:00'}</span><span>${t.kind === 'minute' ? 'Keep going. It stops by itself.' : 'Tap anywhere when you stop'}</span></button></div>`;
+    if (T.phase === 'count') return `<div class="ob">${head}<h1>How many ${t.name.toLowerCase()}?</h1><div class="ob-body" style="justify-content:center;gap:var(--s5)"><div class="stepper"><button type="button" class="icon-btn" data-a="testn" data-v="-1" aria-label="One less">${I.minus}</button><b class="num">${T.n}</b><button type="button" class="icon-btn" data-a="testn" data-v="1" aria-label="One more">${I.plus}</button></div><div class="stepper"><button type="button" class="btn" data-a="testn" data-v="-5">5 less</button><button type="button" class="btn" data-a="testn" data-v="5">5 more</button></div><p class="lead" style="text-align:center">That measures as <b style="color:var(--ink)">${statName(t.stat)} ${toScale(t.stat, T.n)}</b></p></div>${`<div class="ob-foot"><button type="button" class="btn primary block" data-a="testsave">Save</button></div>`}</div>`;
+    const v = toScale(t.stat, T.n), last = T.i === TESTS.length - 1;
+    return `<div class="ob">${head}<div class="ob-body" style="justify-content:center"><div class="sys" style="--w:0%"><span class="sys-tag">System</span><h3>${statName(t.stat)} ${v}</h3><p>${BODY[t.stat](T.n)}. ${v >= 3 ? `That is past the rank ${RANKS.filter(r => r[2] <= v).pop()[0]} bar.` : 'The rank D bar is 3.'}</p></div></div><div class="ob-foot"><button type="button" class="btn primary block" data-a="testnext">${last ? 'See my character' : `Next test: ${TESTS[T.i + 1].name}`}</button></div></div>`;
+  },
+
+  'ob-reveal'() {
+    const m = N.measured, st = {str: 1, cor: 1, agi: 1, sta: 1, res: 1};
+    for (const t of TESTS) if (m[t.stat]) st[t.stat] = toScale(t.stat, m[t.stat]);
+    const [, reps, mins] = TIERS[N.tier];
+    const quest = [`${m.str ? round5(2 * m.str) : reps} push-ups`, `${m.cor ? round5(2 * m.cor) : reps} sit-ups`, `${m.agi ? round5(2 * m.agi) : reps} squats`, `a ${m.sta ? Math.max(10, m.sta) : mins}-minute run`];
+    const rows = STATS.map(([id, name]) => `<div class="stat"><div><span class="s-name">${name}</span><span class="s-means">${id === 'res' ? 'Grows each day you clear all four quests' : m[id] ? BODY[id](m[id]) : 'Not measured yet'}</span></div><span class="s-val num">${st[id]}</span></div>`).join('');
+    return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>E</b></div><div class="c-id"><strong>${N.name || 'Kestrel'}</strong><span>Newcomer, level 1</span></div></div><div>${rows}</div><div class="sys" style="--w:0%"><span class="sys-tag">System</span><h3>Daily quest issued</h3><p>${quest.slice(0, 3).join(', ')} and ${quest[3]}. It follows your stats: when one rises, its quest grows.</p><div class="sys-actions"><button type="button" class="btn primary" data-a="go" data-v="today">Begin</button></div></div></div>`;
+  },
+
+  today() {
+    const ex = S.exam, nx = RANKS[S.rank + 1], on = ex.state === 'on', n = doneCount();
+    const hero = on
+      ? `<header class="hero"><div class="lv"><span>Exam day</span><b>${nx[0]}</b></div><div class="who"><strong>Rank ${nx[0]} exam</strong><span class="chip">${ex.tasks.filter(t => t.done).length} of ${ex.tasks.length} confirmed</span><small>Ends at midnight</small></div></header>`
+      : `<header class="hero"><div class="lv"><span>Level</span><b class="num">${S.level}</b></div><div class="who"><strong>${S.name}</strong><span class="chip">Rank ${RANKS[S.rank][0]}</span><small>${S.streak}-day streak</small></div></header><div>${bar(S.xp / S.need * 100, 'xp')}<div class="meta num"><span>${fmt(S.xp)} / ${fmt(S.need)} XP</span><span>${fmt(S.need - S.xp)} to level ${S.level + 1}</span></div></div><button type="button" class="strip" data-a="show" data-v="character" aria-label="Open your stats">${STATS.map(([id, name]) => `<span><b class="num">${shown(id)}</b><small>${name}</small></span>`).join('')}</button>`;
+    let exam = '';
+    if (ex.state === 'ready') exam = `<button type="button" class="exam-card" data-a="show" data-v="exam"><span class="letter">${nx[0]}</span><span><b>Rank ${nx[0]} exam</b><span>Your stats clear the bar. Every task in one day.</span></span>${I.next}</button>`;
+    if (ex.state === 'wait') { const t = ex.tasks[ex.miss.i]; exam = `<div class="exam-card"><span class="letter">${nx[0]}</span><span><b>Rank ${nx[0]} exam</b><span>You can try again in 3 days</span></span><span class="chip">Waiting</span></div><p class="focus">Work on ${statName(t.stat)}. The exam asked for ${t.target} ${t.unit} and you managed ${ex.miss.got}. That measures as ${statName(t.stat)} ${toScale(t.stat, ex.miss.got)}, and the rank ${nx[0]} bar is ${nx[2]}.</p>`; }
+    if (on) exam = `<div class="stack">${ex.tasks.map((t, i) => `<div class="task ${t.done ? 'is-done' : ''}"><div><b>${t.text}</b><span class="muted">${statName(t.stat)}</span></div>${t.done ? `<span class="q-state">${I.check} Confirmed</span>` : `<div class="two"><button type="button" class="btn primary" data-a="taskdone" data-v="${i}">I did it</button><button type="button" class="btn" data-a="taskshort" data-v="${i}">I fell short</button></div>`}</div>`).join('')}</div><p class="foot">Fall short on a task and you record what you managed. The exam ends and you can try again in 3 days.</p>`;
+    const quests = S.mode === 'rest'
+      ? `<div class="rest"><h3>Rest day</h3><p>No quest today. Your streak holds at ${S.streak} days and your stats don't slip.</p><p class="muted">Tomorrow: pull-ups, sit-ups, squats and a run.</p><button type="button" class="btn" data-a="show" data-v="rest-settings">Change my rest days</button></div>`
+      : on ? `<div class="sec"><h2>Today's quest</h2><span>${n} of 4 confirmed</span></div><p class="foot">Your four daily quests are still open below the exam and pay as usual.</p>`
+      : `<div class="sec"><h2>Today's quest</h2><span class="num">Resets in 12:58</span></div><div class="stack">${S.quests.map(questCard).join('')}</div><p class="foot">${n === 4 ? `All four confirmed. Day cleared, streak at ${S.streak} days.` : `${n} of 4 confirmed. Confirm all four by midnight for +${XP_DAY} XP.`}</p>`;
+    return `<div class="view">${hero}${exam}${quests}</div>${tabs('today')}${S.cleared ? VIEW.clearedSheet() : ''}`;
+  },
+
+  clearedSheet() {
+    const c = S.cleared;
+    return `<div class="scrim"><div class="sheet on-hot" role="dialog" aria-label="Day cleared"><span class="grab"></span><span class="label" style="font:600 var(--fs-body)/1 var(--body)">Day cleared</span><div class="figure"><b class="num" style="font-size:var(--fs-d4)">${S.streak}</b><span style="font:600 var(--fs-title)/1 var(--body)">day streak</span></div><ul class="lines"><li><span>${c.q.name} confirmed</span><span class="num">+${XP_QUEST} XP</span></li><li><span>All four quests</span><span class="num">+${XP_DAY} XP</span></li><li><span>${c.res.rose ? `Resolve rose to ${S.stats.res}` : 'Resolve'}</span><span class="num">+${Math.round(c.res.g * 100)}%</span></li></ul><button type="button" class="btn primary block" data-a="cleardone">Done</button></div></div>`;
+  },
+
+  session() {
+    const q = S.quests[S.active], t = frac(q), ready = q.n >= q.goal && !q.done, reps = q.unit === 'reps';
+    const sets = Math.min(20, Math.ceil(q.goal / (q.set || 1))), filled = Math.floor(q.n / (q.set || 1));
+    const middle = reps
+      ? `<button type="button" class="s-tap" data-a="tap" aria-label="Add a set of ${q.set}"><span class="s-count num">${Math.round(q.n)}</span><span class="s-of num">of ${q.goal}</span><span class="s-sets" aria-hidden="true">${Array.from({length: sets}, (_, i) => `<i class="${i < filled ? 'on' : ''}"></i>`).join('')}</span><span class="s-hint muted">${ready ? 'The count is in. Confirm it below.' : `Tap anywhere to add a set of ${q.set}`}</span></button>`
+      : `<button type="button" class="s-tap" data-a="track" aria-label="Start or pause the timer"><span class="s-count time num" id="sClock">${clock(q.n)}</span><span class="s-of num">of ${q.goal} min</span><span class="s-hint muted" id="sHint">${ready ? 'The time is in. Confirm it below.' : S.tracking ? 'Tap anywhere to pause' : 'Tap anywhere to start the timer'}</span></button>`;
+    const controls = reps
+      ? `<button type="button" class="s-rest" data-a="skiprest" id="rest" ${S.restUntil > Date.now() ? '' : 'data-off'}><span>Rest</span>${bar(100, 'xp')}<span class="num" id="restClock">0:45</span></button><div class="s-row"><div class="setsize"><button type="button" class="icon-btn" data-a="set" data-v="-5" aria-label="Smaller sets">${I.minus}</button><span>Sets of <b class="num">${q.set}</b></span><button type="button" class="icon-btn" data-a="set" data-v="5" aria-label="Larger sets">${I.plus}</button></div><button type="button" class="btn" data-a="undo" ${q.n > 0 ? '' : 'disabled'}>Undo</button></div>`
+      : `<button type="button" class="row-btn" data-a="usehealth">Use a workout from Apple Health<small>${q.name}, 16 minutes, 7:10 AM today</small></button>`;
+    const label = reps ? (ready ? 'Hold to confirm' : `Hold to confirm all ${q.goal}`) : (ready ? 'Hold to confirm' : `Reach ${q.goal} min to confirm`);
+    return `<div class="session ${ready ? 'is-ready on-hot' : ''}" id="session" style="--glow:${glow(t, .4)};--gh:${(34 + t * 62).toFixed(0)}%"><div class="s-top"><button type="button" class="icon-btn" data-a="show" data-v="today" aria-label="Back to Today">${I.x}</button><div class="s-title"><b>${q.name}</b><span class="muted">${statName(q.stat)}, ${q.focus}</span></div><button type="button" class="btn" data-a="sheet" data-v="howto">How</button></div>${middle}<div class="s-bottom">${controls}<button type="button" class="btn primary block hold" data-hold ${!reps && !ready ? 'disabled' : ''}><span>${label}</span></button><button type="button" class="btn quiet" data-a="sheet" data-v="swap">I can't do this today</button></div></div>${S.sheet ? VIEW[S.sheet]() : ''}`;
+  },
+
+  howto() {
+    const q = S.quests[S.active], h = HOW[q.id];
+    return `<div class="scrim" data-a="closesheet"><div class="sheet" role="dialog" aria-label="How to do it"><span class="grab"></span><h2>${q.name}</h2>${h ? `<p class="muted">Works your ${h.works}.</p><ol class="how">${h.steps.map((s, i) => `<li><b>${i + 1}</b><span>${s}</span></li>`).join('')}</ol><div class="mistake"><b>Most common mistake</b><p>${h.mistake}</p></div>` : `<p class="muted">Works your ${q.focus}. The how-to for this workout is not written yet.</p>`}<button type="button" class="btn block" data-a="closesheet" data-close>Got it</button></div></div>`;
+  },
+
+  swap() {
+    const q = S.quests[S.active], list = SWAPS[q.id] || [];
+    return `<div class="scrim" data-a="closesheet"><div class="sheet" role="dialog" aria-label="I can't do this today"><span class="grab"></span><h2>Why not today?</h2><p class="muted">The System swaps ${q.name.toLowerCase()} for another ${statName(q.stat)} workout. It counts for today only, and there is still no skip.</p>${list.length ? `<div class="stack">${list.map((r, i) => `<button type="button" class="row-btn" data-a="swap" data-v="${i}">${r[0]}</button>`).join('')}</div>` : `<p>This quest was already swapped today. It is the one to do.</p>`}<button type="button" class="btn block" data-a="closesheet" data-close>Keep ${q.name.toLowerCase()}</button></div></div>`;
+  },
+
+  levelup: () => `<div class="hot on-hot"><span class="label">Level</span><span class="big num">${S.level}</span><h2>3 stat points to place</h2><p>Place them on any stat. They sit beside what your body measures, never on top of it.</p><div class="end"><button type="button" class="btn primary block" data-a="show" data-v="character">Spend points</button><button type="button" class="btn block" data-a="afterlevel">Keep going</button></div></div>`,
+
+  exam() {
+    const nx = RANKS[S.rank + 1];
+    return `<div class="view"><div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="today" aria-label="Back to Today">${I.back}</button></div><div class="c-head"><div class="rank-badge"><span>Rank</span><b>${nx[0]}</b></div><div class="c-id"><strong>Rank ${nx[0]} exam</strong><span>Title: ${nx[1]}. Every stat at ${nx[2]} or more.</span></div></div><p>Your stats clear the bar. The exam is the proof: confirm every task in one day and you rank up.</p><ul class="plan">${S.exam.tasks.map(t => `<li><b>${t.text}</b><span>${statName(t.stat)}</span></li>`).join('')}</ul><p class="foot">Fall short on a task and you record what you managed. The exam ends, the sheet names the stat to work on, and you can try again in 3 days.</p><button type="button" class="btn primary block" data-a="examstart">Start the exam today</button></div>`;
+  },
+
+  rankup() {
+    const r = RANKS[S.rank];
+    return `<div class="hot on-hot"><span class="label">Rank</span><span class="big">${r[0]}</span><h2>${r[1]}</h2><p>Exam passed. 5 stat points to place.</p><ul class="lines">${S.exam.tasks.map(t => `<li><span>${t.text}</span>${I.check}</li>`).join('')}</ul><div class="end"><button type="button" class="btn primary block" data-a="show" data-v="character">See my character</button></div></div>`;
+  },
+
+  character() {
+    const r = RANKS[S.rank], nx = RANKS[S.rank + 1], open = STATS.every(([id]) => shown(id) >= nx[2]);
+    return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>${r[0]}</b></div><div class="c-id"><strong>${S.name}</strong><span>${r[1]}, level ${S.level}, ${S.streak}-day streak</span></div></div>${S.points ? `<div class="points num">${S.points} stat ${S.points === 1 ? 'point' : 'points'} to place</div>` : ''}${radar()}<p class="foot">Each ring is a rank bar, the same for every stat. The dashed shape is where you started. ${open ? `Every stat is past the ${nx[0]} ring: the rank ${nx[0]} exam is open.` : `Reach the ${nx[0]} ring on every stat to open the rank ${nx[0]} exam.`}</p>${statRows(S.stats, S.placed, S.prog, S.points > 0)}<div class="stack"><button type="button" class="btn" data-a="teststart">Measure again</button><button type="button" class="btn" data-a="show" data-v="rest-settings">Rest and reminders</button></div></div>${tabs('character')}`;
+  },
+
+  'rest-settings': () => `<div class="view"><div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="character" aria-label="Back">${I.back}</button><h2 style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</h2></div><div class="card"><h3>Rest days</h3>${dayPicker()}<p class="foot">One or two a week. No quest, the streak holds, stats don't slip.</p></div><div class="card"><h3>Full rest</h3><button type="button" class="pick" data-a="fullrest" aria-pressed="${S.fullRest}"><span>Pause every quest<small>For an injury or an illness. Your streak freezes. Stats start to slip after 7 days.</small></span></button></div><div class="card"><h3>What the System sends</h3><div class="set-row">Daily quest issued<span>7:00 AM</span></div><div class="set-row">Quests still open<span>3 hours before midnight</span></div><div class="set-row">Rank exam available<span>When it opens</span></div><div class="set-row">Quiet hours<span>10:00 PM to 7:00 AM</span></div></div></div>`,
+
+  body() {
+    const w = [182, 181.9, 181.2, 181.3, 180.4, 180.1, 179.8, 179.3, 179.6, 179.0, 178.9, 178.6, 178.4];
+    const lo = 177.5, hi = 182.5, X = i => 16 + i * (288 / (w.length - 1)), Y = v => 14 + (hi - v) / (hi - lo) * 76;
+    const line = w.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    return `<div class="view"><div class="sec"><h2>Body</h2><span>From Apple Health, today 7:02 AM</span></div><div class="card"><div class="figure"><b class="num">178.4</b><span>lb</span><span class="muted" style="margin-left:auto;font-size:var(--fs-label)">3.6 lb less in 12 weeks</span></div><svg class="chart" viewBox="0 0 320 124" role="img" aria-label="Weight over the last 12 weeks, from 182 to 178.4 pounds"><line x1="16" y1="${Y(182)}" x2="304" y2="${Y(182)}" stroke="rgba(244,238,255,.16)"/><line x1="16" y1="${Y(178)}" x2="304" y2="${Y(178)}" stroke="rgba(244,238,255,.16)"/><polygon points="16,${Y(lo)} ${line} 304,${Y(lo)}" fill="rgba(244,238,255,.1)"/><polyline points="${line}" fill="none" stroke="#f4eeff" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(178.4)}" r="5" fill="#f4eeff"/><text x="16" y="${Y(182) - 5}">182</text><text x="16" y="${Y(178) - 5}">178</text><text x="16" y="120">12 weeks ago</text><text x="304" y="120" text-anchor="end">Today</text></svg><button type="button" class="btn">Log a weight by hand</button></div><div class="card"><h3>Height</h3><div class="set-row" style="border:0;padding:0;min-height:0">5 ft 10 in<span>Set when you created the character</span></div></div><div class="card"><h3>Apple Health</h3><div class="set-row">Weight<span>Reading</span></div><div class="set-row">Runs and walks<span>Reading</span></div><div class="set-row">Exercise minutes<span>Reading</span></div><p class="foot">What Health already measured is offered when you open a quest. You still confirm every quest yourself.</p></div></div>${tabs('body')}`;
+  },
+
+  lock() {
+    const n = doneCount(), nx = S.quests[nextOpen()];
+    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Stoke, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app">S</span><div><b>Stoke<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app">S</span><div><b>Stoke<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app">S</span><div><b>Stoke<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
+  }
+};
+
+function overlays() {
+  if (S.reward) {
+    const {q, st, xp} = S.reward, nx = S.quests[nextOpen()];
+    const body = `<div class="pay"><span>XP</span><span class="num">+${XP_QUEST}</span><span class="bar xp" data-to="${(xp.after / xp.need * 100).toFixed(1)}" style="--w:${(xp.before / xp.need * 100).toFixed(1)}%"><i></i></span>${xp.levelled ? `<small>Level ${S.level} reached.</small>` : ''}</div><div class="pay"><span>${statName(q.stat)}</span><span class="num">+${Math.round(st.g * 100)}%</span><span class="bar stat" data-to="${(st.after * 100).toFixed(1)}" style="--w:${(st.before * 100).toFixed(1)}%"><i></i></span>${st.rose ? `<small>${statName(q.stat)} rose to ${S.stats[q.stat]}: ${BODY[q.stat](fromScale(q.stat, S.stats[q.stat]))}. Tomorrow its quest grows with it.</small>` : ''}</div>`;
+    return sysWin('System', `${q.name} confirmed`, body, `<button type="button" class="btn primary" data-a="afterreward">${S.pendingLevel ? 'Continue' : `Next: ${nx.name}`}</button><button type="button" class="btn" data-a="rewardtoday">Today</button>`);
+  }
+  if (S.sys) return sysWin('System', S.sys.title, `<p>${S.sys.text}</p>`, S.sys.tiers ? TIERS.map(([name, reps, mins], i) => `<button type="button" class="row-btn" data-a="tier" data-v="${i}">${name}<small>${reps} reps of each and a ${mins}-minute run</small></button>`).join('') : `<button type="button" class="btn primary" data-a="closesys">OK</button>`);
+  if (S.short) { const t = S.exam.tasks[S.short.i]; return `<div class="scrim"><div class="sheet" role="dialog" aria-label="Record what you managed"><span class="grab"></span><h2>How many did you manage?</h2><p class="muted">${t.text}</p><div class="stepper"><button type="button" class="icon-btn" data-a="shortn" data-v="-1" aria-label="One less">${I.minus}</button><b class="num">${S.short.got}</b><button type="button" class="icon-btn" data-a="shortn" data-v="1" aria-label="One more">${I.plus}</button></div><p class="foot">Recording this ends the exam. You can try again in 3 days.</p><button type="button" class="btn primary block" data-a="shortsave">Record it and end the exam</button><button type="button" class="btn block" data-a="shortcancel">Go back</button></div></div>`; }
+  return '';
+}
+
+/* ---------- scenes: where the list on the left jumps to ---------- */
+const POPUP = 'The System has no voice: every message from it is a pop-up with text, edged with today\'s heat.';
+const SCENES = [
+  ['Create the character', [
+    ['welcome', 'Welcome', ['onboarding-steps'], 'Creating the character is a short flow, one question per screen, in place of the prototype\'s single long dialog.'],
+    ['ob-name', 'Name', ['onboarding-steps'], 'One question, one field, one button.'],
+    ['ob-body', 'Body', ['onboarding-steps', 'apple-health'], 'Apple Health fills the weight when allowed; typing is the fallback. Units stay imperial: that idea was left unmarked.'],
+    ['ob-limits', 'Limits', ['onboarding-steps'], 'The same seven limits as the prototype, as rows of 56px. Still no skip.'],
+    ['ob-gear', 'Gear', ['onboarding-steps'], 'The same six pieces of gear.'],
+    ['ob-rest', 'Rest days', ['planned-rest'], '<b>New rule.</b> One or two rest days a week. No quest on them, the streak holds and stats don\'t slip. Each day says Rest or Train in words, not only by colour.'],
+    ['ob-test', 'Starting stats', ['live-test', 'auto-scale'], 'The test is done in the app. Tap Later to skip it: every stat starts at 1 and the System asks for a first quest size, the only place Starter, Standard and Full remain.'],
+    ['test', 'Live test', ['live-test', 'stat-scale'], 'Do it, tap when you stop, say how many. Each result becomes its stat on the common scale as you watch. In the mockup the minute lasts 10 seconds and the run timer runs 30 times faster.'],
+    ['ob-reveal', 'Reveal', ['onboarding-steps', 'auto-scale'], 'The sheet is revealed at rank E, and the first daily quest is sized from the stats. ' + POPUP]
+  ]],
+  ['Today', [
+    ['today', 'Today', ['exam-entry', 'legibility'], 'Today keeps the level as its hero: opening with the next action was a No. New here: the exam card, quest cards where the whole card opens the quest, tracks that show when empty, and no text under 13px.'],
+    ['quest', 'Quest session', ['quest-session'], 'The screen the prototype did not have. Tap anywhere to add a set, a rest timer follows, the screen warms with the count. Sets can be made smaller or larger, and a set can be undone.'],
+    ['ready', 'The count is in', ['quest-session', 'legibility'], 'When the count is in the whole screen turns hot and the text turns dark. Hold the button to confirm.'],
+    ['howto', 'How to do it', ['quest-howto'], 'Three steps, what it works, the most common mistake. Sample content for three workouts; the real content is written and reviewed later.'],
+    ['swap', 'I can\'t do this today', ['swap-today'], '<b>New rule.</b> Only the reasons that apply to this workout are listed. The System issues another workout for the same stat, for today only. Try it on the run.'],
+    ['reward', 'Quest confirmed', ['reward-moments'], 'What the quest paid, shown moving: XP into the bar, the stat toward its next point. ' + POPUP],
+    ['cleared', 'Day cleared', ['reward-moments'], 'A larger moment than a single quest: a hot sheet with the streak as its figure.'],
+    ['levelup', 'Level up', ['reward-moments'], 'Larger again: the whole screen. Placed points sit beside the measured stat, never on top of it.'],
+    ['raised', 'Quest raised', ['auto-scale'], '<b>New rule.</b> The quest follows the stat. When a stat gains a point its quest grows, and the System says so. ' + POPUP],
+    ['restday', 'Rest day', ['planned-rest'], 'A rest day is a state of Today, not a missed day.']
+  ]],
+  ['Rank exam', [
+    ['exam', 'The exam', ['exam-entry'], 'Reached from its own card on Today, not from a 24px chip. The tasks and the price of falling short are stated before starting.'],
+    ['examday', 'Exam day', ['exam-entry'], 'On exam day Today changes: the rank replaces the level and the tasks come first. Each task has both answers at the same size.'],
+    ['examwait', 'Exam failed', ['exam-entry'], 'The card stays on Today while you wait, with the stat to work on and what the exam measured.'],
+    ['rankup', 'Rank up', ['reward-moments', 'exam-entry'], 'The largest moment in the app.']
+  ]],
+  ['Character and body', [
+    ['character', 'Character', ['stat-scale'], '<b>New rule.</b> Every stat uses the same rank bars (D 3, C 5, B 8, A 12, S 18), so the radar\'s rings are the ranks. Under each number is what it means in the body. Placed points are counted apart.'],
+    ['rest-settings', 'Rest and reminders', ['planned-rest', 'notifications-widget'], 'Rest days, full rest for an injury, and when the System may write, with quiet hours.'],
+    ['body', 'Body', ['body-later', 'apple-health'], 'Only weight in the first release. Water, food and movement nudges come later.']
+  ]],
+  ['Outside the app', [
+    ['lock', 'Lock Screen', ['notifications-widget'], 'Two widgets carry the day\'s heat, and the System writes three times at most: quest issued, quests still open, exam available.']
+  ]]
+];
+const SCENE = Object.fromEntries(SCENES.flatMap(g => g[1]).map(s => [s[0], s]));
+const ENTER = {
+  test() { T = {i: 0, phase: 'intro', n: 0}; },
+  'ob-reveal'() { if (!Object.keys(N.measured).length) for (const t of TESTS) N.measured[t.stat] = t.sample; },
+  quest() { S.view = 'session'; },
+  ready() { S.view = 'session'; S.quests[1].n = 100; },
+  howto() { S.view = 'session'; S.sheet = 'howto'; },
+  swap() { S.view = 'session'; S.active = 3; S.sheet = 'swap'; },
+  reward() { S.view = 'session'; S.quests[1].n = 100; confirm(); },
+  cleared() { for (const i of [1, 2]) { S.active = i; const q = S.quests[i]; q.n = q.goal; q.done = true; q.gain = Math.round(train(q.stat).g * 100); gainXp(XP_QUEST); } S.pendingLevel = false; S.active = 3; S.quests[3].n = 15; S.view = 'session'; confirm(); },
+  levelup() { S.level = 10; S.xp = 0; S.need = 1400; S.points = 3; S.view = 'levelup'; },
+  raised() { S.stats.str = 7; S.prog.str = .02; S.sys = {title: 'Strength rose to 7', text: 'That is 70 push-ups in one go. Your Strength quest grows with it: pike push-ups go from 60 to 70 a day.'}; },
+  restday() { S.mode = 'rest'; },
+  examday() { S.exam.state = 'on'; S.exam.tasks[0].done = true; },
+  examwait() { S.exam.state = 'wait'; S.exam.miss = {i: 1, got: 24}; },
+  rankup() { S.rank = 1; S.points = 5; S.exam.state = 'passed'; S.exam.tasks.forEach(t => t.done = true); S.view = 'rankup'; },
+  character() { S.level = 10; S.xp = 0; S.need = 1400; S.points = 3; }
+};
+function go(id) {
+  if (!SCENE[id]) id = 'today';
+  reset(); cur = id;
+  S.view = VIEW[id] ? id : 'today';
+  if (ENTER[id]) ENTER[id]();
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  $('#left').classList.remove('is-open');
+  render();
+}
+function show(view) { S.view = view; S.sheet = null; if (SCENE[view]) cur = view; render(); }
+
+/* ---------- drawing ---------- */
+let timers = [];
+const every = (ms, fn) => timers.push(setInterval(fn, ms));
+function render() {
+  timers.forEach(clearInterval); timers = [];
+  const scr = $('#screen');
+  scr.innerHTML = VIEW[S.view]() + overlays();
+  scr.style.setProperty('--glow', S.view === 'today' ? glow(heat(), .3) : 'transparent');
+  after();
+  $('#groups').innerHTML = SCENES.map(([name, list]) => `<div class="group"><h2>${name}</h2>${list.map(s => `<button type="button" data-scene="${s[0]}" aria-current="${s[0] === cur}">${s[1]}</button>`).join('')}</div>`).join('');
+  const s = SCENE[cur];
+  $('#notes').innerHTML = `<h2>${s[1]}</h2><div class="ids">${s[2].map(i => `<span class="chip">${i}</span>`).join('')}</div><p>${s[3]}</p><p class="fine">Built only from the tokens and components of <b>stoke.css</b>. The chips are the ideas of the review this screen answers.</p>`;
+}
+function after() {
+  // bars that pay in: start where they were, then move
+  document.querySelectorAll('.bar[data-to]').forEach(b => setTimeout(() => b.style.setProperty('--w', b.dataset.to + '%'), 350));
+  if (S.view === 'session') {
+    const q = S.quests[S.active];
+    if (S.restUntil > Date.now()) every(200, () => {
+      const left = (S.restUntil - Date.now()) / 1000, el = $('#rest');
+      if (!el) return;
+      if (left <= 0) { el.setAttribute('data-off', ''); S.restUntil = 0; return; }
+      $('#restClock').textContent = clock(left / 60); el.querySelector('.bar').style.setProperty('--w', (left / 45 * 100).toFixed(1) + '%');
+    });
+    if (S.tracking) { let last = Date.now(); every(100, () => {
+      const now = Date.now(); q.n = Math.min(q.goal, q.n + (now - last) / 1000 * .5); last = now;      // the mockup's clock: one second is half a minute
+      const el = $('#session'); $('#sClock').textContent = clock(q.n);
+      el.style.setProperty('--glow', glow(frac(q), .4)); el.style.setProperty('--gh', (34 + frac(q) * 62).toFixed(0) + '%');
+      if (q.n >= q.goal) { S.tracking = false; render(); }
+    }); }
+  }
+  if (S.view === 'test' && T.phase === 'run') {
+    const t = TESTS[T.i], t0 = Date.now();
+    every(100, () => {
+      const s = (Date.now() - t0) / 1000, el = $('#tClock');
+      if (!el) return;
+      if (t.kind === 'minute') { const left = 60 - s * 6; if (left <= 0) { T.phase = 'count'; T.n = t.sample; render(); } else el.textContent = clock(left / 60); }
+      else { T.secs = t.kind === 'time' ? s * 30 : s; el.textContent = clock(T.secs / 60); }
+    });
+  }
+}
+
+/* ---------- what a tap does ---------- */
+const ACT = {
+  go, show,
+  open(i) { S.active = +i; S.restUntil = 0; S.tracking = false; cur = 'quest'; show('session'); },
+  tap() { const q = S.quests[S.active]; if (q.n >= q.goal) return; q.n = Math.min(q.goal, q.n + q.set); S.restUntil = q.n < q.goal ? Date.now() + 45000 : 0; if (q.n >= q.goal) cur = 'ready'; render(); },
+  undo() { const q = S.quests[S.active]; q.n = Math.max(0, q.n - q.set); S.restUntil = 0; render(); },
+  set(d) { const q = S.quests[S.active]; q.set = Math.max(5, Math.min(50, q.set + +d)); render(); },
+  skiprest() { S.restUntil = 0; render(); },
+  track() { const q = S.quests[S.active]; if (q.n >= q.goal) return; S.tracking = !S.tracking; render(); },
+  usehealth() { const q = S.quests[S.active]; q.n = q.goal; S.tracking = false; cur = 'ready'; render(); },
+  sheet(v) { S.sheet = v; cur = v; render(); },
+  closesheet() { S.sheet = null; cur = 'quest'; render(); },
+  swap(i) {
+    const q = S.quests[S.active], [why, to] = SWAPS[q.id][+i], was = q.name;
+    Object.assign(q, {was, id: to.id, name: to.name, focus: to.focus, n: 0, goal: to.goal || q.goal});
+    S.sheet = null; S.tracking = false; S.restUntil = 0; cur = 'quest';
+    S.sys = {title: 'Quest swapped for today', text: `${why}: ${was.toLowerCase()} becomes ${to.name.toLowerCase()}, ${q.unit === 'reps' ? q.goal : q.goal + ' minutes'}. The stat is the same, ${statName(q.stat)}. Tomorrow your quests go back to normal.`};
+    render();
+  },
+  closesys() { S.sys = null; render(); },
+  afterreward() { S.reward = null; if (S.pendingLevel) { S.pendingLevel = false; cur = 'levelup'; show('levelup'); } else ACT.open(nextOpen()); },
+  rewardtoday() { S.reward = null; S.pendingLevel = false; cur = 'today'; show('today'); },
+  afterlevel() { const i = nextOpen(); if (i < 0) { cur = 'today'; show('today'); } else ACT.open(i); },
+  cleardone() { S.cleared = null; if (S.pendingLevel) { S.pendingLevel = false; cur = 'levelup'; show('levelup'); } else { cur = 'today'; render(); } },
+  spend(id) { if (S.points < 1) return; S.points--; S.placed[id]++; render(); },
+  restday(i) { i = +i; if (S.rest.includes(i)) { if (S.rest.length > 1) S.rest = S.rest.filter(x => x !== i); } else { S.rest.push(i); if (S.rest.length > 2) S.rest.shift(); } S.rest.sort(); render(); },
+  fullrest() { S.fullRest = !S.fullRest; render(); },
+  pick(v) { const [k, i] = v.split(':'), a = N[k], n = +i; N[k] = a.includes(n) ? a.filter(x => x !== n) : [...a, n]; render(); },
+  health() { N.health = !N.health; render(); },
+  teststart() { N.measured = {}; T = {i: 0, phase: 'intro', n: 0}; cur = 'test'; show('test'); },
+  testrun() { T.phase = 'run'; T.secs = 0; render(); },
+  teststop() { const t = TESTS[T.i]; if (t.kind === 'minute') return; if (t.kind === 'time') { T.n = Math.max(1, Math.round(T.secs / 60)); T.phase = 'result'; N.measured[t.stat] = T.n; } else { T.phase = 'count'; T.n = t.sample; } render(); },
+  testn(d) { T.n = Math.max(0, T.n + +d); render(); },
+  testsave() { N.measured[TESTS[T.i].stat] = T.n; T.phase = 'result'; render(); },
+  testhealth() { T.n = 14; N.measured.sta = 14; T.phase = 'result'; render(); },
+  testskip() { ACT.testnext(); },
+  testnext() { if (T.i === TESTS.length - 1) { cur = 'ob-reveal'; show('ob-reveal'); } else { T = {i: T.i + 1, phase: 'intro', n: 0}; render(); } },
+  later() { S.sys = {title: 'Every stat starts at 1', text: 'Pick the size of your first daily quest. It holds until you take the test; from then on the quest follows your stats.', tiers: true}; N.measured = {}; cur = 'ob-reveal'; S.view = 'ob-reveal'; render(); },
+  tier(i) { N.tier = +i; S.sys = null; render(); },
+  examstart() { S.exam.state = 'on'; cur = 'examday'; show('today'); },
+  taskdone(i) { S.exam.tasks[+i].done = true; if (S.exam.tasks.every(t => t.done)) { S.rank++; S.points += 5; S.exam.state = 'passed'; cur = 'rankup'; show('rankup'); } else render(); },
+  taskshort(i) { S.short = {i: +i, got: S.exam.tasks[+i].target - 6}; render(); },
+  shortn(d) { const t = S.exam.tasks[S.short.i]; S.short.got = Math.max(0, Math.min(t.target - 1, S.short.got + +d)); render(); },
+  shortcancel() { S.short = null; render(); },
+  shortsave() { S.exam.miss = S.short; S.short = null; S.exam.state = 'wait'; S.exam.tasks.forEach(t => t.done = false); cur = 'examwait'; render(); }
+};
+const screen = $('#screen');
+screen.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  if (el.dataset.a === 'closesheet' && el.classList.contains('scrim') && e.target !== el) return;   // a tap inside the sheet is not a tap on the scrim
+  ACT[el.dataset.a](el.dataset.v, el);
+});
+screen.addEventListener('input', e => { if (e.target.id === 'obName') N.name = e.target.value.trim().slice(0, 24); });
+// Hold to confirm: 0.9 seconds under the finger. From the keyboard, Enter or Space confirms.
+let holdT = 0;
+const holdEnd = () => { clearTimeout(holdT); document.querySelectorAll('.is-holding').forEach(b => b.classList.remove('is-holding')); };
+screen.addEventListener('pointerdown', e => { const b = e.target.closest('[data-hold]'); if (!b || b.disabled) return; b.classList.add('is-holding'); holdT = setTimeout(() => { holdEnd(); confirm(); }, 900); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) screen.addEventListener(ev, holdEnd, true);
+screen.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-hold]')) { e.preventDefault(); confirm(); } });
+$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-scene]'); if (b) go(b.dataset.scene); });
+$('#scenesBtn').addEventListener('click', () => $('#left').classList.toggle('is-open'));
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== cur && SCENE[id]) go(id); });
+function fit() { const st = $('#stage'), k = Math.min(1, (st.clientHeight - 64) / 844, (st.clientWidth - 64) / 390); document.documentElement.style.setProperty('--k', k > .2 ? k.toFixed(3) : 1); }
+addEventListener('resize', fit); fit();
+go(location.hash.slice(1) || 'today');
+})();
+</script>
+</body>
+</html>

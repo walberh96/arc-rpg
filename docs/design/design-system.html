@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoke design system</title>
+<meta name="claude:search" content="The design system of Stoke, a fitness app that plays like a role-playing game. It shows the colour tokens with the thermal ramp from violet to white-hot, the type scale, spacing and radius, and the base components: buttons, chips, bars, the heat ring, the quest card, the System window and the stat row. A dark reference page to read, also known as a style guide or component library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stoke.css">
+<style>
+/* Layout: one reading column. Each section is a ruled band: tokens as rows you can read across,
+   components drawn at phone width so they look as they do in the app.
+   Everything shown comes from stoke.css; this file only arranges it. */
+body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:60rem;margin:0 auto;padding:var(--s7) 20px;display:flex;flex-direction:column;gap:var(--s7)}
+header h1{font:400 var(--fs-d2)/1.05 var(--display);text-wrap:balance}
+header p{max-width:38rem;margin-top:var(--s3);color:var(--ink-2)}
+section{display:flex;flex-direction:column;gap:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
+section>h2{font:400 var(--fs-d1)/1.1 var(--display)}
+h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--s4)}
+.rules li{padding:var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--surface)}
+.rules b{display:block;margin-bottom:var(--s1);font:600 var(--fs-body)/1.3 var(--body)}
+.rules span{font-size:var(--fs-label);color:var(--ink-2)}
+.tok{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--s3)}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-support);color:var(--ink-2)}
+.sw i{height:64px;border-radius:var(--r-m);border:1px solid var(--line)}
+.sw b{font:600 var(--fs-label)/1.2 var(--body);color:var(--ink)}
+.ramp{height:28px;border-radius:var(--r-pill);background:var(--thermal)}
+.type{display:flex;flex-direction:column;gap:var(--s3)}
+.type div{display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:baseline;gap:var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+.type small{font-size:var(--fs-support);color:var(--ink-2)}
+.type .d{font-family:var(--display);line-height:1.15;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
+.boxes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s4);font-size:var(--fs-support);color:var(--ink-2)}
+.boxes span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.boxes i{display:block;background:var(--edge)}
+.boxes i.r{width:64px;height:64px;background:var(--raise);border:1.5px solid var(--edge)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:var(--s5);align-items:start}
+.demo{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.stage{display:flex;flex-direction:column;gap:var(--s3);padding:20px;border-radius:var(--r-l);background:var(--surface)}
+.stage.row{flex-direction:row;flex-wrap:wrap;align-items:center}
+.stage.hot{background:var(--hot-face);color:var(--ember)}
+.demo>p{font-size:var(--fs-label);color:var(--ink-2);max-width:34rem}
+.labelled{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3);font:600 var(--fs-label)/1 var(--body)}
+.hot-num{font:400 var(--fs-d4)/.9 var(--display)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Stoke design system</h1>
+  <p>The tokens and the base components of the app, as they are in <code>stoke.css</code>. The phone mockup is built only from these.</p>
+</header>
+
+<section aria-labelledby="h-rules">
+  <h2 id="h-rules">Four rules</h2>
+  <ul class="rules">
+    <li><b>Thermal colour is data</b><span>The ramp shows today's effort and nothing else. Level, XP and stats stay in ink.</span></li>
+    <li><b>No state by colour alone</b><span>A bar carries its number, a done quest says Done, a rest day says Rest.</span></li>
+    <li><b>48px targets</b><span>Nothing a finger is asked to hit is smaller. The main action of a screen is 56px or more.</span></li>
+    <li><b>13px is the floor</b><span>No text is smaller, and secondary text keeps 9.6:1 on the background.</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-colour">
+  <h2 id="h-colour">Colour</h2>
+  <h3>Surfaces and lines</h3>
+  <div class="tok">
+    <div class="sw"><i style="background:var(--void)"></i><b>void</b>#0e0720. Behind the app, inside every track.</div>
+    <div class="sw"><i style="background:var(--surface)"></i><b>surface</b>#1a1036. The app's background.</div>
+    <div class="sw"><i style="background:var(--raise)"></i><b>raise</b>#271a4d. Cards.</div>
+    <div class="sw"><i style="background:var(--raise-2)"></i><b>raise-2</b>#35255f. Selected, pressed.</div>
+    <div class="sw"><i style="background:var(--edge)"></i><b>edge</b>#7263b5. Borders of controls and tracks, 3.6:1.</div>
+  </div>
+  <h3>Ink</h3>
+  <div class="tok">
+    <div class="sw"><i style="background:var(--ink)"></i><b>ink</b>#f4eeff. Text, XP, primary controls, 15.8:1.</div>
+    <div class="sw"><i style="background:var(--ink-2)"></i><b>ink-2</b>#c3b8e2. Secondary text, 9.6:1.</div>
+    <div class="sw"><i style="background:var(--ember)"></i><b>ember</b>#1f0a13. Text on hot surfaces.</div>
+  </div>
+  <h3>Thermal ramp, cold to white-hot</h3>
+  <div class="ramp" role="img" aria-label="The thermal gradient from violet through magenta, red, orange and yellow to white-hot"></div>
+  <div class="tok">
+    <div class="sw"><i style="background:var(--t1)"></i><b>t1</b>#9a5cf0, 4.4:1</div>
+    <div class="sw"><i style="background:var(--t2)"></i><b>t2</b>#dd4fa6, 4.9:1</div>
+    <div class="sw"><i style="background:var(--t3)"></i><b>t3</b>#f0563f, 5.2:1</div>
+    <div class="sw"><i style="background:var(--t4)"></i><b>t4</b>#f98f1f, 7.7:1</div>
+    <div class="sw"><i style="background:var(--t5)"></i><b>t5</b>#fbd24a, 12.3:1</div>
+    <div class="sw"><i style="background:var(--t6)"></i><b>t6</b>#fff3bf, 16.1:1</div>
+  </div>
+  <p class="demo" style="font-size:var(--fs-label);color:var(--ink-2);max-width:38rem">Contrast is measured against surface. The prototype's coldest stop was 1.6:1 and its empty track 1.2:1, so the start of a bar could not be seen. Here the coldest stop is 4.4:1 and a track is a dark trough with an edge.</p>
+</section>
+
+<section aria-labelledby="h-type">
+  <h2 id="h-type">Type</h2>
+  <div class="type">
+    <div><small>d5, 148px<br>The count in a quest</small><span class="d" style="font-size:var(--fs-d5)">60</span></div>
+    <div><small>d4, 96px<br>Level, streak</small><span class="d" style="font-size:var(--fs-d4)">9</span></div>
+    <div><small>d3, 64px</small><span class="d" style="font-size:var(--fs-d3)">Rank D</span></div>
+    <div><small>d2, 40px</small><span class="d" style="font-size:var(--fs-d2)">178.4 lb</span></div>
+    <div><small>d1, 28px<br>Screen titles</small><span class="d" style="font-size:var(--fs-d1);letter-spacing:0">Pick your rest days</span></div>
+    <div><small>title, 20px, 600</small><span style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</span></div>
+    <div><small>body, 16px</small><span>The System issues the quest. You do it and confirm it.</span></div>
+    <div><small>label, 14px, 600</small><span style="font:600 var(--fs-label)/1.2 var(--body)">60 / 100</span></div>
+    <div><small>support, 13px</small><span style="font-size:var(--fs-support);color:var(--ink-2)">Core, obliques. Nothing is set smaller than this.</span></div>
+  </div>
+  <p class="demo" style="font-size:var(--fs-label);color:var(--ink-2)">Display is Dela Gothic One, for numbers and short titles only. Everything else is Instrument Sans.</p>
+</section>
+
+<section aria-labelledby="h-space">
+  <h2 id="h-space">Space, radius, size</h2>
+  <h3>Space</h3>
+  <div class="boxes">
+    <span><i style="width:4px;height:4px"></i>s1, 4</span><span><i style="width:8px;height:8px"></i>s2, 8</span><span><i style="width:12px;height:12px"></i>s3, 12</span><span><i style="width:16px;height:16px"></i>s4, 16</span><span><i style="width:24px;height:24px"></i>s5, 24</span><span><i style="width:32px;height:32px"></i>s6, 32</span><span><i style="width:48px;height:48px"></i>s7, 48</span>
+  </div>
+  <h3>Radius</h3>
+  <div class="boxes">
+    <span><i class="r" style="border-radius:var(--r-s)"></i>r-s, 10</span><span><i class="r" style="border-radius:var(--r-m)"></i>r-m, 14. Controls</span><span><i class="r" style="border-radius:var(--r-l)"></i>r-l, 20. Cards</span><span><i class="r" style="border-radius:var(--r-xl)"></i>r-xl, 28. Sheets</span><span><i class="r" style="border-radius:var(--r-pill);width:112px"></i>r-pill. Buttons, bars</span>
+  </div>
+  <h3>Target</h3>
+  <div class="boxes"><span><i class="r" style="width:48px;height:48px;border-radius:50%"></i>target, 48</span></div>
+</section>
+
+<section aria-labelledby="h-comp">
+  <h2 id="h-comp">Components</h2>
+  <div class="grid">
+
+    <div class="demo">
+      <h3>Button</h3>
+      <div class="stage"><button type="button" class="btn primary block">Create your character</button><div class="stage row" style="padding:0"><button type="button" class="btn primary">I did it</button><button type="button" class="btn">I fell short</button><button type="button" class="btn quiet">I can't do this today</button></div></div>
+      <div class="stage hot on-hot"><button type="button" class="btn primary block">Hold to confirm</button><button type="button" class="btn block">Keep going</button></div>
+      <p>One primary action per screen, in ink. On a hot surface the same buttons turn to ember.</p>
+    </div>
+
+    <div class="demo">
+      <h3>Bar</h3>
+      <div class="stage">
+        <div class="labelled"><span class="bar" style="--w:0%"><i></i></span><span class="num">0 / 70</span></div>
+        <div class="labelled"><span class="bar" style="--w:35%"><i></i></span><span class="num">35 / 100</span></div>
+        <div class="labelled"><span class="bar" style="--w:70%"><i></i></span><span class="num">70 / 100</span></div>
+        <div class="labelled"><span class="bar" style="--w:100%"><i></i></span><span class="num">Done</span></div>
+        <div class="labelled"><span class="bar xp" style="--w:85%"><i></i></span><span class="num">1,100 / 1,300 XP</span></div>
+        <div class="labelled"><span class="bar stat slim" style="--w:40%"><i></i></span><span class="num">40% to 7</span></div>
+      </div>
+      <p>The gradient spans the whole track and the fill reveals it, like a thermometer. Thermal for today's quests; ink for XP; quiet ink for a stat. A bar never stands without its number.</p>
+    </div>
+
+    <div class="demo">
+      <h3>Quest card</h3>
+      <div class="stage">
+        <button type="button" class="quest"><span><span class="q-name">Lunges</span><span class="q-sub">Agility, legs and glutes</span></span><span class="q-state num">0 / 70</span><span class="bar" style="--w:0%"><i></i></span></button>
+        <button type="button" class="quest"><span><span class="q-name">Bicycle crunches</span><span class="q-sub">Core, obliques</span></span><span class="q-state num">60 / 100</span><span class="bar" style="--w:60%"><i></i></span></button>
+        <button type="button" class="quest"><span><span class="q-name">Stair climb</span><span class="q-sub">Swapped for today. Was Run.</span></span><span class="q-state num">0:00 / 15 min</span><span class="bar" style="--w:0%"><i></i></span></button>
+        <button type="button" class="quest is-done" disabled><span><span class="q-name">Pike push-ups</span><span class="q-sub">+100 XP, Strength +8%</span></span><span class="q-state"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Done</span><span class="bar" style="--w:100%"><i></i></span></button>
+      </div>
+      <p>The whole card opens the quest. Four states: open, in progress, swapped for today, done.</p>
+    </div>
+
+    <div class="demo">
+      <h3>System window</h3>
+      <div class="stage" style="background:var(--raise)">
+        <div class="sys" style="--w:50%"><span class="sys-tag">System</span><h3 style="letter-spacing:0;text-transform:none;color:var(--ink)">Strength rose to 7</h3><p>That is 70 push-ups in one go. Your Strength quest grows with it: pike push-ups go from 60 to 70 a day.</p><div class="sys-actions"><button type="button" class="btn primary">OK</button></div></div>
+      </div>
+      <p>The System has no voice: it is a pop-up with text. Plain sentences, what happened and what it changes. The rule on its top edge is today's heat.</p>
+    </div>
+
+    <div class="demo">
+      <h3>Stat row</h3>
+      <div class="stage">
+        <div>
+          <div class="stat"><div><span class="s-name">Strength</span><span class="s-means">60 push-ups in one go, plus 1 placed</span></div><span class="s-val num">7</span><div class="s-next"><span class="bar stat slim" style="--w:40%"><i></i></span><span class="num">40% to 7</span></div></div>
+          <div class="stat"><div><span class="s-name">Stamina</span><span class="s-means">15 minutes of running without stopping</span></div><span class="s-val num">4</span><div class="s-next"><span class="bar stat slim" style="--w:55%"><i></i></span><span class="num">55% to 5</span></div></div>
+        </div>
+      </div>
+      <p>The number is on the scale every stat shares. Under it, always, what the body measures. Placed points are counted apart.</p>
+    </div>
+
+    <div class="demo">
+      <h3>Heat ring and chip</h3>
+      <div class="stage row">
+        <div class="ring" style="--p:50" role="img" aria-label="2 of 4 quests confirmed"><b class="num">2/4</b></div>
+        <div class="ring" style="--p:100" role="img" aria-label="4 of 4 quests confirmed"><b class="num">4/4</b></div>
+        <span class="chip">Rank E</span><span class="chip solid">3 points</span><span class="chip">Waiting</span>
+      </div>
+      <p>The ring is today in one figure, for the Lock Screen and the watch. A chip is a short state, always in words.</p>
+    </div>
+
+    <div class="demo">
+      <h3>Pick and field</h3>
+      <div class="stage">
+        <button type="button" class="pick" aria-pressed="true">Pull-up bar</button>
+        <button type="button" class="pick" aria-pressed="false"><span>Read it from Apple Health<small>Weight, runs and exercise minutes.</small></span></button>
+        <label class="field" for="dsName"><span>Name</span><input id="dsName" type="text" value="Kestrel" autocomplete="off"></label>
+      </div>
+      <p>Rows of 56px. A chosen row changes its border, its fill and its box, never only its colour.</p>
+    </div>
+
+    <div class="demo">
+      <h3>Hot face and tabs</h3>
+      <div class="stage hot on-hot"><span style="font:600 var(--fs-title)/1 var(--body)">Level</span><span class="hot-num num">10</span><span>The surface of a moment: the count is in, the day is cleared, a level, a rank.</span></div>
+      <div class="stage" style="padding:0;overflow:hidden"><nav class="tabs" aria-label="Sections"><button type="button" aria-selected="true">Today</button><button type="button" aria-selected="false">Character</button><button type="button" aria-selected="false">Body</button></nav></div>
+    </div>
+
+  </div>
+</section>
+
+</div>
+</body>
+</html>
