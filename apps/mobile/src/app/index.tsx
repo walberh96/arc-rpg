@@ -1,0 +1,21 @@
+import { fromScale, questGoal } from '@stoke/rules';
+import { StyleSheet, Text, View } from 'react-native';
+
+// A first screen that only proves the wiring: the app renders and reads the shared rules.
+export default function Today() {
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Stoke</Text>
+      <Text style={styles.line}>
+        Strength 6 is {fromScale('str', 6)} push-ups in one go, so today's quest is {questGoal('str', 6)} push-ups.
+      </Text>
+    </View>
+  );
+}
+
+// Colours from docs/design/stoke.css: ink and ink-2.
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: 'center', gap: 12, padding: 24 },
+  title: { color: '#f4eeff', fontSize: 40, fontWeight: '800' },
+  line: { color: '#c3b8e2', fontSize: 16, lineHeight: 23 },
+});

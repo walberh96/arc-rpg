@@ -1,0 +1,9 @@
+{
+  "name": "@stoke/rules",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "node --test src/*.test.ts"
+  }
+}

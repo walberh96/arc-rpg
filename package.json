@@ -1,0 +1,16 @@
+{
+  "name": "stoke",
+  "private": true,
+  "packageManager": "pnpm@11.5.0",
+  "scripts": {
+    "start": "pnpm --filter mobile start",
+    "ios": "pnpm --filter mobile ios",
+    "test": "pnpm --filter @stoke/rules test",
+    "typecheck": "pnpm --filter mobile typecheck",
+    "db:start": "supabase start -x vector,logflare",
+    "db:stop": "supabase stop"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}
