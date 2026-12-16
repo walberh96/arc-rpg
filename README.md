@@ -5,7 +5,8 @@ issues a daily quest, you do it and confirm it, and your numbers go up. Stats ar
 from what your body can do, levels come from XP, and each rank from E to S is earned by
 passing an exam.
 
-**Status: concept and design.** There is no app code yet.
+**Status: concept and design.** There is no app code yet. It will be built with Expo and
+Supabase; the Apple Watch app and the widgets are SwiftUI targets in the same project.
 
 - [docs/concept.md](docs/concept.md): the idea as rules and numbers.
 - [docs/design/](docs/design/): the design. `stoke.css` holds the tokens and the base

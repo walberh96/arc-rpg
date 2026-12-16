@@ -1,8 +1,12 @@
 # CLAUDE.md — Stoke
 
 A fitness app that plays like a role-playing game: `walberh96/stoke`, private, at
-`~/Projects/Personal/Stoke`. Concept and design stage: there is no app code and no stack
-chosen yet.
+`~/Projects/Personal/Stoke`. Concept and design stage: there is no app code yet.
+
+- **The stack is Expo and Supabase** (decided 2026-12-16). The Apple Watch app, its
+  complications and the Lock Screen widgets cannot be React Native: they are SwiftUI targets
+  inside the same Expo project, through `@bacons/apple-targets`, and they talk to the same
+  Supabase. HealthKit and those targets need a development build, never Expo Go.
 
 - **The idea is [docs/concept.md](docs/concept.md)**: the loop, the rules and their numbers,
   and what was decided against. Read it before proposing anything. A rule that changes is
