@@ -153,6 +153,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .mark{align-self:flex-start;margin-top:auto;display:flex;flex-direction:column;gap:20px}
 .mark .wordmark{font-size:44px}
 .triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.two-up{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days button{min-height:64px;padding:0;border-radius:var(--r);border:1.5px solid var(--edge);background:none;font:600 var(--fs-label)/1.2 var(--body)}
 .days button small{display:block;margin-top:var(--s1);font:500 var(--fs-support)/1 var(--body);font-stretch:80%;color:var(--ink-2)}
@@ -298,6 +299,8 @@ const glow = (t, a) => `rgba(${ramp(t).join(',')},${a})`;
 /* ---------- state: an example character, and the one being created ---------- */
 let S, T, cur = 'today';
 const N = {name: '', health: false, limits: [], gear: [2], rest: [6], measured: {}, tier: 0};
+let UNITS = 'imperial';   // or 'metric'. Values are kept in metric and shown in the person's units.
+const unitPick = () => `<div class="two-up" role="group" aria-label="Units">${[['imperial', 'Imperial', 'lb, ft, mi'], ['metric', 'Metric', 'kg, cm, km']].map(([v, name, eg]) => `<button type="button" class="pick" data-a="units" data-v="${v}" aria-pressed="${UNITS === v}"><span>${name}<small>${eg}</small></span></button>`).join('')}</div>`;
 const TIERS = [['Starter', 10, 10], ['Standard', 50, 20], ['Full', 100, 40]];   // name, reps, minutes: only for a stat that is not measured yet
 function reset() {
   S = {
@@ -421,8 +424,13 @@ const VIEW = {
 
   'ob-name': () => `<div class="ob">${obTop(1, 'welcome')}<h1>What should the System call you?</h1><div class="ob-body"><label class="field" for="obName"><span>Name</span><input id="obName" type="text" maxlength="24" autocomplete="off" value="${N.name}" placeholder="Kestrel"></label></div>${obNext('ob-body')}</div>`,
 
-  'ob-body': () => `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body"><button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button><div class="triple"><label class="field" for="obFt"><span>Height, ft</span><input id="obFt" type="number" inputmode="numeric" value="${N.health ? 5 : ''}" placeholder="5"></label><label class="field" for="obIn"><span>in</span><input id="obIn" type="number" inputmode="numeric" value="${N.health ? 10 : ''}" placeholder="10"></label><label class="field" for="obLb"><span>Weight, lb</span><input id="obLb" type="number" inputmode="decimal" value="${N.health ? 178.4 : ''}" placeholder="170"></label></div>${N.health ? '<p class="foot">From Apple Health. Arc RPG keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`,
-
+  'ob-body'() {
+    const m = UNITS === 'metric', v = n => N.health ? n : '';
+    const fields = m
+      ? `<div class="two-up"><label class="field" for="obCm"><span>Height, cm</span><input id="obCm" type="number" inputmode="numeric" value="${v(178)}" placeholder="178"></label><label class="field" for="obKg"><span>Weight, kg</span><input id="obKg" type="number" inputmode="decimal" value="${v(80.9)}" placeholder="77"></label></div>`
+      : `<div class="triple"><label class="field" for="obFt"><span>Height, ft</span><input id="obFt" type="number" inputmode="numeric" value="${v(5)}" placeholder="5"></label><label class="field" for="obIn"><span>in</span><input id="obIn" type="number" inputmode="numeric" value="${v(10)}" placeholder="10"></label><label class="field" for="obLb"><span>Weight, lb</span><input id="obLb" type="number" inputmode="decimal" value="${v(178.4)}" placeholder="170"></label></div>`;
+    return `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body">${unitPick()}<button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button>${fields}${N.health ? '<p class="foot">From Apple Health. Arc RPG keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`;
+  },
   'ob-limits': () => `<div class="ob">${obTop(3, 'ob-body')}<h1>Anything you can't do?</h1><p class="lead">For an injury or for good. You are only issued quests you can do. There is no skip.</p><div class="ob-body">${picks(LIMITS, 'limits')}</div>${obNext('ob-gear', N.limits.length ? 'Next' : 'I can do all of these')}</div>`,
 
   'ob-gear': () => `<div class="ob">${obTop(4, 'ob-limits')}<h1>Equipment you have</h1><p class="lead">None of it is needed. What you own joins the daily rotation.</p><div class="ob-body">${picks(GEAR, 'gear')}</div>${obNext('ob-rest', N.gear.length ? 'Next' : 'Body weight only')}</div>`,
@@ -510,13 +518,14 @@ const VIEW = {
     return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>${r[0]}</b></div><div class="c-id"><strong>${S.name}</strong><span>${r[1]}, level ${S.level}, ${S.streak}-day streak</span></div></div>${S.points ? `<div class="points num">${S.points} stat ${S.points === 1 ? 'point' : 'points'} to place</div>` : ''}${scan()}<p class="foot">Each part of the body is lit by its stat, and the heart is Stamina. ${open ? `Every stat is at the rank ${nx[0]} bar (${nx[2]}) or past it: the rank ${nx[0]} exam is open.` : `Reach ${nx[2]} on every stat to open the rank ${nx[0]} exam.`}</p>${statRows(S.stats, S.placed, S.prog, S.points > 0)}<div class="stack"><button type="button" class="btn" data-a="teststart">Measure again</button><button type="button" class="btn" data-a="show" data-v="rest-settings">Rest and reminders</button></div></div>${tabs('character')}`;
   },
 
-  'rest-settings': () => `<div class="view"><div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="character" aria-label="Back">${I.back}</button><h2 style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</h2></div><div class="card cut"><h3>Rest days</h3>${dayPicker()}<p class="foot">One or two a week. No quest, the streak holds, stats don't slip.</p></div><div class="card cut"><h3>Full rest</h3><button type="button" class="pick" data-a="fullrest" aria-pressed="${S.fullRest}"><span>Pause every quest<small>For an injury or an illness. Your streak freezes. Stats start to slip after 7 days.</small></span></button></div><div class="card cut"><h3>What the System sends</h3><div class="set-row">Daily quest issued<span>7:00 AM</span></div><div class="set-row">Quests still open<span>3 hours before midnight</span></div><div class="set-row">Rank exam available<span>When it opens</span></div><div class="set-row">Quiet hours<span>10:00 PM to 7:00 AM</span></div></div></div>`,
+  'rest-settings': () => `<div class="view"><div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="character" aria-label="Back">${I.back}</button><h2 style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</h2></div><div class="card cut"><h3>Units</h3>${unitPick()}</div><div class="card cut"><h3>Rest days</h3>${dayPicker()}<p class="foot">One or two a week. No quest, the streak holds, stats don't slip.</p></div><div class="card cut"><h3>Full rest</h3><button type="button" class="pick" data-a="fullrest" aria-pressed="${S.fullRest}"><span>Pause every quest<small>For an injury or an illness. Your streak freezes. Stats start to slip after 7 days.</small></span></button></div><div class="card cut"><h3>What the System sends</h3><div class="set-row">Daily quest issued<span>7:00 AM</span></div><div class="set-row">Quests still open<span>3 hours before midnight</span></div><div class="set-row">Rank exam available<span>When it opens</span></div><div class="set-row">Quiet hours<span>10:00 PM to 7:00 AM</span></div></div></div>`,
 
   body() {
     const w = [182, 181.9, 181.2, 181.3, 180.4, 180.1, 179.8, 179.3, 179.6, 179.0, 178.9, 178.6, 178.4];
     const lo = 177.5, hi = 182.5, X = i => 16 + i * (288 / (w.length - 1)), Y = v => 14 + (hi - v) / (hi - lo) * 76;
     const line = w.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    return `<div class="view"><div class="sec"><h2>Body</h2><span>From Apple Health, today 7:02 AM</span></div><div class="card cut"><div class="figure"><b class="num">178.4</b><span>lb</span><span class="muted" style="margin-left:auto;font-size:var(--fs-label)">3.6 lb less in 12 weeks</span></div><svg class="chart" viewBox="0 0 320 124" role="img" aria-label="Weight over the last 12 weeks, from 182 to 178.4 pounds"><line x1="16" y1="${Y(182)}" x2="304" y2="${Y(182)}" stroke="rgba(237,243,255,.16)"/><line x1="16" y1="${Y(178)}" x2="304" y2="${Y(178)}" stroke="rgba(237,243,255,.16)"/><polygon points="16,${Y(lo)} ${line} 304,${Y(lo)}" fill="rgba(237,243,255,.1)"/><polyline points="${line}" fill="none" stroke="#edf3ff" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(178.4)}" r="5" fill="#edf3ff"/><text x="16" y="${Y(182) - 5}">182</text><text x="16" y="${Y(178) - 5}">178</text><text x="16" y="120">12 weeks ago</text><text x="304" y="120" text-anchor="end">Today</text></svg><button type="button" class="btn">Log a weight by hand</button></div><div class="card cut"><h3>Height</h3><div class="set-row" style="border:0;padding:0;min-height:0">5 ft 10 in<span>Set when you created the character</span></div></div><div class="card cut"><h3>Apple Health</h3><div class="set-row">Weight<span>Reading</span></div><div class="set-row">Runs and walks<span>Reading</span></div><div class="set-row">Exercise minutes<span>Reading</span></div><p class="foot">What Health already measured is offered when you open a quest. You still confirm every quest yourself.</p></div></div>${tabs('body')}`;
+    const m = UNITS === 'metric', unit = m ? 'kg' : 'lb', show = lb => (m ? lb / 2.2046 : lb).toFixed(1), tick = lb => Math.round(m ? lb / 2.2046 : lb);
+    return `<div class="view"><div class="sec"><h2>Body</h2><span>From Apple Health, today 7:02 AM</span></div><div class="card cut"><div class="figure"><b class="num">${show(178.4)}</b><span>${unit}</span><span class="muted" style="margin-left:auto;font-size:var(--fs-label)">${show(3.6)} ${unit} less in 12 weeks</span></div><svg class="chart" viewBox="0 0 320 124" role="img" aria-label="Weight over the last 12 weeks, from ${show(182)} to ${show(178.4)} ${unit}"><line x1="16" y1="${Y(182)}" x2="304" y2="${Y(182)}" stroke="rgba(237,243,255,.16)"/><line x1="16" y1="${Y(178)}" x2="304" y2="${Y(178)}" stroke="rgba(237,243,255,.16)"/><polygon points="16,${Y(lo)} ${line} 304,${Y(lo)}" fill="rgba(237,243,255,.1)"/><polyline points="${line}" fill="none" stroke="#edf3ff" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(178.4)}" r="5" fill="#edf3ff"/><text x="16" y="${Y(182) - 5}">${tick(182)}</text><text x="16" y="${Y(178) - 5}">${tick(178)}</text><text x="16" y="120">12 weeks ago</text><text x="304" y="120" text-anchor="end">Today</text></svg><button type="button" class="btn">Log a weight by hand</button></div><div class="card cut"><h3>Height</h3><div class="set-row" style="border:0;padding:0;min-height:0">${m ? '178 cm' : '5 ft 10 in'}<span>Set when you created the character</span></div></div><div class="card cut"><h3>Apple Health</h3><div class="set-row">Weight<span>Reading</span></div><div class="set-row">Runs and walks<span>Reading</span></div><div class="set-row">Exercise minutes<span>Reading</span></div><p class="foot">What Health already measured is offered when you open a quest. You still confirm every quest yourself.</p></div></div>${tabs('body')}`;
   },
 
   lock() {
@@ -542,7 +551,7 @@ const SCENES = [
   ['Create the character', [
     ['welcome', 'Welcome', ['onboarding-steps'], 'Creating the character is a short flow, one question per screen, in place of the prototype\'s single long dialog.'],
     ['ob-name', 'Name', ['onboarding-steps'], 'One question, one field, one button.'],
-    ['ob-body', 'Body', ['onboarding-steps', 'apple-health'], 'Apple Health fills the weight when allowed; typing is the fallback. Units stay imperial: that idea was left unmarked.'],
+    ['ob-body', 'Body', ['onboarding-steps', 'apple-health'], '<b>New rule.</b> Imperial or metric, picked here and changed later in settings; values are kept in metric and shown either way. Apple Health fills the weight when allowed; typing is the fallback.'],
     ['ob-limits', 'Limits', ['onboarding-steps'], 'The same seven limits as the prototype, as rows of 56px. Still no skip.'],
     ['ob-gear', 'Gear', ['onboarding-steps'], 'The same six pieces of gear.'],
     ['ob-rest', 'Rest days', ['planned-rest'], '<b>New rule.</b> One or two rest days a week. No quest on them, the streak holds and stats don\'t slip. Each day says Rest or Train in words, not only by colour.'],
@@ -570,8 +579,8 @@ const SCENES = [
   ]],
   ['Character and body', [
     ['character', 'Character', ['stat-scale'], 'The character is a figure in outline, and it is the stat sheet: each part of the body is lit by its stat, and the heart is Stamina. <b>New rule.</b> Every stat uses the same rank bars (D 3, C 5, B 8, A 12, S 18). Under each number is what it means in the body. Placed points are counted apart.'],
-    ['rest-settings', 'Rest and reminders', ['planned-rest', 'notifications-widget'], 'Rest days, full rest for an injury, and when the System may write, with quiet hours.'],
-    ['body', 'Body', ['body-later', 'apple-health'], 'Only weight in the first release. Water, food and movement nudges come later.']
+    ['rest-settings', 'Rest and reminders', ['planned-rest', 'notifications-widget'], 'Units, rest days, full rest for an injury, and when the System may write, with quiet hours.'],
+    ['body', 'Body', ['body-later', 'apple-health'], 'Only weight in the first release, in the units picked. Water, food and movement nudges come later.']
   ]],
   ['Outside the app', [
     ['lock', 'Lock Screen', ['notifications-widget'], 'Two widgets carry the day\'s heat, and the System writes three times at most: quest issued, quests still open, exam available.']
@@ -677,6 +686,7 @@ const ACT = {
   fullrest() { S.fullRest = !S.fullRest; render(); },
   pick(v) { const [k, i] = v.split(':'), a = N[k], n = +i; N[k] = a.includes(n) ? a.filter(x => x !== n) : [...a, n]; render(); },
   health() { N.health = !N.health; render(); },
+  units(v) { UNITS = v; render(); },
   teststart() { N.measured = {}; T = {i: 0, phase: 'intro', n: 0}; cur = 'test'; show('test'); },
   testrun() { T.phase = 'run'; T.secs = 0; render(); },
   teststop() { const t = TESTS[T.i]; if (t.kind === 'minute') return; if (t.kind === 'time') { T.n = Math.max(1, Math.round(T.secs / 60)); T.phase = 'result'; N.measured[t.stat] = T.n; } else { T.phase = 'count'; T.n = t.sample; } render(); },

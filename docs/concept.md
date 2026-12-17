@@ -148,14 +148,15 @@ the exam are the same measurement: the row of the scale above.
 | E | Newcomer | the start | |
 | D | Regular | 3 | |
 | C | Contender | 5 | |
-| B | Veteran | 8 | 100 lb, or 0.6 × body weight |
-| A | Vanguard | 12 | 150 lb, or 0.9 × |
-| S | Apex | 18 | 225 lb, or 1.25 × |
+| B | Veteran | 8 | 100 lb (45 kg), or 0.6 × body weight |
+| A | Vanguard | 12 | 150 lb (67.5 kg), or 0.9 × |
+| S | Apex | 18 | 225 lb (102.5 kg), or 1.25 × |
 
 - The tasks are built from the player's own benchmark workouts, so an exam respects their
   limits.
 - The bench press is asked only of a player who owns a barbell and can press; it uses the
-  body weight once one is logged.
+  body weight once one is logged. The target is shown in the person's units, rounded to what
+  a bar can be loaded with: 5 lb or 2.5 kg.
 - **Where it lives:** an open exam is a card of its own on Today. On exam day Today changes:
   the rank takes the place of the level and the tasks come first. The prototype reached the
   exam through a small chip beside the name.
@@ -192,7 +193,9 @@ What a confirmation pays is shown, and each moment is larger than the one before
 - **Apple Health** gives weight, runs and walks, and exercise minutes when the person allows
   it; typing them is the fallback. A workout Health already holds is offered when a quest is
   opened, and the person still confirms. This needs a native app.
-- **Units** are imperial, as in the prototype. Metric is not decided.
+- **Units:** imperial or metric, picked when the character is created and changed later in
+  settings. Values are stored in metric (kg, cm, km) and converted on display, so changing
+  the units changes no data. The prototype was imperial only.
 
 ## The look
 

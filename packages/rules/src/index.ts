@@ -1,6 +1,8 @@
 // The rules of docs/concept.md as plain functions: one source for the phone, the server and the web.
 // A number that changes here changes in docs/concept.md first.
 
+export * from './units.ts';
+
 export type Stat = 'str' | 'cor' | 'agi' | 'sta' | 'res';
 export type Measured = Exclude<Stat, 'res'>;
 export type Rank = 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
