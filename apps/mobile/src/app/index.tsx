@@ -30,6 +30,7 @@ export default function Start() {
       <Text style={type.lead}>The System issues the quest. You do it and confirm it. Your numbers go up.</Text>
       <View style={s.foot}>
         <Btn label="Create your character" kind="primary" block onPress={() => router.push('/create')} />
+        <Btn label="I already have one" kind="quiet" onPress={() => router.push('/signin')} />
       </View>
     </SafeAreaView>
   );
@@ -40,5 +41,5 @@ const s = StyleSheet.create({
   screen: { flex: 1, justifyContent: 'flex-end', gap: 16, padding: 24, backgroundColor: C.surface },
   mark: { gap: 16, marginBottom: 8 },
   word: { fontFamily: F.display, fontSize: 28, letterSpacing: 0.6, color: C.ink },
-  foot: { marginTop: 24, marginBottom: 8 },
+  foot: { marginTop: 24, marginBottom: 8, gap: 4 },
 });

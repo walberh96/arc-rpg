@@ -9,6 +9,8 @@ type Game = {
   error: string;
   load: () => Promise<void>;
   set: (t: Today) => void;
+  /** One of supabase/functions/act's actions; the answer replaces today. */
+  act: (body: { action: string } & Record<string, unknown>) => Promise<Today>;
 };
 
 const Ctx = createContext<Game | null>(null);
@@ -42,7 +44,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { load(); }, [load]);
 
-  return <Ctx.Provider value={{ today, status, error, load, set }}>{children}</Ctx.Provider>;
+  const act = useCallback(async (body: { action: string } & Record<string, unknown>) => {
+    const next = await call<Today>('act', body);
+    set(next);
+    return next;
+  }, []);
+
+  return <Ctx.Provider value={{ today, status, error, load, set, act }}>{children}</Ctx.Provider>;
 }
 
 export function useGame(): Game {

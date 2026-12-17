@@ -1,13 +1,14 @@
 // One quest, being done: count the reps in sets or run the timer, then hold to confirm. The device only
 // counts; the server pays (confirm-quest) and the System says what it paid.
-import { type Paid, getWorkout } from '@arc-rpg/rules';
+import { type Paid, type SwapReason, getWorkout, swapReasons } from '@arc-rpg/rules';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { Btn, SysWindow, type } from '../../components/ui';
+import { Btn, Moment, Sheet, SysWindow, type } from '../../components/ui';
 import { useGame } from '../../lib/game';
+import { HOW, REASON } from '../../lib/howto';
 import { call, type ConfirmResult, Refused, supabase, type Today } from '../../lib/supabase';
 import { C, F, STAT_NAME, TARGET, clock } from '../../lib/theme';
 
@@ -15,11 +16,12 @@ const REFUSALS: Record<string, string> = {
   'day-closed': "That day is over. Today's quests are new.",
   'under-goal': 'Reach the time first.',
   'already-confirmed': 'This quest is already confirmed.',
+  'no-swap': 'There is no other workout for that reason today.',
 };
 
 export default function QuestScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { today, set } = useGame();
+  const { today, set, act } = useGame();
   const q = today?.quests.find(x => x.id === id);
   const [n, setN] = useState(q?.progress ?? 0);
   const [undo, setUndo] = useState<number[]>([]);
@@ -29,6 +31,13 @@ export default function QuestScreen() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [paid, setPaid] = useState<Paid | null>(null);
+  const [sheet, setSheet] = useState<'how' | 'swap' | null>(null);
+
+  // A swap gives the quest another workout and a new goal: the count starts again.
+  useEffect(() => {
+    if (!q) return;
+    setN(q.progress); setUndo([]); setSince(null); setSize(Math.max(1, Math.ceil(q.goal / 10)));
+  }, [q?.workout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const minutes = q?.unit === 'minutes';
   const shownN = since === null ? n : n + (Date.now() - since) / 60000;
@@ -69,6 +78,13 @@ export default function QuestScreen() {
     }
   };
 
+  const swap = async (reason: SwapReason) => {
+    setBusy(true);
+    try { await act({ action: 'swap', questId: q.id, reason }); setSheet(null); setNote(''); }
+    catch (e) { setSheet(null); setNote(e instanceof Refused ? REFUSALS[e.reason] ?? `The System refused: ${e.reason}` : String(e)); }
+    finally { setBusy(false); }
+  };
+
   const sets = Math.min(20, Math.ceil(q.goal / size)), filled = Math.floor(n / size);
   const heat = today.quests.reduce((a, x) => a + (x.confirmed ? 1 : Math.min(1, x.progress / x.goal)), 0) / today.quests.length;
 
@@ -80,9 +96,9 @@ export default function QuestScreen() {
         </Pressable>
         <View style={s.title}>
           <Text style={s.titleText}>{name}</Text>
-          <Text style={type.muted}>{STAT_NAME[q.stat]}, {w?.focus}</Text>
+          <Text style={type.muted}>{q.swappedFrom ? `Swapped for today. Was ${getWorkout(q.swappedFrom)?.name ?? q.swappedFrom}.` : `${STAT_NAME[q.stat]}, ${w?.focus}`}</Text>
         </View>
-        <View style={{ width: TARGET }} />
+        <Btn label="How" onPress={() => setSheet('how')} />
       </View>
 
       {minutes ? (
@@ -105,9 +121,9 @@ export default function QuestScreen() {
         {!minutes && (
           <View style={s.row}>
             <View style={s.size}>
-              <Btn label="−" onPress={() => setSize(Math.max(1, size - (size > 10 ? 5 : 1)))} />
+              <Btn label="−" a11y="Smaller sets" onPress={() => setSize(Math.max(1, size - (size > 10 ? 5 : 1)))} />
               <Text style={type.body}>Sets of <Text style={{ fontFamily: F.semi }}>{size}</Text></Text>
-              <Btn label="+" onPress={() => setSize(Math.min(q.goal, size + (size >= 10 ? 5 : 1)))} />
+              <Btn label="+" a11y="Larger sets" onPress={() => setSize(Math.min(q.goal, size + (size >= 10 ? 5 : 1)))} />
             </View>
             <Btn label="Undo" disabled={!undo.length} onPress={() => { setN(undo[undo.length - 1]); setUndo(undo.slice(0, -1)); }} />
           </View>
@@ -118,19 +134,55 @@ export default function QuestScreen() {
           label={busy ? 'Confirming…' : minutes && !ready ? `Reach ${q.goal} min to confirm` : ready ? 'Hold to confirm' : `Hold to confirm all ${q.goal}`}
           onPress={() => setNote('Hold the button to confirm.')} onLongPress={confirm}
         />
+        {!q.confirmed && <Btn kind="quiet" label="I can't do this today" onPress={() => setSheet('swap')} />}
       </View>
 
-      <SysWindow visible={!!paid} heat={heat} title={paid ? titleOf(paid) : ''} actions={<Btn label="Done" kind="primary" onPress={() => router.back()} />}>
+      <Sheet visible={sheet === 'how'} onClose={() => setSheet(null)}>
+        <Text style={type.h2}>{name}</Text>
+        {HOW[q.workout] ? (
+          <>
+            <Text style={type.muted}>Works your {HOW[q.workout].works}.</Text>
+            {HOW[q.workout].steps.map((step, i) => (
+              <View key={i} style={s.step}><Text style={s.stepN}>{i + 1}</Text><Text style={[type.body, { flex: 1 }]}>{step}</Text></View>
+            ))}
+            <View style={s.mistake}><Text style={[type.label, { color: C.ink }]}>Most common mistake</Text><Text style={type.body}>{HOW[q.workout].mistake}</Text></View>
+          </>
+        ) : <Text style={type.muted}>Works your {w?.focus}. The how-to for this workout is not written yet.</Text>}
+        <Btn label="Got it" block onPress={() => setSheet(null)} />
+      </Sheet>
+
+      <Sheet visible={sheet === 'swap'} onClose={() => setSheet(null)}>
+        <Text style={type.h2}>Why not today?</Text>
+        <Text style={type.muted}>The System issues another {STAT_NAME[q.stat]} workout for today. Your lasting limits don't change, and the new one starts at zero.</Text>
+        {swapReasons(q.workout).map(r => <Btn key={r} label={REASON[r]} block disabled={busy} onPress={() => swap(r)} />)}
+        <Btn kind="quiet" label="Never mind" onPress={() => setSheet(null)} />
+      </Sheet>
+
+      <SysWindow visible={!!paid && !paid.day && !paid.levels.length} heat={heat} title={paid ? titleOf(paid) : ''} actions={<Btn label="Done" kind="primary" onPress={() => router.back()} />}>
         {paid && <Lines paid={paid} quest={name} />}
       </SysWindow>
+
+      <Sheet visible={!!paid?.day && !paid.levels.length} hot onClose={() => router.back()}>
+        <Text style={[type.label, { color: C.ember }]}>Day cleared</Text>
+        <Text style={s.streak}>{paid?.day?.streak}</Text>
+        <Text style={[type.h2, { color: C.ember }]}>day streak</Text>
+        {paid && <Lines paid={paid} quest={name} hot />}
+        <Btn label="Done" kind="primary" hot block onPress={() => router.back()} />
+      </Sheet>
+
+      <Moment visible={!!paid?.levels.length} label="Level" figure={String(paid?.levels.at(-1) ?? '')} title={`${paid?.points ?? 0} stat points to place`}
+        actions={<><Btn label="Place them" kind="primary" hot block onPress={() => router.replace('/character')} /><Btn label="Keep going" hot block onPress={() => router.back()} /></>}>
+        <Text style={[type.body, { color: C.ember }]}>Place them on any stat. They sit beside what your body measures, never on top of it.</Text>
+        {paid && <Lines paid={paid} quest={name} hot />}
+      </Moment>
     </SafeAreaView>
   );
 }
 
-const titleOf = (p: Paid) => (p.levels.length ? `Level ${p.levels[p.levels.length - 1]}` : p.day ? 'Day cleared' : 'Quest confirmed');
+const titleOf = (p: Paid) => (p.statRose ? `${STAT_NAME[p.stat]} rose to ${p.statRose}` : 'Quest confirmed');
 const pct = (g: number) => `+${Math.round(g * 100)}%`;
 
-function Lines({ paid: p, quest }: { paid: Paid; quest: string }) {
+function Lines({ paid: p, quest, hot }: { paid: Paid; quest: string; hot?: boolean }) {
   const lines: [string, string][] = [
     [`${quest} confirmed`, `+${p.xp - (p.day?.xp ?? 0)} XP`],
     [p.statRose ? `${STAT_NAME[p.stat]} rose to ${p.statRose}` : STAT_NAME[p.stat], pct(p.statGain)],
@@ -145,8 +197,8 @@ function Lines({ paid: p, quest }: { paid: Paid; quest: string }) {
     <View style={{ gap: 6 }}>
       {lines.map(([l, r]) => (
         <View key={l} style={s.line}>
-          <Text style={type.body}>{l}</Text>
-          <Text style={[type.body, type.num, { fontFamily: F.semi }]}>{r}</Text>
+          <Text style={[type.body, hot && { color: C.ember }]}>{l}</Text>
+          <Text style={[type.body, type.num, { fontFamily: F.semi }, hot && { color: C.ember }]}>{r}</Text>
         </View>
       ))}
     </View>
@@ -169,4 +221,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   size: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  step: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  stepN: { fontFamily: F.display, fontSize: 20, color: C.ink, width: 20 },
+  mistake: { gap: 4, padding: 12, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge },
+  streak: { fontFamily: F.display, fontSize: 96, lineHeight: 100, color: C.ember, fontVariant: ['tabular-nums'] },
 });

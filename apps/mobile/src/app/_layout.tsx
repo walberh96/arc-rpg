@@ -16,6 +16,7 @@ export default function Layout() {
         {/* The two sections swap in place, like tabs. */}
         <Stack.Screen name="today" options={{ animation: 'none' }} />
         <Stack.Screen name="character" options={{ animation: 'none' }} />
+        <Stack.Screen name="body" options={{ animation: 'none' }} />
         <Stack.Screen name="quest/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
       </Stack>
     </GameProvider>

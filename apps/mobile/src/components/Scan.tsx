@@ -2,7 +2,7 @@
 // docs/design/phone-mockup.html. Head: Resolve. Chest and arms: Strength. Abdomen: Core. Hips and
 // legs: Agility. The heart: Stamina, the one warm point.
 import { type Character, type Stat, fromScale } from '@arc-rpg/rules';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { C, F, STAT_NAME } from '../lib/theme';
 
@@ -27,8 +27,9 @@ const SHORT: Record<Stat, (n: number) => string> = { str: n => `${n} push-ups`, 
 
 export const shown = (c: Character, id: Stat) => c.stats[id] + c.placed[id];
 
-// shortcut: a fixed 350-wide box, as in the mockup; scale it if phones narrower than 382 points matter.
+/** The mockup's 350 x 360 box, scaled down on a phone narrower than it and its margins. */
 export function Scan({ c }: { c: Character }) {
+  const k = Math.min(1, (useWindowDimensions().width - 40) / 350);
   // A zone's light grows with its stat and is full at the S bar (18); the square root keeps low stats visible.
   const lit = (id: Stat) => Math.min(1, Math.sqrt(shown(c, id) / 18));
   const zone = (d: string, id: Stat, mirror = false) => (
@@ -37,7 +38,8 @@ export function Scan({ c }: { c: Character }) {
   const means = (id: Stat) => (id === 'res' || c.measured[id] ? SHORT[id](id === 'res' ? 0 : fromScale(id, c.stats[id])) : 'not measured');
 
   return (
-    <View style={s.box} accessible accessibilityLabel={`Your character. ${CALLS.map(([, id]) => `${STAT_NAME[id]} ${shown(c, id)}`).join(', ')}.`}>
+    <View style={{ width: 350 * k, height: 360 * k, alignSelf: 'center' }}>
+    <View style={[s.box, { transform: [{ scale: k }], transformOrigin: 'top left' }]} accessible accessibilityLabel={`Your character. ${CALLS.map(([, id]) => `${STAT_NAME[id]} ${shown(c, id)}`).join(', ')}.`}>
       <View style={s.fig}>
         <Svg width={180} height={360} viewBox="0 0 220 440">
           {zone(FIG.leg, 'agi')}{zone(FIG.leg, 'agi', true)}{zone(FIG.hips, 'agi')}
@@ -63,11 +65,12 @@ export function Scan({ c }: { c: Character }) {
         </View>
       ))}
     </View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  box: { width: 350, height: 360, alignSelf: 'center' },
+  box: { width: 350, height: 360 },
   // The glow of the outline, in the interface's blue.
   fig: { position: 'absolute', left: 85, top: 0, shadowColor: C.t1, shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
   call: { position: 'absolute', width: 100, gap: 1 },

@@ -1,7 +1,7 @@
 // The base components of docs/design/arc-rpg.css, drawn for React Native.
 import { router } from 'expo-router';
 import { type ReactNode, useId, useState } from 'react';
-import { Modal, Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import { C, CUT, F, TARGET, THERMAL } from '../lib/theme';
@@ -66,16 +66,20 @@ export function Bar({ value, kind = 'heat', slim }: { value: number; kind?: 'hea
   );
 }
 
-export function Btn({ label, onPress, onLongPress, kind = 'default', block, disabled }: {
-  label: string; onPress?: () => void; onLongPress?: () => void; kind?: 'default' | 'primary' | 'quiet'; block?: boolean; disabled?: boolean;
+export function Btn({ label, onPress, onLongPress, kind = 'default', block, disabled, hot, a11y }: {
+  label: string;
+  /** What a screen reader says, when the label alone is not enough ("+"). */
+  a11y?: string; onPress?: () => void; onLongPress?: () => void; kind?: 'default' | 'primary' | 'quiet'; block?: boolean; disabled?: boolean;
+  /** On a hot surface: ember instead of ink. */
+  hot?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled}
+      accessibilityRole="button" accessibilityState={{ disabled }} accessibilityLabel={a11y} disabled={disabled}
       onPress={onPress} onLongPress={onLongPress} delayLongPress={600}
-      style={({ pressed }) => [s.btn, block && s.block, kind === 'primary' && s.primary, kind === 'quiet' && s.quiet, (pressed || disabled) && { opacity: disabled ? 0.5 : 0.8 }]}
+      style={({ pressed }) => [s.btn, block && s.block, kind === 'primary' && s.primary, kind === 'quiet' && s.quiet, hot && { borderColor: C.ember }, hot && kind === 'primary' && { backgroundColor: C.ember }, (pressed || disabled) && { opacity: disabled ? 0.5 : 0.8 }]}
     >
-      <Text style={[s.btnText, kind === 'primary' && { color: C.void }, kind === 'quiet' && s.quietText]}>{kind === 'quiet' ? label : label.toUpperCase()}</Text>
+      <Text style={[s.btnText, kind === 'primary' && { color: C.void }, kind === 'quiet' && s.quietText, hot && { color: kind === 'primary' ? C.t6 : C.ember }]}>{kind === 'quiet' ? label : label.toUpperCase()}</Text>
     </Pressable>
   );
 }
@@ -105,6 +109,64 @@ export function SysWindow({ visible, title, children, heat, actions }: { visible
   );
 }
 
+/** A sheet from the bottom of the screen: How, the swap, a re-test, the day cleared. */
+export function Sheet({ visible, onClose, children, hot }: { visible: boolean; onClose: () => void; children: ReactNode; hot?: boolean }) {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      {/* The sheet rides up with the keyboard, so a field in it stays in view. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        {/* The backdrop closes the sheet on a tap; it is not an element of its own, so a screen reader reaches what the sheet holds. */}
+        <Pressable style={s.sheetScrim} onPress={onClose} accessible={false}>
+          <Pressable style={[s.sheet, { paddingBottom: 20 + bottom }, hot && { backgroundColor: 'transparent' }]} onPress={() => {}} accessible={false} accessibilityViewIsModal>
+            {hot && <HotFace />}
+            <View style={[s.grab, hot && { backgroundColor: C.ember }]} />
+            {children}
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** The hot face: the surface of a moment, today's effort at its peak. */
+function HotFace() {
+  const [{ w, h }, onLayout] = useSize();
+  const id = useSvgId();
+  return (
+    <View style={StyleSheet.absoluteFill} onLayout={onLayout} pointerEvents="none">
+      {w > 0 && (
+        <Svg width={w} height={h}>
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#ffd45e" /><Stop offset="0.5" stopColor="#ff9a2e" /><Stop offset="1" stopColor={THERMAL[3][1]} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width={w} height={h} fill={`url(#${id})`} />
+        </Svg>
+      )}
+    </View>
+  );
+}
+
+/** A moment that takes the whole screen: a level, a rank. */
+export function Moment({ visible, label, figure, title, children, actions }: { visible: boolean; label: string; figure: string; title: string; children?: ReactNode; actions: ReactNode }) {
+  const { top, bottom } = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} animationType="fade" statusBarTranslucent>
+      <View style={[s.moment, { paddingTop: top + 48, paddingBottom: bottom + 20 }]}>
+        <HotFace />
+        <Text style={[s.momentLabel]}>{label.toUpperCase()}</Text>
+        <Text style={s.momentFigure}>{figure}</Text>
+        <Text style={[s.sysTitle, { color: C.ember, fontSize: 28, lineHeight: 32 }]}>{title}</Text>
+        {children}
+        <View style={{ flex: 1 }} />
+        <View style={{ gap: 10 }}>{actions}</View>
+      </View>
+    </Modal>
+  );
+}
+
 /** The mark: an open arc in the ramp's colours. */
 export function Mark({ size = 92 }: { size?: number }) {
   const id = useSvgId();
@@ -123,11 +185,11 @@ export function Mark({ size = 92 }: { size?: number }) {
 }
 
 /** The sections at the foot of the app. */
-export function Tabs({ on }: { on: 'today' | 'character' }) {
+export function Tabs({ on }: { on: 'today' | 'character' | 'body' }) {
   const { bottom } = useSafeAreaInsets();
   return (
     <View style={[s.tabs, { paddingBottom: bottom }]} accessibilityRole="tablist">
-      {(['today', 'character'] as const).map(t => (
+      {(['today', 'character', 'body'] as const).map(t => (
         <Pressable key={t} style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: t === on }} onPress={() => t !== on && router.replace(`/${t}`)}>
           {t === on && <View style={s.tabLine} />}
           <Text style={[s.tabText, t === on && { color: C.ink }]}>{t.toUpperCase()}</Text>
@@ -162,6 +224,12 @@ const s = StyleSheet.create({
   sysTag: { fontFamily: F.semi, fontSize: 13, letterSpacing: 2, color: C.ink2 },
   sysTitle: { fontFamily: F.display, fontSize: 24, lineHeight: 28, color: C.ink },
   sysActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  sheetScrim: { flex: 1, backgroundColor: 'rgba(6,11,23,0.7)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: C.raise, paddingHorizontal: 20, paddingTop: 12, gap: 14, borderTopLeftRadius: 6, borderTopRightRadius: 6, overflow: 'hidden', maxHeight: '88%' },
+  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: C.edge },
+  moment: { flex: 1, paddingHorizontal: 24, gap: 12 },
+  momentLabel: { fontFamily: F.semi, fontSize: 16, letterSpacing: 1.3, color: C.ember },
+  momentFigure: { fontFamily: F.display, fontSize: 148, lineHeight: 150, color: C.ember, fontVariant: ['tabular-nums'] },
   tabs: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.surface },
   tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
   tabLine: { position: 'absolute', top: -1, left: '32%', right: '32%', height: 3, backgroundColor: C.ink },

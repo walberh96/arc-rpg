@@ -15,8 +15,11 @@ export const supabase = createClient(url, key, {
 // Tokens refresh only while the app is in front.
 AppState.addEventListener('change', s => (s === 'active' ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh()));
 
-export type ServerQuest = Quest & { id: string };
-export type Today = { day: string; name: string; rest: boolean; character: Character; quests: ServerQuest[] };
+export type ServerQuest = Quest & { id: string; swappedFrom: string | null };
+export type Today = {
+  day: string; name: string; units: 'imperial' | 'metric'; heightCm: number | null; weightKg: number | null;
+  rest: boolean; character: Character; quests: ServerQuest[];
+};
 export type ConfirmResult = { paid: Paid; character: Character; quests: ServerQuest[] };
 
 /** A refusal from a function, with the reason the server gave ("no-character", "day-closed"). */
@@ -25,7 +28,7 @@ export class Refused extends Error {
 }
 
 /** Calls one of supabase/functions as the signed-in person. */
-export async function call<T>(name: 'today' | 'create-character' | 'confirm-quest', body: object = {}): Promise<T> {
+export async function call<T>(name: 'today' | 'create-character' | 'confirm-quest' | 'act', body: object = {}): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (!error) return data as T;
   const res = (error as { context?: Response }).context;

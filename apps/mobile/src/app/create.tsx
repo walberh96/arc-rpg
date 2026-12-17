@@ -2,22 +2,19 @@
 import { type Gear, type Limit, type Measured, type Units, ftInToCm, lbToKg, toScale } from '@arc-rpg/rules';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { Days, Field, GEAR, LIMITS, Pick, toggle } from '../components/form';
 import { Btn, type } from '../components/ui';
 import { useGame } from '../lib/game';
 import { call, type Today } from '../lib/supabase';
 import { C, F, STAT_NAME, TARGET } from '../lib/theme';
 
-const LIMITS: [Limit, string][] = [['run', 'Running'], ['impact', 'Jumping or high impact'], ['floor', 'Getting down on the floor'], ['knees', 'Squatting or kneeling'], ['push', 'Pushing with my arms'], ['hands', 'Using my hands or wrists'], ['stand', 'Exercising on my feet']];
-const GEAR: [Gear, string][] = [['dumbbells', 'Dumbbells'], ['barbell', 'Barbell and bench'], ['pullup', 'Pull-up bar'], ['bands', 'Resistance bands'], ['kettlebell', 'Kettlebell'], ['rope', 'Jump rope']];
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const TESTS: [Measured, string, string][] = [['str', 'Push-ups', 'in one go'], ['cor', 'Sit-ups', 'in one go'], ['agi', 'Squats', 'in one minute'], ['sta', 'Minutes of running', 'without stopping']];
 // What the server accepts from a test (create-character's TEST_MAX).
 const TEST_MAX: Record<Measured, number> = { str: 500, cor: 500, agi: 200, sta: 300 };
 
-const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
 const num = (s: string) => (s.trim() === '' ? null : Number(s.replace(',', '.')));
 
 export default function Create() {
@@ -102,19 +99,7 @@ export default function Create() {
       title: 'Pick your rest days', lead: "One or two a week. On a rest day there is no quest, your streak holds and your stats don't slip.",
       body: (
         <>
-          <View style={s.days}>
-            {DAYS.map((d, i) => {
-              const on = rest.includes(i), next = toggle(rest, i);
-              return (
-                <Pressable key={d} style={[s.day, on && s.dayOn]} accessibilityRole="button" accessibilityState={{ selected: on }}
-                  onPress={() => next.length >= 1 && next.length <= 2 && setRest(next)}>
-                  <Text style={s.dayName}>{d}</Text>
-                  <Text style={type.muted}>{on ? 'Rest' : 'Train'}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Text style={type.muted}>You train {7 - rest.length} days a week. Rest: {rest.slice().sort().map(i => DAYS[i]).join(' and ')}.</Text>
+          <Days rest={rest} onChange={setRest} />
         </>
       ),
       next: 'Next',
@@ -159,31 +144,6 @@ export default function Create() {
   );
 }
 
-function Field({ label, value, onChange, placeholder, numeric, maxLength }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; numeric?: boolean; maxLength?: number }) {
-  return (
-    <View style={{ flex: 1, gap: 6 }}>
-      <Text style={s.fieldLabel}>{label}</Text>
-      <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.edge}
-        keyboardType={numeric ? 'decimal-pad' : 'default'} autoCorrect={false} maxLength={maxLength} accessibilityLabel={label} />
-    </View>
-  );
-}
-
-/** One choice in a list: a square that shows a check when it is on. */
-function Pick({ on, onPress, label, sub }: { on: boolean; onPress: () => void; label: string; sub?: string }) {
-  return (
-    <Pressable style={[s.pick, on && s.pickOn]} onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <View style={[s.box, on && { backgroundColor: C.ink, borderColor: C.ink }]}>
-        {on && <Svg width={16} height={16} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={C.void} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>}
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={type.body}>{label}</Text>
-        {sub && <Text style={type.muted}>{sub}</Text>}
-      </View>
-    </Pressable>
-  );
-}
-
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.surface },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8 },
@@ -193,13 +153,4 @@ const s = StyleSheet.create({
   content: { padding: 24, gap: 16 },
   foot: { paddingHorizontal: 24, paddingBottom: 12 },
   row: { flexDirection: 'row', gap: 10 },
-  fieldLabel: { fontFamily: F.semi, fontSize: 14, color: C.ink },
-  input: { height: 56, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, backgroundColor: C.void, color: C.ink, fontFamily: F.body, fontSize: 18 },
-  pick: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge },
-  pickOn: { borderColor: C.ink, backgroundColor: C.raise2 },
-  box: { width: 22, height: 22, borderRadius: 2, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center' },
-  days: { flexDirection: 'row', gap: 6 },
-  day: { flex: 1, minHeight: 64, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  dayOn: { borderColor: C.ink, backgroundColor: C.raise2 },
-  dayName: { fontFamily: F.semi, fontSize: 14, color: C.ink },
 });

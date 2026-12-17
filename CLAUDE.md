@@ -1,28 +1,34 @@
 # CLAUDE.md — Arc RPG
 
 A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, public, at
-`~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app's first
-screens (welcome, creating the character, Today, a quest, Character) were built on 2026-12-17.
+`~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app's whole
+first loop was built on 2026-12-17: creating the character, Today, quests, swaps, the
+moments, Character, Body, rank exams and an account kept by email.
 It was called Stoke until 2026-12-17.
 
 ## Where things are
 
 - `apps/mobile`: the phone app, Expo with Expo Router. Expo's own notes for agents are in its
   `AGENTS.md`. Routes in `src/app/`: `index` (signs in, then the welcome or Today), `create`
-  (the six steps), `today`, `character`, `quest/[id]` (counting and confirming). `src/lib/`:
-  `supabase.ts` (the client and `call()` for the functions), `game.tsx` (today's data, shared
-  by every screen), `theme.ts` (the tokens of `arc-rpg.css`). `src/components/`: `ui.tsx` (the
-  base components: the cut panel, bars, buttons, the System window, the mark, the tabs) and
-  `Scan.tsx` (the body scan).
+  (the six steps), `signin` (an email and its code), `today` (the quests and the rank exam),
+  `character` (points, re-tests), `body` (settings and the account), `quest/[id]` (counting,
+  How, the swap, confirming, the moments). `src/lib/`: `supabase.ts` (the client and `call()`),
+  `game.tsx` (today's data shared by every screen, and `act()`), `theme.ts` (the tokens of
+  `arc-rpg.css`), `howto.ts` (each workout's how-to and the swap reasons). `src/components/`:
+  `ui.tsx` (the cut panel, bars, buttons, the System window, the sheet, the moment, the mark,
+  the tabs), `form.tsx` (field, pick, rest days) and `Scan.tsx` (the body scan).
 - `packages/rules` (`@arc-rpg/rules`): the rules of `docs/concept.md` as plain TypeScript, with
   no build step: `scale.ts` (stats, ranks, levels), `units.ts`, `workouts.ts` (the table and
-  the day's pick), `game.ts` (a character, issuing a day, paying a confirmation). Pure
+  the day's pick), `game.ts` (a character, issuing a day with decay, paying a confirmation,
+  points, re-tests, settings, swaps), `exam.ts` (rank exams). Pure
   functions; relative imports carry their `.ts`, for Node, Deno and Metro alike.
 - `supabase/`: the local Supabase (`config.jsonc`). `migrations/` holds the character, the
   day's quests and the System log, with row-level security. `functions/` holds
-  `create-character`, `today` and `confirm-quest` (Deno), which import the rules from
-  `packages/rules` and write through one transaction each (`_shared/server.ts`).
-  `server.test.ts` is the end-to-end check.
+  `create-character`, `today`, `confirm-quest` and `act` (every other action: points,
+  re-tests, settings, swaps, exams) (Deno), which import the rules from `packages/rules` and
+  write through one transaction each (`_shared/server.ts`). `templates/` holds the emails,
+  which carry a 6-digit code: the app has no web page for a link. `server.test.ts` is the
+  end-to-end check.
 - `docs/`: the idea (`concept.md`), the design (`design/`) and the first prototype.
 
 ## Commands
@@ -57,11 +63,15 @@ pnpm exec supabase migration up   # applies a new migration to the local databas
   `pnpm db:start`), or the functions fail to load.
 - **The repo is public.** No key goes into a file: the server check reads the local keys
   from `supabase status` as it runs.
-- **Sign-in is anonymous for now**: the app makes an anonymous Supabase user and keeps its
-  session on the device (expo-sqlite's localStorage). Losing the device loses the character
-  until accounts can be linked to an email or Apple; that is the next step for sign-in.
+- **Sign-in starts anonymous**: the app makes an anonymous Supabase user and keeps its
+  session on the device (expo-sqlite's localStorage). Body links an email to it (a code
+  confirms it where confirmations are on); "I already have one" opens it on another phone
+  with a code. Sign in with Apple needs the Apple Developer account, still to come.
 - **The app reads its Supabase address from `apps/mobile/.env.local`**, written by
   `pnpm env:local`; it is never committed. Restart Metro after writing it.
+- **When the app runs code older than the files**, Metro kept a stale copy (it happened
+  twice on 2026-12-17): restart it with `--clear` (`pnpm exec expo start --port 8083
+  --dev-client --clear` in `apps/mobile`) and reopen the app before debugging anything.
 - **Units** are imperial or metric, the person's choice. Values are stored in metric (kg, cm,
   km) and converted on display with `units.ts`.
 - **`ios/` and `android/` are generated** (`expo prebuild`): never edit them, never commit

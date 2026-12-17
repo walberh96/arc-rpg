@@ -1,17 +1,34 @@
 // The character sheet: the rank, the body scan, and each stat with what it means in the body.
-import { fromScale } from '@arc-rpg/rules';
+import { type Measured, type Stat, fromScale, toScale } from '@arc-rpg/rules';
 import { Redirect } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Scan, shown } from '../components/Scan';
-import { Bar, Panel, Tabs, type } from '../components/ui';
+import { Bar, Btn, Panel, Sheet, Tabs, type } from '../components/ui';
 import { useGame } from '../lib/game';
+import { Refused } from '../lib/supabase';
 import { BODY, C, F, RANK_NAME, STATS, STAT_NAME } from '../lib/theme';
 
+// What a re-test asks for each stat, as the starting test did.
+const TEST: Record<Measured, string> = { str: 'Push-ups in one go', cor: 'Sit-ups in one go', agi: 'Squats in one minute', sta: 'Minutes of running without stopping' };
+
 export default function CharacterScreen() {
-  const { today } = useGame();
+  const { today, act } = useGame();
+  const [measure, setMeasure] = useState<Measured | null>(null);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
   if (!today) return <Redirect href="/" />;
   const c = today.character;
+
+  const run = async (body: { action: string } & Record<string, unknown>) => {
+    setBusy(true); setNote('');
+    try { await act(body); setMeasure(null); setValue(''); }
+    catch (e) { setNote(e instanceof Refused ? `The System refused: ${e.reason}` : String(e)); }
+    finally { setBusy(false); }
+  };
+  const n = Number(value);
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -30,7 +47,7 @@ export default function CharacterScreen() {
         {c.points > 0 && (
           <View style={s.points}>
             <Text style={[type.body, { color: C.void, fontFamily: F.semi }]}>{c.points} stat points to place</Text>
-            <Text style={[type.muted, { color: C.void }]}>Placing them comes in a later update. They are kept.</Text>
+            <Text style={[type.muted, { color: C.void }]}>Tap + on any stat. A placed point sits beside what your body measures.</Text>
           </View>
         )}
 
@@ -49,16 +66,31 @@ export default function CharacterScreen() {
                     <Text style={type.muted}>{means}{placed}</Text>
                   </View>
                   <Text style={s.statVal}>{shown(c, id)}</Text>
+                  {c.points > 0 && <Btn label="+" a11y={`Place a point on ${STAT_NAME[id]}`} disabled={busy} onPress={() => run({ action: 'place-point', stat: id })} />}
                 </View>
                 <View style={s.next}>
                   <View style={{ flex: 1 }}><Bar value={c.progress[id]} kind="stat" slim /></View>
-                  <Text style={[type.muted, type.num]}>{Math.round(c.progress[id] * 100)}% to {c.stats[id] + 1}</Text>
+                  <Text style={[type.muted, type.num]}>{Math.round(c.progress[id] * 100)}% to {shown(c, id) + 1}</Text>
                 </View>
+                {id !== 'res' && <View style={{ alignItems: 'flex-start' }}><Btn kind="quiet" label="Measure again" onPress={() => setMeasure(id as Measured)} /></View>}
               </View>
             );
           })}
         </View>
+        {note ? <Text style={[type.body, { color: C.t5 }]}>{note}</Text> : null}
       </ScrollView>
+      <Sheet visible={!!measure} onClose={() => setMeasure(null)}>
+        {measure && (
+          <>
+            <Text style={type.h2}>Measure {STAT_NAME[measure]} again</Text>
+            <Text style={type.muted}>Do the test and write what you managed. It can raise the stat, never lower it.</Text>
+            <Text style={s.fieldLabel}>{TEST[measure]}</Text>
+            <TextInput style={s.input} value={value} onChangeText={setValue} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={C.edge} accessibilityLabel={TEST[measure]} />
+            {value.trim() !== '' && !isNaN(n) && <Text style={type.muted}>That measures as {STAT_NAME[measure]} {toScale(measure, n)}{toScale(measure, n) <= c.stats[measure] ? `, not above ${c.stats[measure]}` : ''}.</Text>}
+            <Btn label="Save" kind="primary" block disabled={busy || value.trim() === '' || isNaN(n) || n < 0} onPress={() => run({ action: 'retest', stat: measure, measured: n })} />
+          </>
+        )}
+      </Sheet>
       <Tabs on="character" />
     </SafeAreaView>
   );
@@ -78,4 +110,6 @@ const s = StyleSheet.create({
   statName: { fontFamily: F.semi, fontSize: 16, color: C.ink },
   statVal: { fontFamily: F.display, fontSize: 28, color: C.ink, fontVariant: ['tabular-nums'] },
   next: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fieldLabel: { fontFamily: F.semi, fontSize: 14, color: C.ink },
+  input: { height: 56, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, backgroundColor: C.void, color: C.ink, fontFamily: F.body, fontSize: 18 },
 });

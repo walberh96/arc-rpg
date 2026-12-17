@@ -13,6 +13,9 @@ export const C = {
   ink2: '#aabbd9',
   t1: '#3f7bff',
   t5: '#ffb02e',
+  t6: '#fff1b8',
+  /** Text on hot surfaces. */
+  ember: '#1c0d05',
 };
 
 /** The thermal ramp, cold to hot: today's effort and nothing else. */
