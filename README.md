@@ -9,8 +9,9 @@ issues four quests a day, you do them and confirm them, and your numbers go up. 
 measurements of what your body can do today, your level comes from XP, and each rank from E
 to S is earned by passing an exam.
 
-> **In development.** The rules are code with tests, and the design is a mockup you can tap
-> through. The phone app is a scaffold: its screens are still to be built from that design.
+> **In development.** The rules are code with tests, the server issues a day and pays a
+> confirmation, and the design is a mockup you can tap through. The phone app is a scaffold:
+> its screens are still to be built from that design.
 > The pictures below are the mockup's.
 
 ## How it plays
@@ -38,15 +39,18 @@ All of it, with its numbers, is in [docs/concept.md](docs/concept.md).
 
 ## What is here
 
-- [`packages/rules`](packages/rules): the game's rules as plain TypeScript, with tests. The
-  phone, the server and the web read the same functions.
+- [`packages/rules`](packages/rules): the game's rules as plain TypeScript, with tests: the
+  scale every stat shares, units, the workout table, issuing a day's quests and paying a
+  confirmation. The phone, the server and the web read the same functions.
 - [`docs/design`](docs/design): the design. `arc-rpg.css` holds the tokens and the base
   components; `design-system.html` shows them; `phone-mockup.html` is the app in 26 scenes,
   built only from them. Open the two pages in a browser.
 - [`apps/mobile`](apps/mobile): the phone app (Expo, Expo Router), a scaffold that builds and
   reads the rules. The Apple Watch app and the widgets will be SwiftUI targets inside it.
-- [`supabase`](supabase): the backend, run locally in containers. The server pays XP and
-  ranks, so every device agrees.
+- [`supabase`](supabase): the backend, run locally in containers. Three tables (the
+  character, the day's quests, the System log) that a client can read but not pay into, and
+  three Edge Functions (`create-character`, `today`, `confirm-quest`) that run the rules and
+  pay. An end-to-end check plays a day through and tries everything that must be refused.
 - [`docs/prototype/first-prototype.html`](docs/prototype/first-prototype.html): the first
   prototype, where the idea was read from. It carries the app's first working name, Stoke.
 
@@ -56,9 +60,10 @@ Node 24 (`.nvmrc`), pnpm 11, Xcode, and a container engine for Supabase.
 
 ```sh
 pnpm install
-pnpm test       # the rules' tests
-pnpm db:start   # local Supabase on 55321 (API) and 55322 (Postgres)
-pnpm ios        # builds the development build and starts Metro on 8083
+pnpm test          # the rules' tests
+pnpm db:start      # local Supabase on 55321 (API) and 55322 (Postgres)
+pnpm test:server   # the server's end-to-end check, against the local Supabase
+pnpm ios           # builds the development build and starts Metro on 8083
 ```
 
 The app needs a development build; Expo Go cannot run it.

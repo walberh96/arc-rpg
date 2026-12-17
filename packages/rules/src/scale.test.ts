@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fromScale, openExam, questGoal, slipOnIdleDay, statGain, toScale, xpToClear } from './index.ts';
+import { fromScale, openExam, questGoal, slipOnIdleDay, statGain, toScale, xpToClear } from './scale.ts';
 
 test('one scale for every stat: the rank bars line up', () => {
   assert.equal(toScale('str', 30), 3);   // D

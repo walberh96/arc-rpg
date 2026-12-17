@@ -1,0 +1,176 @@
+// The server's end-to-end check, against the local Supabase: pnpm test:server (the stack must be up).
+// It makes two people, plays one confirmation through and tries what must be refused, then removes them.
+// The local keys are read from `supabase status` as it runs; none is written down.
+
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { weekday } from '../packages/rules/src/index.ts';
+
+const env = Object.fromEntries(
+  execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    .split('\n').map(line => line.match(/^([A-Z0-9_]+)="?(.*?)"?$/)).filter(m => m !== null).map(m => [m[1], m[2]]),
+);
+const { API_URL, ANON_KEY, SERVICE_ROLE_KEY } = env;
+assert.ok(API_URL && ANON_KEY && SERVICE_ROLE_KEY, 'the local Supabase is not up: pnpm db:start');
+
+type Person = { id: string; token: string };
+const people: Person[] = [];
+
+async function call(path: string, init: { method?: string; token: string; body?: unknown; prefer?: string }) {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: init.method ?? 'POST',
+    headers: { apikey: ANON_KEY, authorization: `Bearer ${init.token}`, 'content-type': 'application/json', ...(init.prefer ? { prefer: init.prefer } : {}) },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+
+async function person(): Promise<Person> {
+  const email = `check-${crypto.randomUUID()}@example.test`, password = crypto.randomUUID();
+  const made = await call('/auth/v1/admin/users', { token: SERVICE_ROLE_KEY, body: { email, password, email_confirm: true } });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const signed = await call('/auth/v1/token?grant_type=password', { token: ANON_KEY, body: { email, password } });
+  assert.equal(signed.status, 200, JSON.stringify(signed.body));
+  const p = { id: made.body.id, token: signed.body.access_token };
+  people.push(p);
+  return p;
+}
+
+// A rest day that is not today, so the day has quests whenever this runs.
+const today = new Date().toISOString().slice(0, 10);
+const character = { name: 'Kestrel', units: 'metric', timezone: 'UTC', weightKg: 80.9, restDays: [(weekday(today) + 3) % 7], test: { str: 60, cor: 50, agi: 35, sta: 15, res: 7 } };
+const state = async (p: Person) => (await call(`/rest/v1/characters?select=state,units`, { method: 'GET', token: p.token })).body;
+
+let a: Person, b: Person;
+before(async () => { a = await person(); b = await person(); });
+after(async () => {
+  for (const p of people) await call(`/auth/v1/admin/users/${p.id}`, { method: 'DELETE', token: SERVICE_ROLE_KEY });
+});
+
+test('nobody is served without signing in', async () => {
+  const res = await call('/functions/v1/today', { token: ANON_KEY });
+  assert.equal(res.status, 401);
+});
+
+test('a character is made from the test, once, and its first day is issued', async () => {
+  const none = await call('/functions/v1/today', { token: a.token });
+  assert.deepEqual([none.status, none.body.error], [404, 'no-character']);
+
+  const made = await call('/functions/v1/create-character', { token: a.token, body: character });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  assert.equal(made.body.day, today);
+  assert.deepEqual(made.body.character.stats, { str: 6, cor: 5, agi: 4, sta: 4, res: 7 });
+  assert.deepEqual(made.body.quests.map((q: { stat: string }) => q.stat), ['str', 'cor', 'agi', 'sta']);
+  assert.equal(made.body.quests[3].goal, 15); // Stamina 4 is 15 minutes
+
+  const again = await call('/functions/v1/create-character', { token: a.token, body: character });
+  assert.deepEqual([again.status, again.body.error], [409, 'character-exists']);
+  const bad = await call('/functions/v1/create-character', { token: b.token, body: { ...character, restDays: [] } });
+  assert.deepEqual([bad.status, bad.body.error], [422, 'bad-rest-days']);
+});
+
+test('today returns the same quests, and each person reads only their own rows', async () => {
+  const first = await call('/functions/v1/today', { token: a.token });
+  const second = await call('/functions/v1/today', { token: a.token });
+  assert.equal(first.status, 200);
+  assert.deepEqual(second.body.quests, first.body.quests);
+  assert.equal((await state(a)).length, 1);
+  assert.deepEqual(await state(b), []);
+  const others = await call('/rest/v1/quests?select=id', { method: 'GET', token: b.token });
+  assert.deepEqual(others.body, []);
+});
+
+test('a confirmed quest pays its XP once', async () => {
+  const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
+  const paid = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[0].id } });
+  assert.equal(paid.status, 200, JSON.stringify(paid.body));
+  assert.equal(paid.body.paid.xp, 100);
+  assert.equal(paid.body.character.xp, 100);
+  assert.equal(paid.body.quests[0].confirmed, true);
+  assert.equal((await state(a))[0].state.xp, 100);
+
+  const twice = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[0].id } });
+  assert.deepEqual([twice.status, twice.body.error], [409, 'already-confirmed']);
+  assert.equal((await state(a))[0].state.xp, 100, 'the second confirmation paid nothing');
+});
+
+test('two confirmations at the same moment pay once', async () => {
+  const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
+  const both = await Promise.all([1, 2].map(() => call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[1].id } })));
+  assert.deepEqual(both.map(r => r.status).sort(), [200, 409]);
+  assert.equal((await state(a))[0].state.xp, 200);
+});
+
+test('a timed quest under its goal is refused; counting is the one thing a client may write', async () => {
+  const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
+  const run = quests[3];
+  const early = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: run.id } });
+  assert.deepEqual([early.status, early.body.error], [422, 'under-goal']);
+
+  const counted = await call(`/rest/v1/quests?id=eq.${run.id}`, { method: 'PATCH', token: a.token, body: { progress: run.goal }, prefer: 'return=representation' });
+  assert.equal(counted.status, 200, JSON.stringify(counted.body));
+  assert.equal(counted.body[0].progress, run.goal);
+  const done = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: run.id } });
+  assert.equal(done.status, 200, JSON.stringify(done.body));
+
+  // Once it is confirmed, its progress no longer changes.
+  const late = await call(`/rest/v1/quests?id=eq.${run.id}`, { method: 'PATCH', token: a.token, body: { progress: 1 }, prefer: 'return=representation' });
+  assert.deepEqual(late.body, []);
+});
+
+test('a client cannot pay itself, confirm for itself, or touch another person', async () => {
+  const xp = await call(`/rest/v1/characters?user_id=eq.${a.id}`, { method: 'PATCH', token: a.token, body: { state: { level: 99, xp: 0 } } });
+  assert.equal(xp.status, 403, JSON.stringify(xp.body));
+  const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
+  const open = quests.find((q: { confirmed: boolean }) => !q.confirmed);
+  const self = await call(`/rest/v1/quests?id=eq.${open.id}`, { method: 'PATCH', token: a.token, body: { confirmed_at: new Date().toISOString() } });
+  assert.equal(self.status, 403, JSON.stringify(self.body));
+  const log = await call('/rest/v1/events', { token: a.token, body: { user_id: a.id, kind: 'quest-confirmed' } });
+  assert.equal(log.status, 403, JSON.stringify(log.body));
+
+  await call('/functions/v1/create-character', { token: b.token, body: { ...character, name: 'Other' } });
+  const theirs = await call('/functions/v1/confirm-quest', { token: b.token, body: { questId: open.id } });
+  assert.deepEqual([theirs.status, theirs.body.error], [404, 'no-quest']);
+  const count = await call(`/rest/v1/quests?id=eq.${open.id}`, { method: 'PATCH', token: b.token, body: { progress: 5 }, prefer: 'return=representation' });
+  assert.deepEqual(count.body, []);
+  assert.equal((await state(a))[0].state.level, 1);
+});
+
+test('the fourth confirmation clears the day, and the System log holds what was paid', async () => {
+  const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
+  const last = quests.find((q: { confirmed: boolean }) => !q.confirmed);
+  const cleared = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: last.id } });
+  assert.equal(cleared.status, 200, JSON.stringify(cleared.body));
+  assert.equal(cleared.body.paid.day.streak, 1);
+  assert.equal(cleared.body.paid.xp, 300);
+  assert.deepEqual(cleared.body.paid.levels, [2]); // 600 XP in the day: level 1 takes 500
+  const now = (await state(a))[0].state;
+  assert.deepEqual([now.level, now.xp, now.points, now.streak, now.lastCleared], [2, 100, 3, 1, today]);
+
+  const events = await call('/rest/v1/events?select=kind&order=id', { method: 'GET', token: a.token });
+  assert.deepEqual(events.body.map((e: { kind: string }) => e.kind), ['character-created', 'day-issued', 'quest-confirmed', 'quest-confirmed', 'quest-confirmed', 'quest-confirmed']);
+});
+
+test('a missed training day ends the streak when the next day is issued; a rest day issues nothing', async () => {
+  // Time cannot be moved, so the past is written as the server would have left it: a streak of 5 whose
+  // last cleared day is three days ago, and no quests for today.
+  const asServer = (path: string, method: string, body?: unknown) => call(path, { method, token: SERVICE_ROLE_KEY, body });
+  const was = (await state(a))[0].state;
+  const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+  await asServer(`/rest/v1/quests?user_id=eq.${a.id}`, 'DELETE');
+  await asServer(`/rest/v1/characters?user_id=eq.${a.id}`, 'PATCH', { state: { ...was, streak: 5, lastCleared: threeDaysAgo } });
+
+  const next = await call('/functions/v1/today', { token: a.token });
+  assert.equal(next.status, 200, JSON.stringify(next.body));
+  assert.equal(next.body.character.streak, 0);
+  assert.equal(next.body.quests.length, 4);
+  const lost = await call('/rest/v1/events?select=data&kind=eq.streak-lost', { method: 'GET', token: a.token });
+  assert.deepEqual(lost.body, [{ data: { streak: 5 } }]);
+
+  await asServer(`/rest/v1/quests?user_id=eq.${a.id}`, 'DELETE');
+  await asServer(`/rest/v1/characters?user_id=eq.${a.id}`, 'PATCH', { state: { ...next.body.character, restDays: [weekday(today)] } });
+  const rest = await call('/functions/v1/today', { token: a.token });
+  assert.deepEqual([rest.body.rest, rest.body.quests], [true, []]);
+});

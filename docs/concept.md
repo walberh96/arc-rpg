@@ -30,8 +30,9 @@ happened and what it changes.
 4. A confirmed quest pays 100 XP and progress toward its stat.
 5. Four confirmed quests clear the day: 200 XP more, progress on Resolve, and one more day of
    streak.
-6. At midnight the day closes and new quests are issued. A training day that was not cleared
-   ends the streak. A rest day does not.
+6. At midnight where the person is, the day closes and new quests are issued. A quest of a
+   closed day can no longer be confirmed. A training day that was not cleared ends the
+   streak, which shows when the next day is issued. A rest day does not.
 
 There is no skip button. A person who cannot do a workout says so, for good (a limit) or for
 today ("I can't do this today"), and the quest is swapped for one they can do.
@@ -56,7 +57,7 @@ same for every stat, so 5 means "at the rank C bar" whichever stat it is.
 
 Between two rows the number moves in a straight line, rounded down; a stat is never under 1.
 The sheet shows the number and, under it, what the body measures ("Strength 6, 60 push-ups in
-one go"). Resolve starts at the training days of the last week, up to 7.
+one go"). Resolve starts at the training days of the last week, from 1 to 7.
 
 The prototype had one point as 10 reps in one go, 10 reps in a minute or 1 minute without
 stopping, which asked Stamina 60 and Agility 7 for the same rank and flattened its radar.
@@ -89,7 +90,8 @@ The prototype had three sizes chosen by hand (Starter, Standard, Full) that neve
 - When a stat gains a point its quest grows from the next day, and the System says so.
 - The three sizes remain only for a stat that is not measured yet: Starter (10 reps, 10
   minutes), Standard (50, 20) or Full (100, 40), picked when the test is skipped and held
-  until the first test.
+  until the first test. Such a rep quest asks for the size's reps times the workout's scale,
+  rounded to 5 and never under 5.
 
 ## Workouts
 
@@ -164,6 +166,20 @@ the exam are the same measurement: the row of the scale above.
   names the stat to work on and what was measured, and the next attempt waits 3 days. An exam
   not finished by midnight fails too.
 - **Passing** grants the rank, its title and 5 stat points.
+
+## The server pays
+
+A device counts and confirms; it never grants. XP, levels, stat progress, the streak and ranks
+are paid on the server, by the same rules the phone shows, so the phone, the watch and the web
+always agree.
+
+- The one thing a device may write is how far a quest has got, and only while the quest is not
+  confirmed. The count is never more than the goal.
+- A confirmation is paid once. A second one for the same quest is refused, even if both arrive
+  at the same moment.
+- A timed quest under its goal is refused. A rep quest is confirmed on the person's word.
+- A person sees and confirms only their own quests.
+- Everything issued and paid is written to the System log.
 
 ## Moments
 

@@ -1,6 +1,6 @@
 # CLAUDE.md — Arc RPG
 
-A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, private, at
+A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, public, at
 `~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app itself is
 still to be built from the design. It was called Stoke until 2026-12-17.
 
@@ -9,8 +9,14 @@ still to be built from the design. It was called Stoke until 2026-12-17.
 - `apps/mobile`: the phone app, Expo with Expo Router (routes in `src/app/`). Expo's own
   notes for agents are in its `AGENTS.md`.
 - `packages/rules` (`@arc-rpg/rules`): the rules of `docs/concept.md` as plain TypeScript, with
-  no build step. The phone, the server and the web read the same functions.
-- `supabase/`: the local Supabase (`config.jsonc`), its migrations and Edge Functions.
+  no build step: `scale.ts` (stats, ranks, levels), `units.ts`, `workouts.ts` (the table and
+  the day's pick), `game.ts` (a character, issuing a day, paying a confirmation). Pure
+  functions; relative imports carry their `.ts`, for Node, Deno and Metro alike.
+- `supabase/`: the local Supabase (`config.jsonc`). `migrations/` holds the character, the
+  day's quests and the System log, with row-level security. `functions/` holds
+  `create-character`, `today` and `confirm-quest` (Deno), which import the rules from
+  `packages/rules` and write through one transaction each (`_shared/server.ts`).
+  `server.test.ts` is the end-to-end check.
 - `docs/`: the idea (`concept.md`), the design (`design/`) and the first prototype.
 
 ## Commands
@@ -20,7 +26,10 @@ dev up arc-rpg        # Supabase in containers, then Metro on :8083 in its Rex t
 dev down arc-rpg --all  # stops both
 pnpm ios              # builds the development build onto the Arc RPG simulator
 pnpm test             # the rules' tests (Node's own test runner)
+pnpm test:server      # the server's end-to-end check; the local Supabase must be up
 pnpm typecheck        # the app, and the rules through it
+pnpm typecheck:server # the Edge Functions, with Deno
+pnpm exec supabase migration up   # applies a new migration to the local database
 ```
 
 ## Rules of this project
@@ -34,7 +43,15 @@ pnpm typecheck        # the app, and the rules through it
   another project's.
 - **The server pays.** XP, stat progress and ranks are paid on Supabase, from
   `@arc-rpg/rules`, so the phone, the watch and the web always agree. A device counts and
-  confirms; it never grants.
+  confirms; it never grants: a client reads its own rows and writes only a quest's progress.
+  Game logic goes in `packages/rules` with its test, never in a function or in SQL.
+- **The local edge runtime mounts each rules file it imports**, one by one, when the stack
+  starts. After adding a module to `packages/rules`, restart it (`pnpm db:stop`, then
+  `pnpm db:start`), or the functions fail to load.
+- **The repo is public.** No key goes into a file: the server check reads the local keys
+  from `supabase status` as it runs.
+- **Units** are imperial or metric, the person's choice. Values are stored in metric (kg, cm,
+  km) and converted on display with `units.ts`.
 - **`ios/` and `android/` are generated** (`expo prebuild`): never edit them, never commit
   them. Native settings go in `app.json` or a config plugin.
 - **The idea is [docs/concept.md](docs/concept.md)**: the loop, the rules and their numbers,

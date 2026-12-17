@@ -1,12 +1,15 @@
 {
   "name": "arc-rpg",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@11.5.0",
   "scripts": {
     "start": "pnpm --filter mobile start",
     "ios": "pnpm --filter mobile ios",
     "test": "pnpm --filter @arc-rpg/rules test",
+    "test:server": "node --test supabase/server.test.ts",
     "typecheck": "pnpm --filter mobile typecheck",
+    "typecheck:server": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
     "db:start": "supabase start -x vector,logflare",
     "db:stop": "supabase stop"
   },
