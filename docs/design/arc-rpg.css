@@ -1,35 +1,38 @@
 /* Arc RPG: design tokens and base components.
-   The one idea: thermal colour is data. The ramp shows today's effort and nothing else;
-   long-term numbers (level, XP, stats) stay in ink. One dark theme, by choice.
-   Rules every screen keeps: no state by colour alone (a number or a word goes with it),
-   targets of 48px or more, no text under 13px. */
+   The one idea: thermal colour is data. The interface is cold, dark blue; today's effort heats it,
+   from blue through violet to gold, and nothing else is warm. Long-term numbers (level, XP, stats)
+   stay in ink and in the interface's blue.
+   The look is a game HUD of our own: panels with two cut corners, uppercase labels, an angular
+   display face. Rules every screen keeps: no state by colour alone (a number or a word goes with
+   it), targets of 48px or more, no text under 13px. */
 
 :root{
   color-scheme:dark;
 
   /* Surfaces, darkest first */
-  --void:#0e0720;       /* behind the app, and the inside of every track */
-  --surface:#1a1036;    /* the app's background */
-  --raise:#271a4d;      /* cards */
-  --raise-2:#35255f;    /* selected, pressed */
+  --void:#060b17;       /* behind the app, and the inside of every track */
+  --surface:#0b1326;    /* the app's background */
+  --raise:#13203c;      /* panels */
+  --raise-2:#1c2d52;    /* selected, pressed */
 
   /* Lines */
-  --edge:#7263b5;       /* borders of controls and tracks: 3.6:1 on surface */
-  --line:rgba(244,238,255,.16);   /* quiet dividers */
+  --edge:#4f6fae;       /* borders of panels, controls and tracks: 3.7:1 on surface */
+  --line:rgba(237,243,255,.14);   /* quiet dividers */
 
   /* Ink */
-  --ink:#f4eeff;        /* text, XP, primary controls: 15.8:1 on surface */
-  --ink-2:#c3b8e2;      /* secondary text: 9.6:1 on surface */
-  --ember:#1f0a13;      /* text on hot surfaces: 5.5:1 or more on t3 to t6 */
+  --ink:#edf3ff;        /* text, XP, primary controls: 16.6:1 on surface */
+  --ink-2:#aabbd9;      /* secondary text: 9.5:1 on surface */
+  --ember:#1c0d05;      /* text on hot surfaces: 6.6:1 or more on t4 to t6 */
 
-  /* Thermal ramp, cold to white-hot. Every stop is 4.4:1 or more on surface. */
-  --t1:#9a5cf0; --t2:#dd4fa6; --t3:#f0563f; --t4:#f98f1f; --t5:#fbd24a; --t6:#fff3bf;
+  /* Thermal ramp, cold to hot. t1 is the interface's own blue. Every stop is 4.7:1 or more on surface. */
+  --t1:#3f7bff; --t2:#7a6cff; --t3:#d44fb0; --t4:#ff6a3d; --t5:#ffb02e; --t6:#fff1b8;
   --thermal:linear-gradient(90deg,var(--t1),var(--t2) 25%,var(--t3) 50%,var(--t4) 72%,var(--t5) 90%,var(--t6));
-  --hot-face:linear-gradient(180deg,var(--t5),var(--t4) 48%,var(--t3));
+  --hot-face:linear-gradient(180deg,#ffd45e,#ff9a2e 50%,var(--t4));
 
   /* Type */
-  --display:'Dela Gothic One','Arial Black',Impact,sans-serif;
+  --display:'Chakra Petch','Arial Narrow','Avenir Next Condensed',sans-serif;   /* numbers and short titles, weight 700 */
   --body:'Instrument Sans','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --caps:.08em;         /* letter-spacing of an uppercase label */
   --fs-support:13px;    /* the floor: nothing is smaller */
   --fs-label:14px;
   --fs-body:16px;
@@ -39,8 +42,9 @@
   /* Space */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
 
-  /* Radius */
-  --r-s:10px; --r-m:14px; --r-l:20px; --r-xl:28px; --r-pill:999px;
+  /* Shape */
+  --r:3px;              /* controls and tracks: almost square */
+  --cut:14px;           /* the cut corner of a panel */
 
   /* Size */
   --target:48px;        /* the smallest thing a finger is asked to hit */
@@ -58,60 +62,70 @@ ul,ol{list-style:none}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* ---------- cut: a panel with two cut corners that keep their border ----------
+   --bc is the border's colour. The two short lines redraw the border along the cuts. */
+.cut,.quest,.sys{--bc:var(--edge);position:relative;border:1.5px solid var(--bc);border-radius:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.cut::before,.cut::after,.quest::before,.quest::after,.sys::before,.sys::after{content:'';position:absolute;width:calc(var(--cut) + 8px);height:1.5px;background:var(--bc);transform:rotate(45deg);pointer-events:none}
+.cut::before,.quest::before,.sys::before{top:calc(var(--cut) - 1px);right:-2.5px;transform-origin:top right}
+.cut::after,.quest::after,.sys::after{bottom:calc(var(--cut) - 1px);left:-2.5px;transform-origin:bottom left}
+
 /* ---------- button ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--target);padding:0 20px;border-radius:var(--r-pill);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:600 var(--fs-body)/1.2 var(--body);text-align:center;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--target);padding:0 20px;border-radius:var(--r);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:600 15px/1.2 var(--body);letter-spacing:var(--caps);text-transform:uppercase;text-align:center;text-decoration:none}
 .btn:hover{border-color:var(--ink)}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--void)}
 .btn.primary:hover{background:#fff}
 .btn.block{width:100%;min-height:56px}
-.btn.quiet{border-color:transparent;color:var(--ink-2);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn.quiet{border-color:transparent;color:var(--ink-2);font-weight:500;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px}
 .btn.quiet:hover{color:var(--ink)}
 .btn:disabled{opacity:.5}
 .on-hot .btn{border-color:var(--ember);color:var(--ember)}
 .on-hot .btn.primary{background:var(--ember);color:var(--t6)}
 .on-hot .btn.quiet{border-color:transparent}
-.icon-btn{display:grid;place-items:center;width:var(--target);height:var(--target);padding:0;border-radius:50%;border:1.5px solid var(--edge);background:transparent;color:inherit}
+.icon-btn{display:grid;place-items:center;width:var(--target);height:var(--target);padding:0;border-radius:var(--r);border:1.5px solid var(--edge);background:transparent;color:inherit}
 .icon-btn:hover{border-color:currentColor}
 .on-hot .icon-btn{border-color:var(--ember)}
 
 /* ---------- chip: a short state, always in words ---------- */
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:var(--r-pill);border:1.5px solid var(--edge);font:600 var(--fs-support)/1 var(--body);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:var(--r);border:1.5px solid var(--edge);font:600 var(--fs-support)/1 var(--body);letter-spacing:var(--caps);text-transform:uppercase;white-space:nowrap}
 .chip.solid{background:var(--ink);border-color:var(--ink);color:var(--void)}
 .on-hot .chip{border-color:var(--ember)}
 
 /* ---------- bar: the track is a trough with an edge, so an empty bar still shows ----------
    The gradient spans the whole track and the fill reveals it, like a thermometer. */
-.bar{--w:0%;position:relative;display:block;height:12px;border-radius:var(--r-pill);background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge);overflow:hidden}
+.bar{--w:0%;position:relative;display:block;height:12px;border-radius:var(--r);background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge);overflow:hidden}
 .bar>i{position:absolute;inset:0;background:var(--thermal);clip-path:inset(0 calc(100% - var(--w)) 0 0);transition:clip-path .45s ease-out}
 .bar.xp>i{background:var(--ink)}
 .bar.stat>i{background:var(--ink-2)}
 .bar.slim{height:8px}
 
-/* ---------- ring: today's heat as one figure ---------- */
+/* ---------- ring: today's heat as one figure. It is also the mark. ---------- */
 .ring{--p:0;position:relative;flex:none;width:120px;height:120px;display:grid;place-items:center}
 .ring::before,.ring::after{content:'';position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 11px))}
 .ring::before{background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge)}
-.ring::after{background:conic-gradient(from 0deg,transparent calc(var(--p)*1%),var(--void) 0),conic-gradient(from 0deg,var(--t1),var(--t2) 25%,var(--t3) 50%,var(--t4) 72%,var(--t5) 90%,var(--t6));mix-blend-mode:normal}
-.ring>b{position:relative;font:400 34px/1 var(--display)}
-.ring>span{position:absolute;bottom:26%;font-size:var(--fs-support);color:var(--ink-2)}
-.ring.has-of>b{transform:translateY(-8px)}
+.ring::after{background:conic-gradient(from 0deg,transparent calc(var(--p)*1%),var(--void) 0),conic-gradient(from 0deg,var(--t1),var(--t2) 25%,var(--t3) 50%,var(--t4) 72%,var(--t5) 90%,var(--t6))}
+.ring>b{position:relative;font:700 34px/1 var(--display)}
+
+/* ---------- the mark: an open arc in the ramp's colours, and the name ---------- */
+.arc-mark{display:block;flex:none}
+.wordmark{display:inline-flex;align-items:center;gap:.4em;font:700 28px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.wordmark i{font-style:normal;font-weight:600;color:var(--ink-2)}
 
 /* ---------- quest card ---------- */
-.quest{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px var(--s3);width:100%;min-height:88px;padding:14px var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise);color:var(--ink);text-align:left}
-button.quest:hover{border-color:var(--edge)}
+.quest{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px var(--s3);width:100%;min-height:88px;padding:14px var(--s4);background:var(--raise);color:var(--ink);text-align:left}
+button.quest:hover{--bc:var(--ink)}
 .quest .q-name{display:block;font:600 var(--fs-body)/1.25 var(--body)}
 .quest .q-sub{display:block;margin-top:2px;font-size:var(--fs-support);color:var(--ink-2)}
 .quest .q-state{display:inline-flex;align-items:center;gap:6px;font:600 var(--fs-label)/1 var(--body);white-space:nowrap}
 .quest .bar{grid-column:1/-1}
-.quest.is-done{background:transparent}
+.quest.is-done{--bc:var(--line);background:transparent}
 .quest.is-done .q-name{color:var(--ink-2)}
 
 /* ---------- System window: the System has no voice, it is a pop-up with text ----------
    The rule on its top edge is today's heat. */
-.sys{--w:0%;position:relative;display:flex;flex-direction:column;gap:var(--s3);padding:22px 20px 20px;border-radius:var(--r-l);border:1.5px solid var(--ink);background:var(--void);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.sys::before{content:'';position:absolute;left:20px;right:20px;top:-2px;height:3px;border-radius:3px;background:var(--thermal);clip-path:inset(0 calc(100% - var(--w)) 0 0)}
+.sys{--w:0%;--bc:var(--ink);display:flex;flex-direction:column;gap:var(--s3);padding:22px 20px 20px;background:linear-gradient(var(--void),var(--void));color:var(--ink)}
+.sys>.heat{position:absolute;left:20px;right:34px;top:-1.5px;height:3px;background:var(--thermal);clip-path:inset(0 calc(100% - var(--w)) 0 0)}
 .sys-tag{font:600 var(--fs-support)/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
-.sys h3{font:400 24px/1.15 var(--display);text-wrap:balance}
+.sys h3{font:700 24px/1.15 var(--display);text-wrap:balance}
 .sys p{font-size:var(--fs-body);line-height:1.45;text-wrap:pretty}
 .sys .sys-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s1)}
 .sys .sys-actions .btn{flex:1 1 auto}
@@ -121,27 +135,45 @@ button.quest:hover{border-color:var(--edge)}
 .stat:first-child{border-top:0}
 .stat .s-name{font:600 var(--fs-body)/1.2 var(--body)}
 .stat .s-means{display:block;margin-top:2px;font:400 var(--fs-support)/1.3 var(--body);color:var(--ink-2)}
-.stat .s-val{font:400 28px/1 var(--display)}
+.stat .s-val{font:700 28px/1 var(--display)}
 .stat .s-next{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3);font-size:var(--fs-support);color:var(--ink-2)}
 
+/* ---------- body scan: the character, drawn in outline; each zone is lit by its stat ----------
+   Head: Resolve. Chest and arms: Strength. Abdomen: Core. Hips and legs: Agility. The heart: Stamina,
+   the one warm point. A zone's light is the interface's blue, never the ramp: a stat is not today's effort. */
+.fig{display:block}
+.fig .zone{stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.fig .dt{fill:none;stroke:var(--edge);stroke-width:1.4;stroke-linecap:round}
+.fig.glow{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--t1) 80%,transparent))}
+.scan{position:relative;height:360px}
+.scan .fig{position:absolute;left:calc(50% - 90px);top:0;width:180px;height:360px}
+.scan .wires{position:absolute;inset:0;width:100%;height:100%}
+.scan .wires path{fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.scan .wires circle{fill:var(--ink)}
+.call{position:absolute;display:flex;flex-direction:column;gap:1px;width:100px;font:600 var(--fs-support)/1.2 var(--body);letter-spacing:var(--caps);text-transform:uppercase}
+.call b{font:700 26px/1 var(--display);letter-spacing:0}
+.call small{font:400 var(--fs-support)/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+.call.l{left:0;text-align:left}
+.call.r{right:0;text-align:right}
+
 /* ---------- pick: one choice in a list ---------- */
-.pick{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r-m);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:500 var(--fs-body)/1.3 var(--body);text-align:left}
-.pick::before{content:'';flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--edge)}
+.pick{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:500 var(--fs-body)/1.3 var(--body);text-align:left}
+.pick::before{content:'';flex:none;width:22px;height:22px;border-radius:2px;border:1.5px solid var(--edge)}
 .pick[aria-pressed="true"]{border-color:var(--ink);background:var(--raise-2)}
-.pick[aria-pressed="true"]::before{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0720' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat}
+.pick[aria-pressed="true"]::before{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23060b17' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat}
 .pick small{display:block;font-size:var(--fs-support);color:var(--ink-2)}
 
 /* ---------- field ---------- */
 .field{display:flex;flex-direction:column;gap:6px;font:600 var(--fs-label)/1.2 var(--body)}
-.field input{width:100%;min-width:0;height:56px;padding:0 var(--s4);border-radius:var(--r-m);border:1.5px solid var(--edge);background:var(--void);font:400 18px var(--body);-moz-appearance:textfield;appearance:textfield}
+.field input{width:100%;min-width:0;height:56px;padding:0 var(--s4);border-radius:var(--r);border:1.5px solid var(--edge);background:var(--void);font:400 18px var(--body);-moz-appearance:textfield;appearance:textfield}
 .field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .field input:focus{border-color:var(--ink);outline:0}
 
 /* ---------- tabs ---------- */
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--surface)}
-.tabs button{position:relative;min-height:56px;border:0;background:none;color:var(--ink-2);font:600 var(--fs-label)/1 var(--body)}
+.tabs button{position:relative;min-height:56px;border:0;background:none;color:var(--ink-2);font:600 var(--fs-label)/1 var(--body);letter-spacing:var(--caps);text-transform:uppercase}
 .tabs button[aria-selected="true"]{color:var(--ink)}
-.tabs button[aria-selected="true"]::before{content:'';position:absolute;top:-1px;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--ink)}
+.tabs button[aria-selected="true"]::before{content:'';position:absolute;top:-1px;left:32%;right:32%;height:3px;background:var(--ink)}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

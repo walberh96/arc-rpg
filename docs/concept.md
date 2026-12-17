@@ -196,11 +196,20 @@ What a confirmation pays is shown, and each moment is larger than the one before
 
 ## The look
 
-Thermal colour is data: the interface warms from violet to white-hot as today's quests fill.
-Thermal is reserved for today's effort; long-term numbers (level, XP, stats) stay in ink. One
-dark theme. Dela Gothic One for display, Instrument Sans for text. The tokens, the components
-and their four rules (thermal is data, no state by colour alone, 48px targets, 13px floor) are
-in [design/arc-rpg.css](design/arc-rpg.css).
+Chosen on 2026-12-17, from four groups of proposals: dark, with blue tones.
+
+- **Thermal colour is data.** The interface is cold, dark blue. Today's effort heats it, from
+  blue through violet to gold, and nothing else is warm; long-term numbers (level, XP, stats)
+  stay in ink and in the interface's blue.
+- **A game HUD of its own:** panels with two cut corners, uppercase labels, Chakra Petch for
+  numbers and short titles, Instrument Sans for text. One dark theme.
+- **The character is the stat sheet.** In the Character tab a figure in outline stands where
+  a radar chart was: each part of the body is lit by its stat (head: Resolve; chest and arms:
+  Strength; abdomen: Core; hips and legs: Agility; the heart: Stamina).
+- **The mark** is an open arc in the ramp's colours: the same ring that shows the day.
+
+The tokens, the components and their four rules (thermal is data, no state by colour alone,
+48px targets, 13px floor) are in [design/arc-rpg.css](design/arc-rpg.css).
 
 ## Decided against (2026-12-16)
 

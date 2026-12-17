@@ -16,6 +16,6 @@ export default function Today() {
 // Colours from docs/design/arc-rpg.css: ink and ink-2.
 const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: 'center', gap: 12, padding: 24 },
-  title: { color: '#f4eeff', fontSize: 40, fontWeight: '800' },
-  line: { color: '#c3b8e2', fontSize: 16, lineHeight: 23 },
+  title: { color: '#edf3ff', fontSize: 40, fontWeight: '800' },
+  line: { color: '#aabbd9', fontSize: 16, lineHeight: 23 },
 });

@@ -6,7 +6,7 @@ export default function Layout() {
     <>
       <StatusBar style="light" />
       {/* surface, from docs/design/arc-rpg.css */}
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1a1036' } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0b1326' } }} />
     </>
   );
 }

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A clickable mockup of the Arc RPG fitness phone app after its redesign. You create a character, take a live fitness test, open a daily quest full screen, tap to count sets, hold to confirm, and see the level, rank exam, character sheet and Lock Screen. A dark page with a phone in the middle, a list of scenes on the left and design notes on the right. Also known as an app prototype or UI walkthrough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="arc-rpg.css">
 <style>
 /* Layout: the phone in the middle, the list of scenes on the left, what each scene answers on the right.
@@ -19,21 +19,21 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .side{min-height:0;overflow-y:auto;padding:var(--s5) 20px;display:flex;flex-direction:column;gap:var(--s5)}
 .side.left{border-right:1px solid var(--line)}
 .side.right{border-left:1px solid var(--line)}
-.brand b{display:block;font:400 var(--fs-d1)/1 var(--display)}
+.brand b{display:flex;margin-bottom:8px}
 .brand span{font-size:var(--fs-support);color:var(--ink-2)}
 .group{display:flex;flex-direction:column;gap:2px}
 .group h2{margin-bottom:6px;font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.group button{min-height:40px;padding:8px 12px;border:0;border-radius:var(--r-s);background:none;color:var(--ink-2);font:500 var(--fs-label)/1.2 var(--body);text-align:left}
+.group button{min-height:40px;padding:8px 12px;border:0;border-radius:var(--r);background:none;color:var(--ink-2);font:500 var(--fs-label)/1.2 var(--body);text-align:left}
 .group button:hover{color:var(--ink)}
 .group button[aria-current="true"]{background:var(--raise);color:var(--ink)}
-.notes h2{font:400 24px/1.15 var(--display);text-wrap:balance}
+.notes h2{font:700 24px/1.15 var(--display);text-wrap:balance}
 .notes p{font-size:var(--fs-label);line-height:1.5;color:var(--ink-2);text-wrap:pretty}
 .notes p b{color:var(--ink);font-weight:600}
 .notes .ids{display:flex;flex-wrap:wrap;gap:6px}
 .notes .fine{padding-top:var(--s4);border-top:1px solid var(--line)}
 .stage{display:grid;place-items:center;min-width:0;min-height:0;padding:20px;overflow:hidden}
 .phone-box{width:calc(390px*var(--k,1));height:calc(844px*var(--k,1))}
-.phone{position:relative;width:390px;height:844px;transform:scale(var(--k,1));transform-origin:0 0;border-radius:54px;overflow:hidden;box-shadow:0 0 0 10px #05020c,0 0 0 11.5px var(--edge),0 50px 90px -30px #000}
+.phone{position:relative;width:390px;height:844px;transform:scale(var(--k,1));transform-origin:0 0;border-radius:54px;overflow:hidden;box-shadow:0 0 0 10px #02040a,0 0 0 11.5px var(--edge),0 50px 90px -30px #000}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
 .screen::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 50% at 50% 116%,var(--glow,transparent),transparent 72%)}
 .scenes-btn{display:none}
@@ -45,14 +45,14 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .muted{color:var(--ink-2)}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3)}
 .lv{display:flex;align-items:baseline;gap:10px;min-width:0}
-.lv span{font-size:var(--fs-label);color:var(--ink-2)}
-.lv b{font:400 var(--fs-d4)/.86 var(--display);letter-spacing:-.03em}
+.lv span{font:600 var(--fs-label)/1 var(--body);letter-spacing:var(--caps);text-transform:uppercase;color:var(--ink-2)}
+.lv b{font:700 var(--fs-d4)/.86 var(--display);letter-spacing:-.03em}
 .who{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;padding-bottom:6px;text-align:right}
 .who strong{font:600 18px/1.2 var(--body);overflow-wrap:anywhere}
 .who small{font-size:var(--fs-support);color:var(--ink-2)}
 .meta{display:flex;justify-content:space-between;gap:var(--s2);margin-top:var(--s2);font-size:var(--fs-support);color:var(--ink-2)}
 .meta span:first-child{color:var(--ink)}
-.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s1);width:100%;min-height:64px;padding:10px 6px;border-radius:var(--r-m);border:1.5px solid var(--edge);background:none;color:inherit;text-align:center}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s1);width:100%;min-height:64px;padding:10px 6px;border-radius:var(--r);border:1.5px solid var(--edge);background:none;color:inherit;text-align:center}
 .strip:hover{border-color:var(--ink)}
 .strip b{display:block;font:600 20px/1.15 var(--body)}
 .strip small{display:block;font-size:var(--fs-support);font-stretch:80%;color:var(--ink-2)}
@@ -63,17 +63,18 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .foot{font-size:var(--fs-support);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
 
 /* ---------- today: exam card, rest day, exam day ---------- */
-.exam-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;min-height:88px;padding:var(--s3) 14px;border-radius:var(--r-l);border:1.5px solid var(--ink);background:var(--void);color:var(--ink);text-align:left}
-.exam-card .letter{display:grid;place-items:center;width:60px;height:60px;border-radius:var(--r-m);background:var(--ink);color:var(--void);font:400 36px/1 var(--display)}
+.exam-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;min-height:88px;padding:var(--s3) 14px;--bc:var(--ink);background:var(--void);color:var(--ink);text-align:left}
+.exam-card .letter{display:grid;place-items:center;width:60px;height:60px;border-radius:var(--r);background:var(--ink);color:var(--void);font:700 36px/1 var(--display)}
 .exam-card b{display:block;font:600 var(--fs-body)/1.25 var(--body)}
 .exam-card span span{display:block;font-size:var(--fs-support);color:var(--ink-2)}
-.focus{padding:var(--s3) 14px;border-radius:var(--r-m);border:1.5px solid var(--edge);font-size:var(--fs-label);line-height:1.45}
-.rest{display:flex;flex-direction:column;gap:var(--s3);padding:20px var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise)}
-.rest h3{font:400 var(--fs-d1)/1.1 var(--display)}
-.task{display:flex;flex-direction:column;gap:var(--s3);padding:14px var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise)}
+.focus{padding:var(--s3) 14px;border-radius:var(--r);border:1.5px solid var(--edge);font-size:var(--fs-label);line-height:1.45}
+.rest{display:flex;flex-direction:column;gap:var(--s3);padding:20px var(--s4);background:var(--raise)}
+.rest h3{font:700 var(--fs-d1)/1.1 var(--display)}
+.task{display:flex;flex-direction:column;gap:var(--s3);padding:14px var(--s4);background:var(--raise)}
 .task b{display:block;font:600 var(--fs-body)/1.3 var(--body)}
 .task span.muted{font-size:var(--fs-support)}
 .task .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.task .two .btn{padding:0 8px}
 .task.is-done{background:transparent}
 .task .q-state{display:inline-flex;align-items:center;gap:6px;font:600 var(--fs-label)/1 var(--body)}
 
@@ -89,15 +90,15 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .s-title b{display:block;font:600 18px/1.2 var(--body)}
 .s-title span{font-size:var(--fs-support)}
 .s-tap{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;border:0;background:none;color:inherit}
-.s-count{font:400 var(--fs-d5)/.9 var(--display);letter-spacing:-.04em}
+.s-count{font:700 var(--fs-d5)/.9 var(--display);letter-spacing:-.04em}
 .s-count.time{font-size:112px}
 .s-of{font:600 var(--fs-title)/1 var(--body)}
 .s-sets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:294px;margin-top:6px}
-.s-sets i{width:24px;height:10px;border-radius:5px;background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.s-sets i{width:24px;height:10px;border-radius:2px;background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge)}
 .s-sets i.on{background:currentColor;box-shadow:none}
 .s-hint{font-size:var(--fs-label)}
 .s-bottom{position:relative;display:flex;flex-direction:column;gap:10px;padding:0 20px 22px}
-.s-rest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s3);min-height:var(--target);padding:0 var(--s4);border-radius:var(--r-pill);border:1.5px solid var(--edge);background:var(--void);color:var(--ink);font:600 var(--fs-label)/1 var(--body)}
+.s-rest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s3);min-height:var(--target);padding:0 var(--s4);border-radius:var(--r);border:1.5px solid var(--edge);background:var(--void);color:var(--ink);font:600 var(--fs-label)/1 var(--body)}
 .s-rest[data-off]{visibility:hidden}
 .s-rest .bar{height:8px}
 .s-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
@@ -106,36 +107,36 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .hold::before{content:'';position:absolute;inset:0;background:currentColor;opacity:.28;transform:scaleX(0);transform-origin:left;transition:transform .15s}
 .hold.is-holding::before{transform:scaleX(1);transition:transform .9s linear}
 .hold span{position:relative}
-.row-btn{display:block;width:100%;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r-m);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:600 var(--fs-body)/1.3 var(--body);text-align:left}
+.row-btn{display:block;width:100%;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:600 var(--fs-body)/1.3 var(--body);text-align:left}
 .row-btn:hover{border-color:var(--ink)}
 .row-btn small{display:block;font:400 var(--fs-support)/1.35 var(--body);color:var(--ink-2)}
 .on-hot .row-btn{border-color:var(--ember);color:var(--ember)}
 .on-hot .row-btn small{color:var(--ember)}
 
 /* ---------- sheets and windows over a screen ---------- */
-.scrim{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(8,4,20,.7);color:var(--ink)}
+.scrim{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,6,14,.74);color:var(--ink)}
 .scrim.center{justify-content:center;padding:20px}
-.sheet{max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:var(--s3) 20px 26px;border-radius:var(--r-xl) var(--r-xl) 0 0;border-top:1.5px solid var(--edge);background:var(--surface)}
+.sheet{max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:var(--s3) 20px 26px;border-radius:0;border-top:1.5px solid var(--edge);background:var(--surface)}
 .sheet.on-hot{border-top:0;background:var(--hot-face);color:var(--ember)}
 .grab{align-self:center;flex:none;width:44px;height:5px;border-radius:3px;background:var(--edge)}
 .on-hot .grab{background:var(--ember)}
-.sheet h2{font:400 24px/1.15 var(--display);text-wrap:balance}
+.sheet h2{font:700 24px/1.15 var(--display);text-wrap:balance}
 .how{display:flex;flex-direction:column;gap:var(--s3)}
 .how li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s3);font-size:var(--fs-body);line-height:1.4}
-.how li b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--edge);font:600 var(--fs-label)/1 var(--body)}
-.mistake{padding:var(--s3) 14px;border-radius:var(--r-m);border:1.5px solid var(--edge)}
+.how li b{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r);border:1.5px solid var(--edge);font:600 var(--fs-label)/1 var(--body)}
+.mistake{padding:var(--s3) 14px;border-radius:var(--r);border:1.5px solid var(--edge)}
 .mistake b{display:block;margin-bottom:var(--s1);font:600 var(--fs-label)/1.2 var(--body)}
 .pay{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px var(--s3);font:600 var(--fs-label)/1.2 var(--body)}
 .pay .bar{grid-column:1/-1}
 .pay small{grid-column:1/-1;font:400 var(--fs-support)/1.4 var(--body);color:var(--ink-2)}
 .stepper{display:flex;align-items:center;justify-content:center;gap:var(--s4)}
-.stepper b{min-width:150px;text-align:center;font:400 var(--fs-d4)/1 var(--display)}
+.stepper b{min-width:150px;text-align:center;font:700 var(--fs-d4)/1 var(--display)}
 .lines{display:flex;flex-direction:column;gap:var(--s2);font:600 var(--fs-body)/1.3 var(--body)}
-.lines li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) 14px;border-radius:var(--r-m);background:rgba(31,10,19,.14)}
+.lines li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) 14px;border-radius:var(--r);background:rgba(28,13,5,.14)}
 .hot{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:var(--s3);padding:70px 24px 26px;background:var(--hot-face);color:var(--ember)}
-.hot .label{font:600 var(--fs-title)/1 var(--body)}
-.hot .big{font:400 200px/.84 var(--display);letter-spacing:-.04em;margin-left:-8px}
-.hot h2{font:400 var(--fs-d1)/1.12 var(--display);text-wrap:balance}
+.hot .label{font:600 var(--fs-title)/1 var(--body);letter-spacing:var(--caps);text-transform:uppercase}
+.hot .big{font:700 200px/.84 var(--display);letter-spacing:-.04em;margin-left:-8px}
+.hot h2{font:700 var(--fs-d1)/1.12 var(--display);text-wrap:balance}
 .hot .end{margin-top:auto;display:flex;flex-direction:column;gap:var(--s2)}
 
 /* ---------- creating the character ---------- */
@@ -145,39 +146,37 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .steps i{height:6px;border-radius:3px;background:var(--void);box-shadow:inset 0 0 0 1.5px var(--edge)}
 .steps i.on{background:var(--ink);box-shadow:none}
 .step-n{font-size:var(--fs-support);color:var(--ink-2)}
-.ob h1{font:400 var(--fs-d1)/1.12 var(--display);text-wrap:balance}
+.ob h1{font:700 var(--fs-d1)/1.12 var(--display);text-wrap:balance}
 .ob .lead{color:var(--ink-2);text-wrap:pretty}
 .ob-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
 .ob-foot{display:flex;flex-direction:column;gap:6px}
-.mark{align-self:flex-start;margin-top:auto;font:400 60px/.95 var(--display);letter-spacing:-.03em;background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mark{align-self:flex-start;margin-top:auto;display:flex;flex-direction:column;gap:20px}
+.mark .wordmark{font-size:44px}
 .triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.days button{min-height:64px;padding:0;border-radius:var(--r-m);border:1.5px solid var(--edge);background:none;font:600 var(--fs-label)/1.2 var(--body)}
+.days button{min-height:64px;padding:0;border-radius:var(--r);border:1.5px solid var(--edge);background:none;font:600 var(--fs-label)/1.2 var(--body)}
 .days button small{display:block;margin-top:var(--s1);font:500 var(--fs-support)/1 var(--body);font-stretch:80%;color:var(--ink-2)}
 .days button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--void)}
 .days button[aria-pressed="true"] small{color:var(--void)}
 .plan li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line);font-size:var(--fs-body)}
 .plan li:first-child{border-top:0}
 .plan li span{color:var(--ink-2);font-size:var(--fs-label);text-align:right}
-.t-zone{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);width:100%;border:1.5px dashed var(--edge);border-radius:var(--r-xl);background:none;color:inherit;text-align:center}
-.t-clock{font:400 var(--fs-d4)/1 var(--display)}
+.t-zone{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);width:100%;border:1.5px dashed var(--edge);border-radius:var(--r);background:none;color:inherit;text-align:center}
+.t-clock{font:700 var(--fs-d4)/1 var(--display)}
 
 /* ---------- character, body ---------- */
 .c-head{display:flex;align-items:center;gap:14px}
-.rank-badge{display:grid;place-items:center;align-content:center;flex:none;width:80px;height:80px;border-radius:var(--r-l);background:var(--raise);border:1px solid var(--line);font-size:var(--fs-support);line-height:1.1;color:var(--ink-2)}
-.rank-badge b{font:400 44px/1 var(--display);color:var(--ink)}
+.rank-badge{display:grid;place-items:center;align-content:center;flex:none;width:80px;height:80px;border-radius:var(--r);background:var(--raise);border:1px solid var(--line);font-size:var(--fs-support);line-height:1.1;color:var(--ink-2)}
+.rank-badge b{font:700 44px/1 var(--display);color:var(--ink)}
 .c-id{min-width:0}
 .c-id strong{display:block;font:600 var(--fs-title)/1.2 var(--body);overflow-wrap:anywhere}
 .c-id span{font-size:var(--fs-support);color:var(--ink-2)}
-.points{padding:var(--s3) 14px;border-radius:var(--r-m);background:var(--ink);color:var(--void);font:600 var(--fs-label)/1.3 var(--body)}
-.radar{display:block;width:100%;height:auto}
-.radar text{font:500 13px var(--body);fill:var(--ink-2)}
-.radar text.rk{font-weight:700;fill:var(--ink)}
+.points{padding:var(--s3) 14px;border-radius:var(--r);background:var(--ink);color:var(--void);font:600 var(--fs-label)/1.3 var(--body)}
 .s-right{display:flex;align-items:center;gap:var(--s3)}
-.card{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--raise)}
+.card{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4);background:var(--raise)}
 .card h3{font:600 var(--fs-body)/1.2 var(--body)}
 .figure{display:flex;align-items:baseline;gap:var(--s2)}
-.figure b{font:400 var(--fs-d2)/1 var(--display)}
+.figure b{font:700 var(--fs-d2)/1 var(--display)}
 .chart{display:block;width:100%;height:auto}
 .chart text{font:500 13px var(--body);fill:var(--ink-2)}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:var(--target);padding:var(--s2) 0;border-top:1px solid var(--line);font-size:var(--fs-body)}
@@ -185,20 +184,25 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .set-row span{color:var(--ink-2);font-size:var(--fs-label);text-align:right}
 
 /* ---------- lock screen ---------- */
-.lock{flex:1;display:flex;flex-direction:column;gap:14px;padding:64px 14px 22px;background:radial-gradient(130% 60% at 50% 0%,#3b2a7c,#150c2e 72%)}
+.lock{flex:1;display:flex;flex-direction:column;gap:14px;padding:64px 14px 22px;background:radial-gradient(130% 60% at 50% 0%,#1d3a7a,#07101f 72%)}
 .lock time{display:block;text-align:center;font:300 88px/1 var(--body);letter-spacing:-.02em}
 .lock .date{text-align:center;font:600 18px/1.2 var(--body)}
 .widgets{display:flex;justify-content:center;align-items:center;gap:var(--s3);margin:6px 0 auto}
 .widgets .ring{width:76px;height:76px}
 .widgets .ring>b{font-size:20px}
-.w-rect{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;height:76px;padding:0 var(--s4);border-radius:var(--r-l);background:rgba(244,238,255,.14);font:600 var(--fs-label)/1.25 var(--body)}
+.w-rect{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;height:76px;padding:0 var(--s4);border-radius:var(--r);background:rgba(237,243,255,.14);font:600 var(--fs-label)/1.25 var(--body)}
 .w-rect small{font:400 var(--fs-support)/1.25 var(--body);color:var(--ink-2)}
-.push{display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--s3);padding:14px;border-radius:22px;background:rgba(244,238,255,.16)}
-.push .app{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--hot-face);color:var(--ember);font:400 22px/1 var(--display)}
+.push{display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--s3);padding:14px;border-radius:22px;background:rgba(237,243,255,.16)}
+.push .app{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}
 .push b{display:flex;justify-content:space-between;gap:var(--s2);font:600 var(--fs-label)/1.3 var(--body)}
 .push b span{font-weight:400;color:var(--ink-2)}
 .push p{font-size:var(--fs-label);line-height:1.35}
 
+/* ?shot: only the phone, on a transparent page, for docs/screenshots/make.sh */
+.shot,.shot body{background:transparent}
+.shot .side,.shot .scenes-btn{display:none}
+.shot .shell{display:block}
+.shot .stage{height:100%;padding:0}
 @media (max-width:1100px){
   .shell{grid-template-columns:230px minmax(0,1fr)}
   .side.right{display:none}
@@ -219,7 +223,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 
 <div class="shell">
   <nav class="side left" id="left" aria-label="Scenes">
-    <div class="brand"><b>Arc RPG</b><span>Phone mockup, 16 Dec 2026. Tap through it, or jump to a scene.</span></div>
+    <div class="brand"><b class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="30" height="30" aria-hidden="true"><defs><linearGradient id="arcg0" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg0)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></b><span>Phone mockup, 17 Dec 2026. Tap through it, or jump to a scene.</span></div>
     <div id="groups" class="stack" style="gap:var(--s5)"></div>
   </nav>
   <main class="stage" id="stage">
@@ -283,7 +287,7 @@ const TESTS = [
 ];
 
 /* ---------- thermal ramp ---------- */
-const STOPS = [[0, [154, 92, 240]], [.25, [221, 79, 166]], [.5, [240, 86, 63]], [.72, [249, 143, 31]], [.9, [251, 210, 74]], [1, [255, 243, 191]]];
+const STOPS = [[0, [63, 123, 255]], [.25, [122, 108, 255]], [.5, [212, 79, 176]], [.72, [255, 106, 61]], [.9, [255, 176, 46]], [1, [255, 241, 184]]];
 function ramp(t) {
   t = Math.max(0, Math.min(1, t));
   for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) { const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], k = (t - a) / (b - a); return ca.map((c, j) => Math.round(c + (cb[j] - c) * k)); }
@@ -355,7 +359,7 @@ function confirm() {
 const bar = (pct, cls = '') => `<span class="bar ${cls}" style="--w:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"><i></i></span>`;
 const tabs = on => `<nav class="tabs" role="tablist" aria-label="Sections">${[['today', 'Today'], ['character', 'Character'], ['body', 'Body']].map(([v, l]) => `<button type="button" role="tab" aria-selected="${v === on}" data-a="show" data-v="${v}">${l}</button>`).join('')}</nav>`;
 function sysWin(tag, title, body, actions) {
-  return `<div class="scrim center"><div class="sys" role="dialog" aria-label="System" style="--w:${(heat() * 100).toFixed(0)}%"><span class="sys-tag">${tag}</span><h3>${title}</h3>${body}<div class="sys-actions">${actions}</div></div></div>`;
+  return `<div class="scrim center"><div class="sys" role="dialog" aria-label="System" style="--w:${(heat() * 100).toFixed(0)}%"><i class="heat"></i><span class="sys-tag">${tag}</span><h3>${title}</h3>${body}<div class="sys-actions">${actions}</div></div></div>`;
 }
 function questCard(q, i) {
   const state = q.done ? `${I.check} Done` : `<span class="num">${q.unit === 'reps' ? Math.round(q.n) : clock(q.n)} / ${amount(q)}</span>${I.next}`;
@@ -374,25 +378,37 @@ function statRows(stats, placed, prog, spend) {
     return `<div class="stat"><div><span class="s-name">${name}</span><span class="s-means">${means}${extra}</span></div><div class="s-right"><span class="s-val num">${v}</span>${spend ? `<button type="button" class="icon-btn" data-a="spend" data-v="${id}" aria-label="Add a point to ${name}">${I.plus}</button>` : ''}</div>${prog ? `<div class="s-next">${bar(p * 100, 'stat slim')}<span class="num">${Math.round(p * 100)}% to ${stats[id] + 1}</span></div>` : ''}</div>`;
   }).join('')}</div>`;
 }
-function radar() {
-  const cx = 160, cy = 124, R = 92, top = Math.max(...STATS.map(([id]) => shown(id)), RANKS[S.rank + 1][2]);
-  const max = (RANKS.find(r => r[2] >= top) || RANKS[5])[2];
-  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5, k = Math.min(1, v / max); return [cx + R * k * Math.cos(a), cy + R * k * Math.sin(a)]; };
-  const poly = f => STATS.map((s, i) => pt(i, f(s[0])).map(n => n.toFixed(1)).join(',')).join(' ');
-  let g = '';
-  for (const [l, , barV] of RANKS.slice(1)) if (barV <= max) {
-    const nextBar = l === RANKS[S.rank + 1][0];
-    g += `<polygon points="${poly(() => barV)}" fill="none" stroke="${nextBar ? '#f4eeff' : '#7263b5'}" stroke-width="${nextBar ? 1.6 : 1}"/>`;
-    g += `<text class="rk" x="${cx + 5}" y="${(cy - R * barV / max + 14).toFixed(1)}">${l}</text>`;
-  }
-  STATS.forEach(([, name], i) => {
-    const [x, y] = pt(i, max), a = -Math.PI / 2 + i * 2 * Math.PI / 5, lx = cx + (R + 14) * Math.cos(a), ly = cy + (R + 14) * Math.sin(a) + 4;
-    g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(244,238,255,.16)"/>`;
-    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end'}">${name}</text>`;
-  });
-  g += `<polygon points="${poly(id => S.start[id])}" fill="none" stroke="#c3b8e2" stroke-width="1.4" stroke-dasharray="3 4"/>`;
-  g += `<polygon points="${poly(shown)}" fill="rgba(244,238,255,.2)" stroke="#f4eeff" stroke-width="2" stroke-linejoin="round"/>`;
-  return `<svg class="radar" viewBox="0 0 320 240" role="img" aria-label="The five stats against the rank bars">${g}</svg>`;
+// The mark: an open arc in the ramp's colours.
+const ARC = px => `<svg class="arc-mark" viewBox="0 0 88 88" width="${px}" height="${px}" aria-hidden="true"><defs><linearGradient id="arcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--t1)"/><stop offset=".5" stop-color="var(--t3)"/><stop offset="1" stop-color="var(--t5)"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg>`;
+
+// The character, in straight strokes on a 220 x 440 grid; the right side is the left one mirrored.
+const FIG = {
+  arm: 'M60 98 46 110 40 162 55 166 65 130Z M40 166 55 170 51 220 36 216Z M36 220 51 224 49 242 34 238Z',
+  leg: 'M74 234 107 246 103 320 81 320 70 272Z M81 324 103 324 99 398 83 398Z M83 402 99 402 106 420 72 420Z',
+  head: 'M96 30 124 30 129 46 123 62 110 71 97 62 91 46Z',
+  hair: 'M88 46 84 30 92 31 88 15 100 22 105 5 114 18 125 8 126 22 139 20 132 34 136 47 128 38 121 41 113 32 104 40 96 33Z',
+  neck: 'M101 69 119 69 122 82 98 82Z',
+  chest: 'M98 82 122 82 152 90 160 106 151 134 110 142 69 134 60 106 68 90Z',
+  abs: 'M71 137 110 145 149 137 143 178 139 208 81 208 77 178Z',
+  hips: 'M81 210 139 210 146 230 110 243 74 230Z',
+  heart: 'M124 103 132 112 124 121 116 112Z',
+  lines: 'M110 96V142M98 82 110 96 122 82M110 145V208M86 163H134M84 185H136M88 300 98 304M132 300 122 304'
+};
+// A zone's light grows with its stat and is full at the S bar (18). The square root keeps low stats visible.
+const lit = id => Math.min(1, Math.sqrt(shown(id) / 18));
+function figure(crop) {
+  const z = (d, id, mirror) => `<path class="zone" d="${d}" fill="color-mix(in srgb, var(--t1) ${Math.round(lit(id) * 78)}%, transparent)"${mirror ? ' transform="translate(220 0) scale(-1 1)"' : ''}/>`;
+  return `<svg class="fig glow" viewBox="${crop || '0 0 220 440'}" role="img" aria-label="Your character, drawn in outline. Each part of the body is lit by its stat.">` +
+    z(FIG.leg, 'agi') + z(FIG.leg, 'agi', true) + z(FIG.hips, 'agi') + z(FIG.arm, 'str') + z(FIG.arm, 'str', true) + z(FIG.abs, 'cor') + z(FIG.chest, 'str') + z(FIG.neck, 'res') + z(FIG.head, 'res') + z(FIG.hair, 'res') +
+    `<path class="dt" d="${FIG.lines}"/><path class="zone" d="${FIG.heart}" fill="color-mix(in srgb, var(--t5) ${Math.round(lit('sta') * 100)}%, transparent)"/></svg>`;
+}
+// Each line runs from a stat's label to the zone it names: [side, stat, top, x where the line ends].
+const CALLS = [['l', 'res', 28, 157], ['l', 'str', 100, 118], ['l', 'agi', 212, 140], ['r', 'sta', 84, 195], ['r', 'cor', 160, 198]];
+const SHORT = {str: n => `${n} push-ups`, cor: n => `${n} sit-ups`, agi: n => `${n} squats a min`, sta: n => `${n} min run`, res: () => 'days you clear'};
+function scan() {
+  const wires = CALLS.map(([side, , top, x]) => `<path d="M${side === 'l' ? 86 : 272} ${top + 8}H${x}"/><circle cx="${x}" cy="${top + 8}" r="3"/>`).join('');
+  const calls = CALLS.map(([side, id, top]) => `<span class="call ${side}" style="top:${top}px">${statName(id)}<b class="num">${shown(id)}</b><small>${SHORT[id](id === 'res' ? 0 : fromScale(id, S.stats[id]))}</small></span>`).join('');
+  return `<div class="scan">${figure()}<svg class="wires" viewBox="0 0 350 360" aria-hidden="true">${wires}</svg>${calls}</div>`;
 }
 
 /* ---------- screens ---------- */
@@ -401,7 +417,7 @@ const obNext = (to, label = 'Next') => `<div class="ob-foot"><button type="butto
 const picks = (list, key) => list.map((l, i) => `<button type="button" class="pick" data-a="pick" data-v="${key}:${i}" aria-pressed="${N[key].includes(i)}">${l}</button>`).join('');
 
 const VIEW = {
-  welcome: () => `<div class="ob"><div class="mark">Arc RPG</div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
+  welcome: () => `<div class="ob"><div class="mark">${ARC(92)}<span class="wordmark">Arc <i>RPG</i></span></div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
 
   'ob-name': () => `<div class="ob">${obTop(1, 'welcome')}<h1>What should the System call you?</h1><div class="ob-body"><label class="field" for="obName"><span>Name</span><input id="obName" type="text" maxlength="24" autocomplete="off" value="${N.name}" placeholder="Kestrel"></label></div>${obNext('ob-body')}</div>`,
 
@@ -421,7 +437,7 @@ const VIEW = {
     if (T.phase === 'run') return `<div class="ob">${head}<h1>${t.name}</h1><button type="button" class="t-zone" data-a="teststop"><span class="t-clock num" id="tClock">${t.kind === 'minute' ? '1:00' : '0:00'}</span><span>${t.kind === 'minute' ? 'Keep going. It stops by itself.' : 'Tap anywhere when you stop'}</span></button></div>`;
     if (T.phase === 'count') return `<div class="ob">${head}<h1>How many ${t.name.toLowerCase()}?</h1><div class="ob-body" style="justify-content:center;gap:var(--s5)"><div class="stepper"><button type="button" class="icon-btn" data-a="testn" data-v="-1" aria-label="One less">${I.minus}</button><b class="num">${T.n}</b><button type="button" class="icon-btn" data-a="testn" data-v="1" aria-label="One more">${I.plus}</button></div><div class="stepper"><button type="button" class="btn" data-a="testn" data-v="-5">5 less</button><button type="button" class="btn" data-a="testn" data-v="5">5 more</button></div><p class="lead" style="text-align:center">That measures as <b style="color:var(--ink)">${statName(t.stat)} ${toScale(t.stat, T.n)}</b></p></div>${`<div class="ob-foot"><button type="button" class="btn primary block" data-a="testsave">Save</button></div>`}</div>`;
     const v = toScale(t.stat, T.n), last = T.i === TESTS.length - 1;
-    return `<div class="ob">${head}<div class="ob-body" style="justify-content:center"><div class="sys" style="--w:0%"><span class="sys-tag">System</span><h3>${statName(t.stat)} ${v}</h3><p>${BODY[t.stat](T.n)}. ${v >= 3 ? `That is past the rank ${RANKS.filter(r => r[2] <= v).pop()[0]} bar.` : 'The rank D bar is 3.'}</p></div></div><div class="ob-foot"><button type="button" class="btn primary block" data-a="testnext">${last ? 'See my character' : `Next test: ${TESTS[T.i + 1].name}`}</button></div></div>`;
+    return `<div class="ob">${head}<div class="ob-body" style="justify-content:center"><div class="sys" style="--w:0%"><i class="heat"></i><span class="sys-tag">System</span><h3>${statName(t.stat)} ${v}</h3><p>${BODY[t.stat](T.n)}. ${v >= 3 ? `That is past the rank ${RANKS.filter(r => r[2] <= v).pop()[0]} bar.` : 'The rank D bar is 3.'}</p></div></div><div class="ob-foot"><button type="button" class="btn primary block" data-a="testnext">${last ? 'See my character' : `Next test: ${TESTS[T.i + 1].name}`}</button></div></div>`;
   },
 
   'ob-reveal'() {
@@ -430,7 +446,7 @@ const VIEW = {
     const [, reps, mins] = TIERS[N.tier];
     const quest = [`${m.str ? round5(2 * m.str) : reps} push-ups`, `${m.cor ? round5(2 * m.cor) : reps} sit-ups`, `${m.agi ? round5(2 * m.agi) : reps} squats`, `a ${m.sta ? Math.max(10, m.sta) : mins}-minute run`];
     const rows = STATS.map(([id, name]) => `<div class="stat"><div><span class="s-name">${name}</span><span class="s-means">${id === 'res' ? 'Grows each day you clear all four quests' : m[id] ? BODY[id](m[id]) : 'Not measured yet'}</span></div><span class="s-val num">${st[id]}</span></div>`).join('');
-    return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>E</b></div><div class="c-id"><strong>${N.name || 'Kestrel'}</strong><span>Newcomer, level 1</span></div></div><div>${rows}</div><div class="sys" style="--w:0%"><span class="sys-tag">System</span><h3>Daily quest issued</h3><p>${quest.slice(0, 3).join(', ')} and ${quest[3]}. It follows your stats: when one rises, its quest grows.</p><div class="sys-actions"><button type="button" class="btn primary" data-a="go" data-v="today">Begin</button></div></div></div>`;
+    return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>E</b></div><div class="c-id"><strong>${N.name || 'Kestrel'}</strong><span>Newcomer, level 1</span></div></div><div>${rows}</div><div class="sys" style="--w:0%"><i class="heat"></i><span class="sys-tag">System</span><h3>Daily quest issued</h3><p>${quest.slice(0, 3).join(', ')} and ${quest[3]}. It follows your stats: when one rises, its quest grows.</p><div class="sys-actions"><button type="button" class="btn primary" data-a="go" data-v="today">Begin</button></div></div></div>`;
   },
 
   today() {
@@ -439,11 +455,11 @@ const VIEW = {
       ? `<header class="hero"><div class="lv"><span>Exam day</span><b>${nx[0]}</b></div><div class="who"><strong>Rank ${nx[0]} exam</strong><span class="chip">${ex.tasks.filter(t => t.done).length} of ${ex.tasks.length} confirmed</span><small>Ends at midnight</small></div></header>`
       : `<header class="hero"><div class="lv"><span>Level</span><b class="num">${S.level}</b></div><div class="who"><strong>${S.name}</strong><span class="chip">Rank ${RANKS[S.rank][0]}</span><small>${S.streak}-day streak</small></div></header><div>${bar(S.xp / S.need * 100, 'xp')}<div class="meta num"><span>${fmt(S.xp)} / ${fmt(S.need)} XP</span><span>${fmt(S.need - S.xp)} to level ${S.level + 1}</span></div></div><button type="button" class="strip" data-a="show" data-v="character" aria-label="Open your stats">${STATS.map(([id, name]) => `<span><b class="num">${shown(id)}</b><small>${name}</small></span>`).join('')}</button>`;
     let exam = '';
-    if (ex.state === 'ready') exam = `<button type="button" class="exam-card" data-a="show" data-v="exam"><span class="letter">${nx[0]}</span><span><b>Rank ${nx[0]} exam</b><span>Your stats clear the bar. Every task in one day.</span></span>${I.next}</button>`;
-    if (ex.state === 'wait') { const t = ex.tasks[ex.miss.i]; exam = `<div class="exam-card"><span class="letter">${nx[0]}</span><span><b>Rank ${nx[0]} exam</b><span>You can try again in 3 days</span></span><span class="chip">Waiting</span></div><p class="focus">Work on ${statName(t.stat)}. The exam asked for ${t.target} ${t.unit} and you managed ${ex.miss.got}. That measures as ${statName(t.stat)} ${toScale(t.stat, ex.miss.got)}, and the rank ${nx[0]} bar is ${nx[2]}.</p>`; }
-    if (on) exam = `<div class="stack">${ex.tasks.map((t, i) => `<div class="task ${t.done ? 'is-done' : ''}"><div><b>${t.text}</b><span class="muted">${statName(t.stat)}</span></div>${t.done ? `<span class="q-state">${I.check} Confirmed</span>` : `<div class="two"><button type="button" class="btn primary" data-a="taskdone" data-v="${i}">I did it</button><button type="button" class="btn" data-a="taskshort" data-v="${i}">I fell short</button></div>`}</div>`).join('')}</div><p class="foot">Fall short on a task and you record what you managed. The exam ends and you can try again in 3 days.</p>`;
+    if (ex.state === 'ready') exam = `<button type="button" class="exam-card cut" data-a="show" data-v="exam"><span class="letter">${nx[0]}</span><span><b>Rank ${nx[0]} exam</b><span>Your stats clear the bar. Every task in one day.</span></span>${I.next}</button>`;
+    if (ex.state === 'wait') { const t = ex.tasks[ex.miss.i]; exam = `<div class="exam-card cut"><span class="letter">${nx[0]}</span><span><b>Rank ${nx[0]} exam</b><span>You can try again in 3 days</span></span><span class="chip">Waiting</span></div><p class="focus">Work on ${statName(t.stat)}. The exam asked for ${t.target} ${t.unit} and you managed ${ex.miss.got}. That measures as ${statName(t.stat)} ${toScale(t.stat, ex.miss.got)}, and the rank ${nx[0]} bar is ${nx[2]}.</p>`; }
+    if (on) exam = `<div class="stack">${ex.tasks.map((t, i) => `<div class="task cut ${t.done ? 'is-done' : ''}"><div><b>${t.text}</b><span class="muted">${statName(t.stat)}</span></div>${t.done ? `<span class="q-state">${I.check} Confirmed</span>` : `<div class="two"><button type="button" class="btn primary" data-a="taskdone" data-v="${i}">I did it</button><button type="button" class="btn" data-a="taskshort" data-v="${i}">I fell short</button></div>`}</div>`).join('')}</div><p class="foot">Fall short on a task and you record what you managed. The exam ends and you can try again in 3 days.</p>`;
     const quests = S.mode === 'rest'
-      ? `<div class="rest"><h3>Rest day</h3><p>No quest today. Your streak holds at ${S.streak} days and your stats don't slip.</p><p class="muted">Tomorrow: pull-ups, sit-ups, squats and a run.</p><button type="button" class="btn" data-a="show" data-v="rest-settings">Change my rest days</button></div>`
+      ? `<div class="rest cut"><h3>Rest day</h3><p>No quest today. Your streak holds at ${S.streak} days and your stats don't slip.</p><p class="muted">Tomorrow: pull-ups, sit-ups, squats and a run.</p><button type="button" class="btn" data-a="show" data-v="rest-settings">Change my rest days</button></div>`
       : on ? `<div class="sec"><h2>Today's quest</h2><span>${n} of 4 confirmed</span></div><p class="foot">Your four daily quests are still open below the exam and pay as usual.</p>`
       : `<div class="sec"><h2>Today's quest</h2><span class="num">Resets in 12:58</span></div><div class="stack">${S.quests.map(questCard).join('')}</div><p class="foot">${n === 4 ? `All four confirmed. Day cleared, streak at ${S.streak} days.` : `${n} of 4 confirmed. Confirm all four by midnight for +${XP_DAY} XP.`}</p>`;
     return `<div class="view">${hero}${exam}${quests}</div>${tabs('today')}${S.cleared ? VIEW.clearedSheet() : ''}`;
@@ -491,21 +507,21 @@ const VIEW = {
 
   character() {
     const r = RANKS[S.rank], nx = RANKS[S.rank + 1], open = STATS.every(([id]) => shown(id) >= nx[2]);
-    return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>${r[0]}</b></div><div class="c-id"><strong>${S.name}</strong><span>${r[1]}, level ${S.level}, ${S.streak}-day streak</span></div></div>${S.points ? `<div class="points num">${S.points} stat ${S.points === 1 ? 'point' : 'points'} to place</div>` : ''}${radar()}<p class="foot">Each ring is a rank bar, the same for every stat. The dashed shape is where you started. ${open ? `Every stat is past the ${nx[0]} ring: the rank ${nx[0]} exam is open.` : `Reach the ${nx[0]} ring on every stat to open the rank ${nx[0]} exam.`}</p>${statRows(S.stats, S.placed, S.prog, S.points > 0)}<div class="stack"><button type="button" class="btn" data-a="teststart">Measure again</button><button type="button" class="btn" data-a="show" data-v="rest-settings">Rest and reminders</button></div></div>${tabs('character')}`;
+    return `<div class="view"><div class="c-head"><div class="rank-badge"><span>Rank</span><b>${r[0]}</b></div><div class="c-id"><strong>${S.name}</strong><span>${r[1]}, level ${S.level}, ${S.streak}-day streak</span></div></div>${S.points ? `<div class="points num">${S.points} stat ${S.points === 1 ? 'point' : 'points'} to place</div>` : ''}${scan()}<p class="foot">Each part of the body is lit by its stat, and the heart is Stamina. ${open ? `Every stat is at the rank ${nx[0]} bar (${nx[2]}) or past it: the rank ${nx[0]} exam is open.` : `Reach ${nx[2]} on every stat to open the rank ${nx[0]} exam.`}</p>${statRows(S.stats, S.placed, S.prog, S.points > 0)}<div class="stack"><button type="button" class="btn" data-a="teststart">Measure again</button><button type="button" class="btn" data-a="show" data-v="rest-settings">Rest and reminders</button></div></div>${tabs('character')}`;
   },
 
-  'rest-settings': () => `<div class="view"><div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="character" aria-label="Back">${I.back}</button><h2 style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</h2></div><div class="card"><h3>Rest days</h3>${dayPicker()}<p class="foot">One or two a week. No quest, the streak holds, stats don't slip.</p></div><div class="card"><h3>Full rest</h3><button type="button" class="pick" data-a="fullrest" aria-pressed="${S.fullRest}"><span>Pause every quest<small>For an injury or an illness. Your streak freezes. Stats start to slip after 7 days.</small></span></button></div><div class="card"><h3>What the System sends</h3><div class="set-row">Daily quest issued<span>7:00 AM</span></div><div class="set-row">Quests still open<span>3 hours before midnight</span></div><div class="set-row">Rank exam available<span>When it opens</span></div><div class="set-row">Quiet hours<span>10:00 PM to 7:00 AM</span></div></div></div>`,
+  'rest-settings': () => `<div class="view"><div class="ob-top"><button type="button" class="icon-btn" data-a="show" data-v="character" aria-label="Back">${I.back}</button><h2 style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</h2></div><div class="card cut"><h3>Rest days</h3>${dayPicker()}<p class="foot">One or two a week. No quest, the streak holds, stats don't slip.</p></div><div class="card cut"><h3>Full rest</h3><button type="button" class="pick" data-a="fullrest" aria-pressed="${S.fullRest}"><span>Pause every quest<small>For an injury or an illness. Your streak freezes. Stats start to slip after 7 days.</small></span></button></div><div class="card cut"><h3>What the System sends</h3><div class="set-row">Daily quest issued<span>7:00 AM</span></div><div class="set-row">Quests still open<span>3 hours before midnight</span></div><div class="set-row">Rank exam available<span>When it opens</span></div><div class="set-row">Quiet hours<span>10:00 PM to 7:00 AM</span></div></div></div>`,
 
   body() {
     const w = [182, 181.9, 181.2, 181.3, 180.4, 180.1, 179.8, 179.3, 179.6, 179.0, 178.9, 178.6, 178.4];
     const lo = 177.5, hi = 182.5, X = i => 16 + i * (288 / (w.length - 1)), Y = v => 14 + (hi - v) / (hi - lo) * 76;
     const line = w.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    return `<div class="view"><div class="sec"><h2>Body</h2><span>From Apple Health, today 7:02 AM</span></div><div class="card"><div class="figure"><b class="num">178.4</b><span>lb</span><span class="muted" style="margin-left:auto;font-size:var(--fs-label)">3.6 lb less in 12 weeks</span></div><svg class="chart" viewBox="0 0 320 124" role="img" aria-label="Weight over the last 12 weeks, from 182 to 178.4 pounds"><line x1="16" y1="${Y(182)}" x2="304" y2="${Y(182)}" stroke="rgba(244,238,255,.16)"/><line x1="16" y1="${Y(178)}" x2="304" y2="${Y(178)}" stroke="rgba(244,238,255,.16)"/><polygon points="16,${Y(lo)} ${line} 304,${Y(lo)}" fill="rgba(244,238,255,.1)"/><polyline points="${line}" fill="none" stroke="#f4eeff" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(178.4)}" r="5" fill="#f4eeff"/><text x="16" y="${Y(182) - 5}">182</text><text x="16" y="${Y(178) - 5}">178</text><text x="16" y="120">12 weeks ago</text><text x="304" y="120" text-anchor="end">Today</text></svg><button type="button" class="btn">Log a weight by hand</button></div><div class="card"><h3>Height</h3><div class="set-row" style="border:0;padding:0;min-height:0">5 ft 10 in<span>Set when you created the character</span></div></div><div class="card"><h3>Apple Health</h3><div class="set-row">Weight<span>Reading</span></div><div class="set-row">Runs and walks<span>Reading</span></div><div class="set-row">Exercise minutes<span>Reading</span></div><p class="foot">What Health already measured is offered when you open a quest. You still confirm every quest yourself.</p></div></div>${tabs('body')}`;
+    return `<div class="view"><div class="sec"><h2>Body</h2><span>From Apple Health, today 7:02 AM</span></div><div class="card cut"><div class="figure"><b class="num">178.4</b><span>lb</span><span class="muted" style="margin-left:auto;font-size:var(--fs-label)">3.6 lb less in 12 weeks</span></div><svg class="chart" viewBox="0 0 320 124" role="img" aria-label="Weight over the last 12 weeks, from 182 to 178.4 pounds"><line x1="16" y1="${Y(182)}" x2="304" y2="${Y(182)}" stroke="rgba(237,243,255,.16)"/><line x1="16" y1="${Y(178)}" x2="304" y2="${Y(178)}" stroke="rgba(237,243,255,.16)"/><polygon points="16,${Y(lo)} ${line} 304,${Y(lo)}" fill="rgba(237,243,255,.1)"/><polyline points="${line}" fill="none" stroke="#edf3ff" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(178.4)}" r="5" fill="#edf3ff"/><text x="16" y="${Y(182) - 5}">182</text><text x="16" y="${Y(178) - 5}">178</text><text x="16" y="120">12 weeks ago</text><text x="304" y="120" text-anchor="end">Today</text></svg><button type="button" class="btn">Log a weight by hand</button></div><div class="card cut"><h3>Height</h3><div class="set-row" style="border:0;padding:0;min-height:0">5 ft 10 in<span>Set when you created the character</span></div></div><div class="card cut"><h3>Apple Health</h3><div class="set-row">Weight<span>Reading</span></div><div class="set-row">Runs and walks<span>Reading</span></div><div class="set-row">Exercise minutes<span>Reading</span></div><p class="foot">What Health already measured is offered when you open a quest. You still confirm every quest yourself.</p></div></div>${tabs('body')}`;
   },
 
   lock() {
     const n = doneCount(), nx = S.quests[nextOpen()];
-    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Arc RPG, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app">A</span><div><b>Arc RPG<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app">A</span><div><b>Arc RPG<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app">A</span><div><b>Arc RPG<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
+    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Arc RPG, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app">${ARC(28)}</span><div><b>Arc RPG<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app">${ARC(28)}</span><div><b>Arc RPG<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app">${ARC(28)}</span><div><b>Arc RPG<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
   }
 };
 
@@ -553,7 +569,7 @@ const SCENES = [
     ['rankup', 'Rank up', ['reward-moments', 'exam-entry'], 'The largest moment in the app.']
   ]],
   ['Character and body', [
-    ['character', 'Character', ['stat-scale'], '<b>New rule.</b> Every stat uses the same rank bars (D 3, C 5, B 8, A 12, S 18), so the radar\'s rings are the ranks. Under each number is what it means in the body. Placed points are counted apart.'],
+    ['character', 'Character', ['stat-scale'], 'The character is a figure in outline, and it is the stat sheet: each part of the body is lit by its stat, and the heart is Stamina. <b>New rule.</b> Every stat uses the same rank bars (D 3, C 5, B 8, A 12, S 18). Under each number is what it means in the body. Placed points are counted apart.'],
     ['rest-settings', 'Rest and reminders', ['planned-rest', 'notifications-widget'], 'Rest days, full rest for an injury, and when the System may write, with quiet hours.'],
     ['body', 'Body', ['body-later', 'apple-health'], 'Only weight in the first release. Water, food and movement nudges come later.']
   ]],
@@ -695,7 +711,9 @@ screen.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' 
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-scene]'); if (b) go(b.dataset.scene); });
 $('#scenesBtn').addEventListener('click', () => $('#left').classList.toggle('is-open'));
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== cur && SCENE[id]) go(id); });
-function fit() { const st = $('#stage'), k = Math.min(1, (st.clientHeight - 64) / 844, (st.clientWidth - 64) / 390); document.documentElement.style.setProperty('--k', k > .2 ? k.toFixed(3) : 1); }
+const SHOT = location.search.includes('shot');
+if (SHOT) document.documentElement.classList.add('shot');
+function fit() { if (SHOT) return; const st = $('#stage'), k = Math.min(1, (st.clientHeight - 64) / 844, (st.clientWidth - 64) / 390); document.documentElement.style.setProperty('--k', k > .2 ? k.toFixed(3) : 1); }
 addEventListener('resize', fit); fit();
 go(location.hash.slice(1) || 'today');
 })();

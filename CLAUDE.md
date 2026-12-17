@@ -2,7 +2,7 @@
 
 A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, private, at
 `~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app itself is
-still to be built from the design.
+still to be built from the design. It was called Stoke until 2026-12-17.
 
 ## Where things are
 
@@ -44,7 +44,11 @@ pnpm typecheck        # the app, and the rules through it
   base components; `phone-mockup.html` and `design-system.html` are built only from it. A new
   colour, size or component goes into `arc-rpg.css` first, then into a screen. Its four rules:
   thermal colour is today's effort and nothing else, no state by colour alone, 48px targets,
-  no text under 13px.
+  no text under 13px. The look he chose on 2026-12-17: dark blue, cut-corner panels, Chakra
+  Petch, a body-scan figure as the character sheet, an open arc as the mark.
+- **The pictures in `docs/screenshots/`** are made from the mockup by
+  `docs/screenshots/make.sh` (`phone-mockup.html?shot#<scene>` draws the phone alone). Run it
+  after the mockup changes; the README shows them.
 - **The System is a pop-up with text.** It has no voice and no personality.
 - **The prototype shows the idea, not the design.**
   `docs/prototype/first-prototype.html` is where the concept was read from: do not copy its

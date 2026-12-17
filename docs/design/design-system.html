@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arc RPG design system</title>
-<meta name="claude:search" content="The design system of Arc RPG, a fitness app that plays like a role-playing game. It shows the colour tokens with the thermal ramp from violet to white-hot, the type scale, spacing and radius, and the base components: buttons, chips, bars, the heat ring, the quest card, the System window and the stat row. A dark reference page to read, also known as a style guide or component library.">
+<meta name="claude:search" content="The design system of Arc RPG, a fitness app that plays like a role-playing game. It shows the dark blue colour tokens with a thermal ramp from blue to gold, the angular display type, the cut-corner panels, and the base components: buttons, chips, bars, the heat ring, the arc mark, the quest card, the System window, the stat row and the body scan figure. A dark reference page to read, also known as a style guide or component library.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="arc-rpg.css">
 <style>
 /* Layout: one reading column. Each section is a ruled band: tokens as rows you can read across,
@@ -15,113 +15,117 @@
    Everything shown comes from arc-rpg.css; this file only arranges it. */
 body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.5 var(--body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:60rem;margin:0 auto;padding:var(--s7) 20px;display:flex;flex-direction:column;gap:var(--s7)}
-header h1{font:400 var(--fs-d2)/1.05 var(--display);text-wrap:balance}
-header p{max-width:38rem;margin-top:var(--s3);color:var(--ink-2)}
+header .wordmark{font-size:40px}
+header p{max-width:38rem;margin-top:var(--s4);color:var(--ink-2)}
 section{display:flex;flex-direction:column;gap:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
-section>h2{font:400 var(--fs-d1)/1.1 var(--display)}
-h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+section>h2{font:700 var(--fs-d1)/1.1 var(--display)}
+h3.k{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--s4)}
-.rules li{padding:var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--surface)}
+.rules li{padding:var(--s4);background:var(--surface)}
 .rules b{display:block;margin-bottom:var(--s1);font:600 var(--fs-body)/1.3 var(--body)}
 .rules span{font-size:var(--fs-label);color:var(--ink-2)}
 .tok{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--s3)}
 .sw{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-support);color:var(--ink-2)}
-.sw i{height:64px;border-radius:var(--r-m);border:1px solid var(--line)}
+.sw i{height:64px;border-radius:var(--r);border:1px solid var(--line)}
 .sw b{font:600 var(--fs-label)/1.2 var(--body);color:var(--ink)}
-.ramp{height:28px;border-radius:var(--r-pill);background:var(--thermal)}
+.ramp{height:28px;border-radius:var(--r);background:var(--thermal)}
+.note{font-size:var(--fs-label);color:var(--ink-2);max-width:38rem}
 .type{display:flex;flex-direction:column;gap:var(--s3)}
 .type div{display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:baseline;gap:var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
 .type small{font-size:var(--fs-support);color:var(--ink-2)}
-.type .d{font-family:var(--display);line-height:1.15;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
+.type .d{font:700 1em/1.1 var(--display);min-width:0;overflow-wrap:anywhere}
 .boxes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s4);font-size:var(--fs-support);color:var(--ink-2)}
 .boxes span{display:flex;flex-direction:column;align-items:center;gap:6px}
 .boxes i{display:block;background:var(--edge)}
-.boxes i.r{width:64px;height:64px;background:var(--raise);border:1.5px solid var(--edge)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:var(--s5);align-items:start}
 .demo{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
-.stage{display:flex;flex-direction:column;gap:var(--s3);padding:20px;border-radius:var(--r-l);background:var(--surface)}
+.stage{display:flex;flex-direction:column;gap:var(--s3);padding:20px;background:var(--surface)}
 .stage.row{flex-direction:row;flex-wrap:wrap;align-items:center}
 .stage.hot{background:var(--hot-face);color:var(--ember)}
 .demo>p{font-size:var(--fs-label);color:var(--ink-2);max-width:34rem}
 .labelled{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3);font:600 var(--fs-label)/1 var(--body)}
-.hot-num{font:400 var(--fs-d4)/.9 var(--display)}
+.hot-num{font:700 var(--fs-d4)/.9 var(--display)}
+.icon{display:grid;place-items:center;width:96px;height:96px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.scanbox{width:350px;max-width:100%;margin:0 auto}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <h1>Arc RPG design system</h1>
+  <span class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="44" height="44" aria-hidden="true"><defs><linearGradient id="arcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></span>
+  <h1 class="sr">Arc RPG design system</h1>
   <p>The tokens and the base components of the app, as they are in <code>arc-rpg.css</code>. The phone mockup is built only from these.</p>
 </header>
 
 <section aria-labelledby="h-rules">
   <h2 id="h-rules">Four rules</h2>
   <ul class="rules">
-    <li><b>Thermal colour is data</b><span>The ramp shows today's effort and nothing else. Level, XP and stats stay in ink.</span></li>
-    <li><b>No state by colour alone</b><span>A bar carries its number, a done quest says Done, a rest day says Rest.</span></li>
-    <li><b>48px targets</b><span>Nothing a finger is asked to hit is smaller. The main action of a screen is 56px or more.</span></li>
-    <li><b>13px is the floor</b><span>No text is smaller, and secondary text keeps 9.6:1 on the background.</span></li>
+    <li class="cut"><b>Thermal colour is data</b><span>The interface is cold blue. Today's effort heats it, from blue to gold, and nothing else is warm. Level, XP and stats stay in ink and blue.</span></li>
+    <li class="cut"><b>No state by colour alone</b><span>A bar carries its number, a done quest says Done, a rest day says Rest.</span></li>
+    <li class="cut"><b>48px targets</b><span>Nothing a finger is asked to hit is smaller. The main action of a screen is 56px or more.</span></li>
+    <li class="cut"><b>13px is the floor</b><span>No text is smaller, and secondary text keeps 9.5:1 on the background.</span></li>
   </ul>
 </section>
 
 <section aria-labelledby="h-colour">
   <h2 id="h-colour">Colour</h2>
-  <h3>Surfaces and lines</h3>
+  <h3 class="k">Surfaces and lines</h3>
   <div class="tok">
-    <div class="sw"><i style="background:var(--void)"></i><b>void</b>#0e0720. Behind the app, inside every track.</div>
-    <div class="sw"><i style="background:var(--surface)"></i><b>surface</b>#1a1036. The app's background.</div>
-    <div class="sw"><i style="background:var(--raise)"></i><b>raise</b>#271a4d. Cards.</div>
-    <div class="sw"><i style="background:var(--raise-2)"></i><b>raise-2</b>#35255f. Selected, pressed.</div>
-    <div class="sw"><i style="background:var(--edge)"></i><b>edge</b>#7263b5. Borders of controls and tracks, 3.6:1.</div>
+    <div class="sw"><i style="background:var(--void)"></i><b>void</b>#060b17. Behind the app, inside every track.</div>
+    <div class="sw"><i style="background:var(--surface)"></i><b>surface</b>#0b1326. The app's background.</div>
+    <div class="sw"><i style="background:var(--raise)"></i><b>raise</b>#13203c. Panels.</div>
+    <div class="sw"><i style="background:var(--raise-2)"></i><b>raise-2</b>#1c2d52. Selected, pressed.</div>
+    <div class="sw"><i style="background:var(--edge)"></i><b>edge</b>#4f6fae. Borders of panels, controls and tracks, 3.7:1.</div>
   </div>
-  <h3>Ink</h3>
+  <h3 class="k">Ink</h3>
   <div class="tok">
-    <div class="sw"><i style="background:var(--ink)"></i><b>ink</b>#f4eeff. Text, XP, primary controls, 15.8:1.</div>
-    <div class="sw"><i style="background:var(--ink-2)"></i><b>ink-2</b>#c3b8e2. Secondary text, 9.6:1.</div>
-    <div class="sw"><i style="background:var(--ember)"></i><b>ember</b>#1f0a13. Text on hot surfaces.</div>
+    <div class="sw"><i style="background:var(--ink)"></i><b>ink</b>#edf3ff. Text, XP, primary controls, 16.6:1.</div>
+    <div class="sw"><i style="background:var(--ink-2)"></i><b>ink-2</b>#aabbd9. Secondary text, 9.5:1.</div>
+    <div class="sw"><i style="background:var(--ember)"></i><b>ember</b>#1c0d05. Text on hot surfaces.</div>
   </div>
-  <h3>Thermal ramp, cold to white-hot</h3>
-  <div class="ramp" role="img" aria-label="The thermal gradient from violet through magenta, red, orange and yellow to white-hot"></div>
+  <h3 class="k">Thermal ramp, cold to hot</h3>
+  <div class="ramp" role="img" aria-label="The thermal gradient from blue through violet, magenta and orange to gold"></div>
   <div class="tok">
-    <div class="sw"><i style="background:var(--t1)"></i><b>t1</b>#9a5cf0, 4.4:1</div>
-    <div class="sw"><i style="background:var(--t2)"></i><b>t2</b>#dd4fa6, 4.9:1</div>
-    <div class="sw"><i style="background:var(--t3)"></i><b>t3</b>#f0563f, 5.2:1</div>
-    <div class="sw"><i style="background:var(--t4)"></i><b>t4</b>#f98f1f, 7.7:1</div>
-    <div class="sw"><i style="background:var(--t5)"></i><b>t5</b>#fbd24a, 12.3:1</div>
-    <div class="sw"><i style="background:var(--t6)"></i><b>t6</b>#fff3bf, 16.1:1</div>
+    <div class="sw"><i style="background:var(--t1)"></i><b>t1</b>#3f7bff, 4.8:1. The interface's blue.</div>
+    <div class="sw"><i style="background:var(--t2)"></i><b>t2</b>#7a6cff, 4.8:1</div>
+    <div class="sw"><i style="background:var(--t3)"></i><b>t3</b>#d44fb0, 4.9:1</div>
+    <div class="sw"><i style="background:var(--t4)"></i><b>t4</b>#ff6a3d, 6.5:1</div>
+    <div class="sw"><i style="background:var(--t5)"></i><b>t5</b>#ffb02e, 10.1:1</div>
+    <div class="sw"><i style="background:var(--t6)"></i><b>t6</b>#fff1b8, 16.3:1</div>
   </div>
-  <p class="demo" style="font-size:var(--fs-label);color:var(--ink-2);max-width:38rem">Contrast is measured against surface. The prototype's coldest stop was 1.6:1 and its empty track 1.2:1, so the start of a bar could not be seen. Here the coldest stop is 4.4:1 and a track is a dark trough with an edge.</p>
+  <p class="note">Contrast is measured against surface. A day starts cold, in the interface's own blue, and the quests heat it. A track is a dark trough with an edge, so an empty bar still shows.</p>
 </section>
 
 <section aria-labelledby="h-type">
   <h2 id="h-type">Type</h2>
   <div class="type">
-    <div><small>d5, 148px<br>The count in a quest</small><span class="d" style="font-size:var(--fs-d5)">60</span></div>
-    <div><small>d4, 96px<br>Level, streak</small><span class="d" style="font-size:var(--fs-d4)">9</span></div>
+    <div><small>d5, 148px<br>The count in a quest</small><span class="d num" style="font-size:var(--fs-d5)">60</span></div>
+    <div><small>d4, 96px<br>Level, streak</small><span class="d num" style="font-size:var(--fs-d4)">9</span></div>
     <div><small>d3, 64px</small><span class="d" style="font-size:var(--fs-d3)">Rank D</span></div>
-    <div><small>d2, 40px</small><span class="d" style="font-size:var(--fs-d2)">178.4 lb</span></div>
-    <div><small>d1, 28px<br>Screen titles</small><span class="d" style="font-size:var(--fs-d1);letter-spacing:0">Pick your rest days</span></div>
+    <div><small>d2, 40px</small><span class="d num" style="font-size:var(--fs-d2)">178.4 lb</span></div>
+    <div><small>d1, 28px<br>Screen titles</small><span class="d" style="font-size:var(--fs-d1)">Pick your rest days</span></div>
     <div><small>title, 20px, 600</small><span style="font:600 var(--fs-title)/1.2 var(--body)">Rest and reminders</span></div>
     <div><small>body, 16px</small><span>The System issues the quest. You do it and confirm it.</span></div>
-    <div><small>label, 14px, 600</small><span style="font:600 var(--fs-label)/1.2 var(--body)">60 / 100</span></div>
+    <div><small>label, 14px, 600, caps</small><span style="font:600 var(--fs-label)/1.2 var(--body);letter-spacing:var(--caps);text-transform:uppercase">Character</span></div>
     <div><small>support, 13px</small><span style="font-size:var(--fs-support);color:var(--ink-2)">Core, obliques. Nothing is set smaller than this.</span></div>
   </div>
-  <p class="demo" style="font-size:var(--fs-label);color:var(--ink-2)">Display is Dela Gothic One, for numbers and short titles only. Everything else is Instrument Sans.</p>
+  <p class="note">Display is Chakra Petch at weight 700, for numbers and short titles only. Everything else is Instrument Sans. Uppercase with wide spacing is for labels a finger hits or a glance reads: buttons, tabs, chips.</p>
 </section>
 
 <section aria-labelledby="h-space">
-  <h2 id="h-space">Space, radius, size</h2>
-  <h3>Space</h3>
+  <h2 id="h-space">Space, shape, size</h2>
+  <h3 class="k">Space</h3>
   <div class="boxes">
     <span><i style="width:4px;height:4px"></i>s1, 4</span><span><i style="width:8px;height:8px"></i>s2, 8</span><span><i style="width:12px;height:12px"></i>s3, 12</span><span><i style="width:16px;height:16px"></i>s4, 16</span><span><i style="width:24px;height:24px"></i>s5, 24</span><span><i style="width:32px;height:32px"></i>s6, 32</span><span><i style="width:48px;height:48px"></i>s7, 48</span>
   </div>
-  <h3>Radius</h3>
+  <h3 class="k">Shape</h3>
   <div class="boxes">
-    <span><i class="r" style="border-radius:var(--r-s)"></i>r-s, 10</span><span><i class="r" style="border-radius:var(--r-m)"></i>r-m, 14. Controls</span><span><i class="r" style="border-radius:var(--r-l)"></i>r-l, 20. Cards</span><span><i class="r" style="border-radius:var(--r-xl)"></i>r-xl, 28. Sheets</span><span><i class="r" style="border-radius:var(--r-pill);width:112px"></i>r-pill. Buttons, bars</span>
+    <span><i style="width:112px;height:48px;background:var(--raise);border:1.5px solid var(--edge);border-radius:var(--r)"></i>r, 3px. Controls and tracks</span>
+    <span><i class="cut" style="width:150px;height:72px;background:var(--raise)"></i>cut, 14px. Panels</span>
+    <span><i style="width:48px;height:48px;background:var(--raise);border:1.5px solid var(--edge);border-radius:var(--r)"></i>target, 48</span>
   </div>
-  <h3>Target</h3>
-  <div class="boxes"><span><i class="r" style="width:48px;height:48px;border-radius:50%"></i>target, 48</span></div>
+  <p class="note">A panel has two cut corners, top right and bottom left, and keeps its border along the cuts. Controls are almost square. Only the heat ring and the mark are round.</p>
 </section>
 
 <section aria-labelledby="h-comp">
@@ -129,14 +133,23 @@ h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform
   <div class="grid">
 
     <div class="demo">
-      <h3>Button</h3>
+      <h3 class="k">The mark</h3>
+      <div class="stage row" style="gap:var(--s5)">
+        <span class="icon"><svg class="arc-mark" viewBox="0 0 88 88" width="78" height="78" aria-hidden="true"><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg></span>
+        <span class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="32" height="32" aria-hidden="true"><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></span>
+      </div>
+      <p>An open arc in the ramp's colours: the same ring that shows the day. The name is set in the display face, with RPG in the second ink.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="k">Button</h3>
       <div class="stage"><button type="button" class="btn primary block">Create your character</button><div class="stage row" style="padding:0"><button type="button" class="btn primary">I did it</button><button type="button" class="btn">I fell short</button><button type="button" class="btn quiet">I can't do this today</button></div></div>
       <div class="stage hot on-hot"><button type="button" class="btn primary block">Hold to confirm</button><button type="button" class="btn block">Keep going</button></div>
       <p>One primary action per screen, in ink. On a hot surface the same buttons turn to ember.</p>
     </div>
 
     <div class="demo">
-      <h3>Bar</h3>
+      <h3 class="k">Bar</h3>
       <div class="stage">
         <div class="labelled"><span class="bar" style="--w:0%"><i></i></span><span class="num">0 / 70</span></div>
         <div class="labelled"><span class="bar" style="--w:35%"><i></i></span><span class="num">35 / 100</span></div>
@@ -149,7 +162,7 @@ h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform
     </div>
 
     <div class="demo">
-      <h3>Quest card</h3>
+      <h3 class="k">Quest card</h3>
       <div class="stage">
         <button type="button" class="quest"><span><span class="q-name">Lunges</span><span class="q-sub">Agility, legs and glutes</span></span><span class="q-state num">0 / 70</span><span class="bar" style="--w:0%"><i></i></span></button>
         <button type="button" class="quest"><span><span class="q-name">Bicycle crunches</span><span class="q-sub">Core, obliques</span></span><span class="q-state num">60 / 100</span><span class="bar" style="--w:60%"><i></i></span></button>
@@ -160,15 +173,44 @@ h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform
     </div>
 
     <div class="demo">
-      <h3>System window</h3>
+      <h3 class="k">System window</h3>
       <div class="stage" style="background:var(--raise)">
-        <div class="sys" style="--w:50%"><span class="sys-tag">System</span><h3 style="letter-spacing:0;text-transform:none;color:var(--ink)">Strength rose to 7</h3><p>That is 70 push-ups in one go. Your Strength quest grows with it: pike push-ups go from 60 to 70 a day.</p><div class="sys-actions"><button type="button" class="btn primary">OK</button></div></div>
+        <div class="sys" style="--w:50%"><i class="heat"></i><span class="sys-tag">System</span><h3>Strength rose to 7</h3><p>That is 70 push-ups in one go. Your Strength quest grows with it: pike push-ups go from 60 to 70 a day.</p><div class="sys-actions"><button type="button" class="btn primary">OK</button></div></div>
       </div>
       <p>The System has no voice: it is a pop-up with text. Plain sentences, what happened and what it changes. The rule on its top edge is today's heat.</p>
     </div>
 
     <div class="demo">
-      <h3>Stat row</h3>
+      <h3 class="k">Body scan</h3>
+      <div class="stage">
+        <div class="scanbox"><div class="scan">
+          <svg class="fig glow" viewBox="0 0 220 440" role="img" aria-label="The character, drawn in outline. Each part of the body is lit by its stat.">
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 37%, transparent)" d="M74 234 107 246 103 320 81 320 70 272Z M81 324 103 324 99 398 83 398Z M83 402 99 402 106 420 72 420Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 37%, transparent)" transform="translate(220 0) scale(-1 1)" d="M74 234 107 246 103 320 81 320 70 272Z M81 324 103 324 99 398 83 398Z M83 402 99 402 106 420 72 420Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 37%, transparent)" d="M81 210 139 210 146 230 110 243 74 230Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 45%, transparent)" d="M60 98 46 110 40 162 55 166 65 130Z M40 166 55 170 51 220 36 216Z M36 220 51 224 49 242 34 238Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 45%, transparent)" transform="translate(220 0) scale(-1 1)" d="M60 98 46 110 40 162 55 166 65 130Z M40 166 55 170 51 220 36 216Z M36 220 51 224 49 242 34 238Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 41%, transparent)" d="M71 137 110 145 149 137 143 178 139 208 81 208 77 178Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 45%, transparent)" d="M98 82 122 82 152 90 160 106 151 134 110 142 69 134 60 106 68 90Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 49%, transparent)" d="M101 69 119 69 122 82 98 82Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 49%, transparent)" d="M96 30 124 30 129 46 123 62 110 71 97 62 91 46Z"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t1) 49%, transparent)" d="M88 46 84 30 92 31 88 15 100 22 105 5 114 18 125 8 126 22 139 20 132 34 136 47 128 38 121 41 113 32 104 40 96 33Z"/>
+            <path class="dt" d="M110 96V142M98 82 110 96 122 82M110 145V208M86 163H134M84 185H136M88 300 98 304M132 300 122 304"/>
+            <path class="zone" fill="color-mix(in srgb, var(--t5) 47%, transparent)" d="M124 103 132 112 124 121 116 112Z"/>
+          </svg>
+          <svg class="wires" viewBox="0 0 350 360" aria-hidden="true"><path d="M86 36H157"/><circle cx="157" cy="36" r="3"/><path d="M86 108H118"/><circle cx="118" cy="108" r="3"/><path d="M86 220H140"/><circle cx="140" cy="220" r="3"/><path d="M272 92H195"/><circle cx="195" cy="92" r="3"/><path d="M272 168H198"/><circle cx="198" cy="168" r="3"/></svg>
+          <span class="call l" style="top:28px">Resolve<b class="num">7</b><small>days you clear</small></span>
+          <span class="call l" style="top:100px">Strength<b class="num">6</b><small>60 push-ups</small></span>
+          <span class="call l" style="top:212px">Agility<b class="num">4</b><small>35 squats a min</small></span>
+          <span class="call r" style="top:84px">Stamina<b class="num">4</b><small>15 min run</small></span>
+          <span class="call r" style="top:160px">Core<b class="num">5</b><small>50 sit-ups</small></span>
+        </div></div>
+      </div>
+      <p>The character is the stat sheet. Head: Resolve. Chest and arms: Strength. Abdomen: Core. Hips and legs: Agility. The heart: Stamina, the one warm point. A zone's light is the interface's blue and grows with the stat, full at the S bar.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="k">Stat row</h3>
       <div class="stage">
         <div>
           <div class="stat"><div><span class="s-name">Strength</span><span class="s-means">60 push-ups in one go, plus 1 placed</span></div><span class="s-val num">7</span><div class="s-next"><span class="bar stat slim" style="--w:40%"><i></i></span><span class="num">40% to 7</span></div></div>
@@ -179,7 +221,7 @@ h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform
     </div>
 
     <div class="demo">
-      <h3>Heat ring and chip</h3>
+      <h3 class="k">Heat ring and chip</h3>
       <div class="stage row">
         <div class="ring" style="--p:50" role="img" aria-label="2 of 4 quests confirmed"><b class="num">2/4</b></div>
         <div class="ring" style="--p:100" role="img" aria-label="4 of 4 quests confirmed"><b class="num">4/4</b></div>
@@ -189,7 +231,7 @@ h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform
     </div>
 
     <div class="demo">
-      <h3>Pick and field</h3>
+      <h3 class="k">Pick and field</h3>
       <div class="stage">
         <button type="button" class="pick" aria-pressed="true">Pull-up bar</button>
         <button type="button" class="pick" aria-pressed="false"><span>Read it from Apple Health<small>Weight, runs and exercise minutes.</small></span></button>
@@ -199,8 +241,8 @@ h3{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transform
     </div>
 
     <div class="demo">
-      <h3>Hot face and tabs</h3>
-      <div class="stage hot on-hot"><span style="font:600 var(--fs-title)/1 var(--body)">Level</span><span class="hot-num num">10</span><span>The surface of a moment: the count is in, the day is cleared, a level, a rank.</span></div>
+      <h3 class="k">Hot face and tabs</h3>
+      <div class="stage hot on-hot"><span style="font:600 var(--fs-title)/1 var(--body);letter-spacing:var(--caps);text-transform:uppercase">Level</span><span class="hot-num num">10</span><span>The surface of a moment: the count is in, the day is cleared, a level, a rank.</span></div>
       <div class="stage" style="padding:0;overflow:hidden"><nav class="tabs" aria-label="Sections"><button type="button" aria-selected="true">Today</button><button type="button" aria-selected="false">Character</button><button type="button" aria-selected="false">Body</button></nav></div>
     </div>
 

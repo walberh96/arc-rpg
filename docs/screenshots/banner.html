@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arc RPG banner</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design/arc-rpg.css">
+<style>
+/* The README's banner, 1600 x 760: the mark and the pitch on the left, three screens on the right.
+   make.sh takes its picture; the screens are the scene pictures of this folder. */
+html,body{margin:0;width:1600px;height:760px;overflow:hidden}
+body{position:relative;background:
+  radial-gradient(46% 70% at 74% 58%,rgba(63,123,255,.3),transparent 70%),
+  radial-gradient(34% 56% at 96% 104%,rgba(255,106,61,.26),transparent 70%),
+  var(--void);color:var(--ink);font:400 20px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+.frame{position:absolute;inset:22px;--bc:var(--edge);--cut:26px;pointer-events:none}
+.copy{position:absolute;left:96px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.copy .wordmark{font-size:92px;gap:.32em}
+.copy h1{font:700 34px/1.15 var(--display);max-width:16em}
+.copy p{max-width:27em;color:var(--ink-2)}
+.chips{display:flex;gap:10px;margin-top:6px}
+.phones{position:absolute;right:70px;top:0;bottom:0;width:760px}
+.phones img{position:absolute;width:300px;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55))}
+.phones img:nth-child(1){left:0;top:128px}
+.phones img:nth-child(2){left:232px;top:58px;z-index:1;width:316px}
+.phones img:nth-child(3){left:478px;top:150px}
+</style>
+</head>
+<body>
+<div class="frame cut"></div>
+<div class="copy">
+  <span class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="96" height="96" aria-hidden="true"><defs><linearGradient id="arcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></span>
+  <h1>A fitness app that plays like a role-playing game</h1>
+  <p>The System issues four quests a day. You do them and confirm them. Your stats are measurements of what your body can do, and each rank is earned by an exam.</p>
+  <div class="chips"><span class="chip solid">In development</span><span class="chip">Expo</span><span class="chip">Supabase</span><span class="chip">TypeScript</span></div>
+</div>
+<div class="phones">
+  <img src="today.webp" alt="">
+  <img src="ready.webp" alt="">
+  <img src="character.webp" alt="">
+</div>
+</body>
+</html>
