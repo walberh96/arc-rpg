@@ -1,12 +1,12 @@
-# Stoke: the concept
+# Arc RPG: the concept
 
 The idea as rules and numbers. It was read from the prototype
-([prototype/stoke-fitness-rpg.html](prototype/stoke-fitness-rpg.html)) on 2026-12-16 and
+([prototype/first-prototype.html](prototype/first-prototype.html)) on 2026-12-16 and
 changed the same day by the review he marked. A rule that changed says what the prototype
 had. Every number here is a placeholder to tune.
 
 The prototype holds the idea, not the design. The design is in [design/](design/):
-`stoke.css` (the tokens and the base components), `design-system.html` and
+`arc-rpg.css` (the tokens and the base components), `design-system.html` and
 `phone-mockup.html`, where every rule below can be tapped through.
 
 ## The idea
@@ -200,7 +200,7 @@ Thermal colour is data: the interface warms from violet to white-hot as today's 
 Thermal is reserved for today's effort; long-term numbers (level, XP, stats) stay in ink. One
 dark theme. Dela Gothic One for display, Instrument Sans for text. The tokens, the components
 and their four rules (thermal is data, no state by colour alone, 48px targets, 13px floor) are
-in [design/stoke.css](design/stoke.css).
+in [design/arc-rpg.css](design/arc-rpg.css).
 
 ## Decided against (2026-12-16)
 

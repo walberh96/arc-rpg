@@ -14,7 +14,7 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@stoke/rules':
+      '@arc-rpg/rules':
         specifier: workspace:*
         version: link:../../packages/rules
       expo:

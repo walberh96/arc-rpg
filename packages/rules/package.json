@@ -1,5 +1,5 @@
 {
-  "name": "@stoke/rules",
+  "name": "@arc-rpg/rules",
   "private": true,
   "type": "module",
   "main": "src/index.ts",

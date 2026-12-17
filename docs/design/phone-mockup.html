@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stoke phone mockup</title>
-<meta name="claude:search" content="A clickable mockup of the Stoke fitness RPG phone app after its redesign. You create a character, take a live fitness test, open a daily quest full screen, tap to count sets, hold to confirm, and see the level, rank exam, character sheet and Lock Screen. A dark page with a phone in the middle, a list of scenes on the left and design notes on the right. Also known as an app prototype or UI walkthrough.">
+<title>Arc RPG phone mockup</title>
+<meta name="claude:search" content="A clickable mockup of the Arc RPG fitness phone app after its redesign. You create a character, take a live fitness test, open a daily quest full screen, tap to count sets, hold to confirm, and see the level, rank exam, character sheet and Lock Screen. A dark page with a phone in the middle, a list of scenes on the left and design notes on the right. Also known as an app prototype or UI walkthrough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stoke.css">
+<link rel="stylesheet" href="arc-rpg.css">
 <style>
 /* Layout: the phone in the middle, the list of scenes on the left, what each scene answers on the right.
    On a phone the mockup fills the screen and the list opens from a button.
-   Every colour, size and component comes from stoke.css; this file only lays screens out. */
+   Every colour, size and component comes from arc-rpg.css; this file only lays screens out. */
 html,body{height:100%}
 body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
 .shell{display:grid;grid-template-columns:264px minmax(0,1fr) 320px;height:100%}
@@ -149,7 +149,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .ob .lead{color:var(--ink-2);text-wrap:pretty}
 .ob-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
 .ob-foot{display:flex;flex-direction:column;gap:6px}
-.mark{align-self:flex-start;margin-top:auto;font:400 92px/.9 var(--display);letter-spacing:-.03em;background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mark{align-self:flex-start;margin-top:auto;font:400 60px/.95 var(--display);letter-spacing:-.03em;background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent}
 .triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days button{min-height:64px;padding:0;border-radius:var(--r-m);border:1.5px solid var(--edge);background:none;font:600 var(--fs-label)/1.2 var(--body)}
@@ -219,7 +219,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 
 <div class="shell">
   <nav class="side left" id="left" aria-label="Scenes">
-    <div class="brand"><b>Stoke</b><span>Phone mockup, 16 Dec 2026. Tap through it, or jump to a scene.</span></div>
+    <div class="brand"><b>Arc RPG</b><span>Phone mockup, 16 Dec 2026. Tap through it, or jump to a scene.</span></div>
     <div id="groups" class="stack" style="gap:var(--s5)"></div>
   </nav>
   <main class="stage" id="stage">
@@ -401,11 +401,11 @@ const obNext = (to, label = 'Next') => `<div class="ob-foot"><button type="butto
 const picks = (list, key) => list.map((l, i) => `<button type="button" class="pick" data-a="pick" data-v="${key}:${i}" aria-pressed="${N[key].includes(i)}">${l}</button>`).join('');
 
 const VIEW = {
-  welcome: () => `<div class="ob"><div class="mark">Stoke</div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
+  welcome: () => `<div class="ob"><div class="mark">Arc RPG</div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
 
   'ob-name': () => `<div class="ob">${obTop(1, 'welcome')}<h1>What should the System call you?</h1><div class="ob-body"><label class="field" for="obName"><span>Name</span><input id="obName" type="text" maxlength="24" autocomplete="off" value="${N.name}" placeholder="Kestrel"></label></div>${obNext('ob-body')}</div>`,
 
-  'ob-body': () => `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body"><button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button><div class="triple"><label class="field" for="obFt"><span>Height, ft</span><input id="obFt" type="number" inputmode="numeric" value="${N.health ? 5 : ''}" placeholder="5"></label><label class="field" for="obIn"><span>in</span><input id="obIn" type="number" inputmode="numeric" value="${N.health ? 10 : ''}" placeholder="10"></label><label class="field" for="obLb"><span>Weight, lb</span><input id="obLb" type="number" inputmode="decimal" value="${N.health ? 178.4 : ''}" placeholder="170"></label></div>${N.health ? '<p class="foot">From Apple Health. Stoke keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`,
+  'ob-body': () => `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body"><button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button><div class="triple"><label class="field" for="obFt"><span>Height, ft</span><input id="obFt" type="number" inputmode="numeric" value="${N.health ? 5 : ''}" placeholder="5"></label><label class="field" for="obIn"><span>in</span><input id="obIn" type="number" inputmode="numeric" value="${N.health ? 10 : ''}" placeholder="10"></label><label class="field" for="obLb"><span>Weight, lb</span><input id="obLb" type="number" inputmode="decimal" value="${N.health ? 178.4 : ''}" placeholder="170"></label></div>${N.health ? '<p class="foot">From Apple Health. Arc RPG keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`,
 
   'ob-limits': () => `<div class="ob">${obTop(3, 'ob-body')}<h1>Anything you can't do?</h1><p class="lead">For an injury or for good. You are only issued quests you can do. There is no skip.</p><div class="ob-body">${picks(LIMITS, 'limits')}</div>${obNext('ob-gear', N.limits.length ? 'Next' : 'I can do all of these')}</div>`,
 
@@ -505,7 +505,7 @@ const VIEW = {
 
   lock() {
     const n = doneCount(), nx = S.quests[nextOpen()];
-    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Stoke, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app">S</span><div><b>Stoke<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app">S</span><div><b>Stoke<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app">S</span><div><b>Stoke<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
+    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Arc RPG, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app">A</span><div><b>Arc RPG<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app">A</span><div><b>Arc RPG<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app">A</span><div><b>Arc RPG<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
   }
 };
 
@@ -601,7 +601,7 @@ function render() {
   after();
   $('#groups').innerHTML = SCENES.map(([name, list]) => `<div class="group"><h2>${name}</h2>${list.map(s => `<button type="button" data-scene="${s[0]}" aria-current="${s[0] === cur}">${s[1]}</button>`).join('')}</div>`).join('');
   const s = SCENE[cur];
-  $('#notes').innerHTML = `<h2>${s[1]}</h2><div class="ids">${s[2].map(i => `<span class="chip">${i}</span>`).join('')}</div><p>${s[3]}</p><p class="fine">Built only from the tokens and components of <b>stoke.css</b>. The chips are the ideas of the review this screen answers.</p>`;
+  $('#notes').innerHTML = `<h2>${s[1]}</h2><div class="ids">${s[2].map(i => `<span class="chip">${i}</span>`).join('')}</div><p>${s[3]}</p><p class="fine">Built only from the tokens and components of <b>arc-rpg.css</b>. The chips are the ideas of the review this screen answers.</p>`;
 }
 function after() {
   // bars that pay in: start where they were, then move

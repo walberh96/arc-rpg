@@ -5,7 +5,7 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="light" />
-      {/* surface, from docs/design/stoke.css */}
+      {/* surface, from docs/design/arc-rpg.css */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1a1036' } }} />
     </>
   );

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@stoke/rules": "workspace:*",
+    "@arc-rpg/rules": "workspace:*",
     "expo": "~58.1.3",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",

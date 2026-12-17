@@ -1,4 +1,4 @@
-# Stoke
+# Arc RPG
 
 A fitness app that plays like a role-playing game. You are the player character: the System
 issues a daily quest, you do it and confirm it, and your numbers go up. Stats are measured
@@ -15,10 +15,10 @@ design.
 - `packages/rules`: the game's rules, shared by the app and the server.
 - `supabase/`: the backend, run locally in containers.
 - [docs/concept.md](docs/concept.md): the idea as rules and numbers.
-- [docs/design/](docs/design/): `stoke.css` (tokens and base components),
+- [docs/design/](docs/design/): `arc-rpg.css` (tokens and base components),
   `design-system.html` and `phone-mockup.html`. Open the two pages in a browser.
-- [docs/prototype/stoke-fitness-rpg.html](docs/prototype/stoke-fitness-rpg.html): the first
-  prototype, where the idea was read from.
+- [docs/prototype/first-prototype.html](docs/prototype/first-prototype.html): the first
+  prototype, where the idea was read from. It carries the app's first working name, Stoke.
 
 ## Running it
 
