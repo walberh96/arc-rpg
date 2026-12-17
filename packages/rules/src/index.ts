@@ -5,3 +5,4 @@ export * from './scale.ts';
 export * from './units.ts';
 export * from './workouts.ts';
 export * from './game.ts';
+export * from './exam.ts';

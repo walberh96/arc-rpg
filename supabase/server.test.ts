@@ -175,3 +175,38 @@ test('a missed training day ends the streak when the next day is issued; a rest 
   const rest = await call('/functions/v1/today', { token: a.token });
   assert.deepEqual([rest.body.rest, rest.body.quests], [true, []]);
 });
+
+test('the actions: settings, a stat measured again, a swap, an exam taken and passed, and a point placed', async () => {
+  const c = await person();
+  const act = (body: object) => call('/functions/v1/act', { token: c.token, body });
+  assert.equal((await call('/functions/v1/create-character', { token: c.token, body: character })).status, 200);
+  assert.deepEqual((await act({ action: 'place-point', stat: 'str' })).body, { error: 'no-points' });
+  assert.deepEqual((await act({ action: 'fly' })).body, { error: 'bad-action' });
+
+  const set = await act({ action: 'settings', name: 'Wren', units: 'imperial', weightKg: 82, limits: ['run'] });
+  assert.equal(set.status, 200, JSON.stringify(set.body));
+  assert.deepEqual([set.body.name, set.body.units, set.body.weightKg, set.body.character.limits], ['Wren', 'imperial', 82, ['run']]);
+
+  const re = await act({ action: 'retest', stat: 'agi', measured: 40 }); // 40 squats a minute is Agility 5
+  assert.equal(re.body.character.stats.agi, 5);
+  assert.equal((await act({ action: 'retest', stat: 'agi', measured: 10 })).body.character.stats.agi, 5, 'never lowered');
+
+  const sta = re.body.quests.find((q: { stat: string }) => q.stat === 'sta');
+  assert.deepEqual((await act({ action: 'swap', questId: sta.id, reason: 'gear' })).body, { error: 'no-swap' });
+  const swapped = await act({ action: 'swap', questId: sta.id, reason: 'stand' });
+  const now = swapped.body.quests.find((q: { id: string }) => q.id === sta.id);
+  assert.deepEqual([now.swappedFrom, now.progress], [sta.workout, 0]);
+  assert.notEqual(now.workout, sta.workout);
+
+  // Strength 6, Core 5, Agility 5, Stamina 4, Resolve 7 clear the rank D bar of 3.
+  assert.deepEqual([swapped.body.character.exam.rank, swapped.body.character.exam.state], ['D', 'open']);
+  const exam = await act({ action: 'exam-start' });
+  const tasks = exam.body.character.exam.tasks;
+  assert.equal(tasks.length, 4);
+  let last;
+  for (let i = 0; i < tasks.length; i++) last = await act({ action: 'exam-task', index: i, got: tasks[i].target });
+  assert.deepEqual([last!.body.character.rank, last!.body.character.points], ['D', 5]);
+
+  const placed = await act({ action: 'place-point', stat: 'str' });
+  assert.deepEqual([placed.body.character.points, placed.body.character.placed.str], [4, 1]);
+});

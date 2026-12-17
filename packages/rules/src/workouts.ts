@@ -23,14 +23,16 @@ export type Workout = {
   scale: number;
   /** 0 is the main pool, 1 an adapted workout, 2 the last resort that needs nothing. */
   pool: 0 | 1 | 2;
+  /** Done outside, so "I can't go outside" rules it out for the day. */
+  outdoor?: boolean;
 };
 
 const w = (
   id: string, name: string, stat: Measured, needs: Limit[], focus: string,
-  more: { scale?: number; gear?: Gear; pool?: 0 | 1 | 2 } = {},
+  more: { scale?: number; gear?: Gear; pool?: 0 | 1 | 2; outdoor?: boolean } = {},
 ): Workout => ({
   id, name, stat, unit: stat === 'sta' ? 'minutes' : 'reps', needs, focus,
-  scale: more.scale ?? 1, pool: more.pool ?? 0, ...(more.gear ? { gear: more.gear } : {}),
+  scale: more.scale ?? 1, pool: more.pool ?? 0, ...(more.gear ? { gear: more.gear } : {}), ...(more.outdoor ? { outdoor: true } : {}),
 });
 
 export const WORKOUTS: Workout[] = [
@@ -61,9 +63,9 @@ export const WORKOUTS: Workout[] = [
   w('punches', 'Seated punches', 'agi', ['hands'], 'shoulders', { pool: 1 }),
   w('toetaps', 'Toe taps', 'agi', [], 'calves', { pool: 2 }),
 
-  w('run', 'Run', 'sta', ['run', 'impact', 'stand'], 'heart and lungs'),
+  w('run', 'Run', 'sta', ['run', 'impact', 'stand'], 'heart and lungs', { outdoor: true }),
   w('stairs', 'Stair climb', 'sta', ['knees', 'stand'], 'heart and legs'),
-  w('walk', 'Brisk walk', 'sta', ['stand'], 'heart and lungs', { pool: 1 }),
+  w('walk', 'Brisk walk', 'sta', ['stand'], 'heart and lungs', { pool: 1, outdoor: true }),
   w('armbike', 'Arm cycling', 'sta', ['hands'], 'heart and arms', { pool: 1 }),
   w('march', 'Seated march', 'sta', [], 'heart and lungs', { pool: 2 }),
 ];

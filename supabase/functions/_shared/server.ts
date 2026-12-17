@@ -47,16 +47,19 @@ export function serve(handler: (userId: string, body: Record<string, unknown>) =
 export const dateIn = (timezone: string, now = new Date()): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
-type QuestRow = { id: string; stat: rules.Measured; workout: string; unit: 'reps' | 'minutes'; goal: string; progress: string; confirmed_at: Date | null };
-export type Quest = rules.Quest & { id: string };
+type QuestRow = { id: string; stat: rules.Measured; workout: string; unit: 'reps' | 'minutes'; goal: string; progress: string; confirmed_at: Date | null; swapped_from: string | null };
+export type Quest = rules.Quest & { id: string; swappedFrom: string | null };
 const fromRow = (r: QuestRow): Quest =>
-  ({ id: r.id, stat: r.stat, workout: r.workout, unit: r.unit, goal: Number(r.goal), progress: Number(r.progress), confirmed: r.confirmed_at !== null });
+  ({ id: r.id, stat: r.stat, workout: r.workout, unit: r.unit, goal: Number(r.goal), progress: Number(r.progress), confirmed: r.confirmed_at !== null, swappedFrom: r.swapped_from });
 
 /** The person's character, locked until the transaction ends, so two requests of theirs take turns. */
-export async function lockCharacter(tx: Tx, userId: string): Promise<{ state: rules.Character; timezone: string; name: string }> {
-  const [row] = await tx`select state, timezone, name from public.characters where user_id = ${userId} for update`;
+export type Profile = { name: string; units: 'imperial' | 'metric'; heightCm: number | null; weightKg: number | null };
+
+export async function lockCharacter(tx: Tx, userId: string): Promise<{ state: rules.Character; timezone: string; name: string; profile: Profile }> {
+  const [row] = await tx`select state, timezone, name, units, height_cm, weight_kg from public.characters where user_id = ${userId} for update`;
   if (!row) throw new Refusal(404, 'no-character');
-  return { state: row.state, timezone: row.timezone, name: row.name };
+  const profile: Profile = { name: row.name, units: row.units, heightCm: row.height_cm === null ? null : Number(row.height_cm), weightKg: row.weight_kg === null ? null : Number(row.weight_kg) };
+  return { state: row.state, timezone: row.timezone, name: row.name, profile };
 }
 
 export const saveState = (tx: Tx, userId: string, state: rules.Character) =>
@@ -66,7 +69,7 @@ export const log = (tx: Tx, userId: string, kind: string, data: unknown) =>
   tx`insert into public.events (user_id, kind, data) values (${userId}, ${kind}, ${tx.json(data as never)})`;
 
 export async function questsOf(tx: Tx, userId: string, day: string): Promise<Quest[]> {
-  const rows = await tx<QuestRow[]>`select id, stat, workout, unit, goal, progress, confirmed_at from public.quests where user_id = ${userId} and day = ${day}`;
+  const rows = await tx<QuestRow[]>`select id, stat, workout, unit, goal, progress, confirmed_at, swapped_from from public.quests where user_id = ${userId} and day = ${day}`;
   return rules.QUEST_STATS.flatMap(stat => rows.filter(r => r.stat === stat).map(fromRow));
 }
 
@@ -78,14 +81,38 @@ export async function ensureDay(tx: Tx, userId: string, state: rules.Character, 
   const rest = rules.isRestDay(state, day);
   const have = await questsOf(tx, userId, day);
   if (have.length) return { state, quests: have, rest };
+  // Each start of a day may move the exam, the idle count or the stats: the state is saved every time.
   const started = rules.startDay(state, day);
-  if (started.streakLost !== null) {
-    await saveState(tx, userId, started.character);
-    await log(tx, userId, 'streak-lost', { streak: started.streakLost });
-  }
+  await saveState(tx, userId, started.character);
+  if (started.streakLost !== null) await log(tx, userId, 'streak-lost', { streak: started.streakLost });
+  if (started.slipped > 0) await log(tx, userId, 'stats-slipped', { by: started.slipped });
   if (!started.quests.length) return { state: started.character, quests: [], rest };
   for (const q of started.quests)
     await tx`insert into public.quests (user_id, day, stat, workout, unit, goal) values (${userId}, ${day}, ${q.stat}, ${q.workout}, ${q.unit}, ${q.goal})`;
   await log(tx, userId, 'day-issued', { day, quests: started.quests.map(q => ({ workout: q.workout, goal: q.goal, unit: q.unit })) });
   return { state: started.character, quests: await questsOf(tx, userId, day), rest };
 }
+
+/** What every function answers with: the day, the person, the character and the day's quests. */
+export async function todayOf(tx: Tx, userId: string) {
+  const { state, timezone, profile } = await lockCharacter(tx, userId);
+  const day = dateIn(timezone);
+  const today = await ensureDay(tx, userId, state, day);
+  return { day, ...profile, rest: today.rest, character: today.state, quests: today.quests };
+}
+
+export const LIMITS = ['run', 'impact', 'floor', 'knees', 'push', 'hands', 'stand'];
+export const GEAR = ['dumbbells', 'barbell', 'pullup', 'bands', 'kettlebell', 'rope'];
+/** What a test may claim. */
+export const TEST_MAX = { str: 500, cor: 500, agi: 200, sta: 300, res: 7 };
+
+export const listOf = (value: unknown, allowed: string[], what: string): string[] => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.some(v => !allowed.includes(v))) throw new Refusal(422, `bad-${what}`);
+  return [...new Set(value)];
+};
+export const positive = (value: unknown, max: number, what: string): number | null => {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'number' || !(value > 0 && value <= max)) throw new Refusal(422, `bad-${what}`);
+  return value;
+};
