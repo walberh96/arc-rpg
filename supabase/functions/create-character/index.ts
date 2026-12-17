@@ -55,6 +55,6 @@ serve(async (userId, body) => {
     await log(tx, userId, 'character-created', { stats: state.stats, measured: state.measured });
     const day = dateIn(timezone);
     const today = await ensureDay(tx, userId, state, day);
-    return { day, rest: today.rest, character: today.state, quests: today.quests };
+    return { day, name, rest: today.rest, character: today.state, quests: today.quests };
   });
 });

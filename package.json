@@ -10,8 +10,9 @@
     "test:server": "node --test supabase/server.test.ts",
     "typecheck": "pnpm --filter mobile typecheck",
     "typecheck:server": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
-    "db:start": "supabase start -x vector,logflare",
-    "db:stop": "supabase stop"
+    "db:start": "supabase start -x vector,logflare && pnpm env:local",
+    "db:stop": "supabase stop",
+    "env:local": "supabase status -o env | sed -n -e 's/^API_URL=/EXPO_PUBLIC_SUPABASE_URL=/p' -e 's/^ANON_KEY=/EXPO_PUBLIC_SUPABASE_ANON_KEY=/p' > apps/mobile/.env.local"
   },
   "devDependencies": {
     "supabase": "^3.6.0"

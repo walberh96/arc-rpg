@@ -1,0 +1,47 @@
+// The tokens of docs/design/arc-rpg.css, as React Native needs them. A new colour or size goes into
+// arc-rpg.css first, then here.
+import type { Rank, Stat } from '@arc-rpg/rules';
+
+export const C = {
+  void: '#060b17',
+  surface: '#0b1326',
+  raise: '#13203c',
+  raise2: '#1c2d52',
+  edge: '#4f6fae',
+  line: 'rgba(237,243,255,0.14)',
+  ink: '#edf3ff',
+  ink2: '#aabbd9',
+  t1: '#3f7bff',
+  t5: '#ffb02e',
+};
+
+/** The thermal ramp, cold to hot: today's effort and nothing else. */
+export const THERMAL: [number, string][] = [[0, '#3f7bff'], [0.25, '#7a6cff'], [0.5, '#d44fb0'], [0.72, '#ff6a3d'], [0.9, '#ffb02e'], [1, '#fff1b8']];
+
+export const F = {
+  display: 'ChakraPetch_700Bold',
+  body: 'InstrumentSans_400Regular',
+  medium: 'InstrumentSans_500Medium',
+  semi: 'InstrumentSans_600SemiBold',
+};
+
+export const CUT = 14;
+export const TARGET = 48;
+
+export const STAT_NAME: Record<Stat, string> = { str: 'Strength', cor: 'Core', agi: 'Agility', sta: 'Stamina', res: 'Resolve' };
+export const STATS: Stat[] = ['str', 'cor', 'agi', 'sta', 'res'];
+export const RANK_NAME: Record<Rank, string> = { E: 'Newcomer', D: 'Regular', C: 'Contender', B: 'Veteran', A: 'Vanguard', S: 'Apex' };
+
+/** What a stat's number means in the body: Strength 6 is 60 push-ups in one go. */
+export const BODY: Record<Exclude<Stat, 'res'>, (n: number) => string> = {
+  str: n => `${n} push-ups in one go`,
+  cor: n => `${n} sit-ups in one go`,
+  agi: n => `${n} squats in a minute`,
+  sta: n => `${n} minutes of running without stopping`,
+};
+
+/** Minutes as "14:05". */
+export const clock = (min: number): string => {
+  const s = Math.max(0, Math.round(min * 60));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};

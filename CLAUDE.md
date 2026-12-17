@@ -1,13 +1,19 @@
 # CLAUDE.md — Arc RPG
 
 A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, public, at
-`~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app itself is
-still to be built from the design. It was called Stoke until 2026-12-17.
+`~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app's first
+screens (welcome, creating the character, Today, a quest, Character) were built on 2026-12-17.
+It was called Stoke until 2026-12-17.
 
 ## Where things are
 
-- `apps/mobile`: the phone app, Expo with Expo Router (routes in `src/app/`). Expo's own
-  notes for agents are in its `AGENTS.md`.
+- `apps/mobile`: the phone app, Expo with Expo Router. Expo's own notes for agents are in its
+  `AGENTS.md`. Routes in `src/app/`: `index` (signs in, then the welcome or Today), `create`
+  (the six steps), `today`, `character`, `quest/[id]` (counting and confirming). `src/lib/`:
+  `supabase.ts` (the client and `call()` for the functions), `game.tsx` (today's data, shared
+  by every screen), `theme.ts` (the tokens of `arc-rpg.css`). `src/components/`: `ui.tsx` (the
+  base components: the cut panel, bars, buttons, the System window, the mark, the tabs) and
+  `Scan.tsx` (the body scan).
 - `packages/rules` (`@arc-rpg/rules`): the rules of `docs/concept.md` as plain TypeScript, with
   no build step: `scale.ts` (stats, ranks, levels), `units.ts`, `workouts.ts` (the table and
   the day's pick), `game.ts` (a character, issuing a day, paying a confirmation). Pure
@@ -23,6 +29,7 @@ still to be built from the design. It was called Stoke until 2026-12-17.
 
 ```sh
 dev up arc-rpg        # Supabase in containers, then Metro on :8083 in its Rex tab
+pnpm env:local        # writes apps/mobile/.env.local (git-ignored) from the running Supabase; db:start runs it
 dev down arc-rpg --all  # stops both
 pnpm ios              # builds the development build onto the Arc RPG simulator
 pnpm test             # the rules' tests (Node's own test runner)
@@ -50,6 +57,11 @@ pnpm exec supabase migration up   # applies a new migration to the local databas
   `pnpm db:start`), or the functions fail to load.
 - **The repo is public.** No key goes into a file: the server check reads the local keys
   from `supabase status` as it runs.
+- **Sign-in is anonymous for now**: the app makes an anonymous Supabase user and keeps its
+  session on the device (expo-sqlite's localStorage). Losing the device loses the character
+  until accounts can be linked to an email or Apple; that is the next step for sign-in.
+- **The app reads its Supabase address from `apps/mobile/.env.local`**, written by
+  `pnpm env:local`; it is never committed. Restart Metro after writing it.
 - **Units** are imperial or metric, the person's choice. Values are stored in metric (kg, cm,
   km) and converted on display with `units.ts`.
 - **`ios/` and `android/` are generated** (`expo prebuild`): never edit them, never commit
@@ -59,7 +71,8 @@ pnpm exec supabase migration up   # applies a new migration to the local databas
   `packages/rules` with its test.
 - **The design is [docs/design/](docs/design/).** `arc-rpg.css` is the one source of tokens and
   base components; `phone-mockup.html` and `design-system.html` are built only from it. A new
-  colour, size or component goes into `arc-rpg.css` first, then into a screen. Its four rules:
+  colour, size or component goes into `arc-rpg.css` first, then into
+  `apps/mobile/src/lib/theme.ts` or `ui.tsx`, then into a screen. Its four rules:
   thermal colour is today's effort and nothing else, no state by colour alone, 48px targets,
   no text under 13px. The look he chose on 2026-12-17: dark blue, cut-corner panels, Chakra
   Petch, a body-scan figure as the character sheet, an open arc as the mark.

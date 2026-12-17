@@ -53,10 +53,10 @@ const fromRow = (r: QuestRow): Quest =>
   ({ id: r.id, stat: r.stat, workout: r.workout, unit: r.unit, goal: Number(r.goal), progress: Number(r.progress), confirmed: r.confirmed_at !== null });
 
 /** The person's character, locked until the transaction ends, so two requests of theirs take turns. */
-export async function lockCharacter(tx: Tx, userId: string): Promise<{ state: rules.Character; timezone: string }> {
-  const [row] = await tx`select state, timezone from public.characters where user_id = ${userId} for update`;
+export async function lockCharacter(tx: Tx, userId: string): Promise<{ state: rules.Character; timezone: string; name: string }> {
+  const [row] = await tx`select state, timezone, name from public.characters where user_id = ${userId} for update`;
   if (!row) throw new Refusal(404, 'no-character');
-  return { state: row.state, timezone: row.timezone };
+  return { state: row.state, timezone: row.timezone, name: row.name };
 }
 
 export const saveState = (tx: Tx, userId: string, state: rules.Character) =>

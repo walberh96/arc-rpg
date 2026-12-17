@@ -75,6 +75,7 @@ test('today returns the same quests, and each person reads only their own rows',
   const first = await call('/functions/v1/today', { token: a.token });
   const second = await call('/functions/v1/today', { token: a.token });
   assert.equal(first.status, 200);
+  assert.equal(first.body.name, 'Kestrel');   // the app's Today shows it
   assert.deepEqual(second.body.quests, first.body.quests);
   assert.equal((await state(a)).length, 1);
   assert.deepEqual(await state(b), []);
