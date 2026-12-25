@@ -12,8 +12,12 @@ import { C, CUT, F, HOT, RAMP, TARGET, THERMAL } from '../lib/theme';
 
 /** How far a text may grow with the phone's text size: the larger it already is, the less, as the system's own styles do. */
 export const grows = (fontSize = 16): number => (fontSize >= 40 ? 1.15 : fontSize >= 22 ? 1.4 : 2);
-/** Every text of the app. A place with no room to grow gives its own `maxFontSizeMultiplier`. */
-export const Text = ({ style, ...props }: TextProps) => <RNText style={style} maxFontSizeMultiplier={grows(StyleSheet.flatten(style)?.fontSize)} {...props} />;
+const Cap = createContext(0);
+/** Every text of the app. A place with no room to grow gives its own `maxFontSizeMultiplier`; a text inside another grows with it. */
+export function Text({ style, maxFontSizeMultiplier, ...props }: TextProps) {
+  const cap = maxFontSizeMultiplier ?? (use(Cap) || grows(StyleSheet.flatten(style)?.fontSize));
+  return <Cap value={cap}><RNText style={style} maxFontSizeMultiplier={cap} {...props} /></Cap>;
+}
 
 export const useSize = () => {
   const [size, setSize] = useState({ w: 0, h: 0 });

@@ -215,6 +215,6 @@ const s = StyleSheet.create({
   dot: { flex: 1, height: 4, borderRadius: 2, backgroundColor: C.edge },
   content: { padding: 24, gap: 16 },
   foot: { paddingHorizontal: 24, paddingBottom: 12, paddingTop: 8 },
-  row: { flexDirection: 'row', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   test: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 80 },
 });

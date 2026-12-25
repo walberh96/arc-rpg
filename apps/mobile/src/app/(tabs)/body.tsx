@@ -239,7 +239,7 @@ function EditYou({ today, done }: Edit) {
       <Title>You</Title>
       <Field label="Name" value={name} onChange={setName} maxLength={24} />
       <UnitsPick units={units} onChange={setUnits} />
-      <View key={units} style={{ flexDirection: 'row', gap: 10 }}><HeightField units={units} cm={heightCm} onChange={setHeight} /></View>
+      <View key={units} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}><HeightField units={units} cm={heightCm} onChange={setHeight} /></View>
       {!okHeight(heightCm) && <Text style={type.alert}>That height doesn&apos;t look right.</Text>}
       <Save body={{ action: 'settings', name: name.trim(), units, ...(heightCm ? { heightCm: round2(heightCm) } : {}) }} done={done} disabled={!name.trim() || !okHeight(heightCm)} />
     </>

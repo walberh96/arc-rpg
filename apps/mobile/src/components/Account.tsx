@@ -59,7 +59,9 @@ export function LinkEmail({ user, onLinked, onClose }: { user: User | null; onLi
         {sent
           ? <Btn label="Confirm" kind="primary" block disabled={busy || code.length !== 6} onPress={() => confirm(code)} />
           : <Btn label="Link this email" kind="primary" block disabled={busy || !/^\S+@\S+\.\S+$/.test(address)} onPress={link} />}
-        <Btn label="Not now" kind="quiet" onPress={onClose} />
+        {sent
+          ? <Btn label="Use another email" kind="quiet" disabled={busy} onPress={() => { setSent(false); setCode(''); setNote(''); }} />
+          : <Btn label="Not now" kind="quiet" onPress={onClose} />}
       </Foot>
     </>
   );

@@ -177,7 +177,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
             <View style={s.row}>
               <View style={s.size}>
                 <Btn label="−" a11y="Smaller sets" hot={hot} small disabled={size <= 1} onPress={() => { feel.pick(); setSet(Math.max(1, size - (size > 10 ? 5 : 1))); }} />
-                <Text style={[type.body, { color: ink }]} maxFontSizeMultiplier={1.4}>Sets of <Text style={{ fontFamily: F.semi }} maxFontSizeMultiplier={1.4}>{size}</Text></Text>
+                <Text style={[type.body, { color: ink }]} maxFontSizeMultiplier={1.4}>Sets of <Text style={{ fontFamily: F.semi }}>{size}</Text></Text>
                 <Btn label="+" a11y="Larger sets" hot={hot} small disabled={size >= q.goal} onPress={() => { feel.pick(); setSet(Math.min(q.goal, size + (size >= 10 ? 5 : 1))); }} />
               </View>
               <Btn label="Undo" small hot={hot} disabled={!undo.length} onPress={() => { feel.pick(); count(undo[undo.length - 1]); setUndo(undo.slice(0, -1)); }} />

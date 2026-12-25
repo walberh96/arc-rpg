@@ -1,7 +1,7 @@
 // Form parts shared by creating the character, signing in and the Body tab.
 import { type Gear, type Limit, type Units, cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@arc-rpg/rules';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { feel } from '../lib/feel';
 import { C, F } from '../lib/theme';
 import { DAY_NAME } from '../lib/words';
@@ -27,6 +27,9 @@ export function Field({ label, value, onChange, kind = 'text', ...rest }: {
     </View>
   );
 }
+
+/** Whether the phone's text is so large that what goes side by side would break in the middle of a word. */
+const useBigText = () => useWindowDimensions().fontScale >= 1.4;
 
 const parse = (t: string): number | null => (t.trim() === '' ? null : Number(t.replace(',', '.')));
 const show = (n: number | null, digits = 0): string => (n === null ? '' : String(Math.round(n * 10 ** digits) / 10 ** digits));
@@ -73,12 +76,15 @@ export function Pick({ on, onPress, label, sub, one }: { on: boolean; onPress: (
   );
 }
 
-export const UnitsPick = ({ units, onChange }: { units: Units; onChange: (u: Units) => void }) => (
-  <View style={s.row}>
-    <Pick one on={units === 'imperial'} onPress={() => onChange('imperial')} label="Imperial" sub="lb, ft, in" />
-    <Pick one on={units === 'metric'} onPress={() => onChange('metric')} label="Metric" sub="kg, cm" />
-  </View>
-);
+export function UnitsPick({ units, onChange }: { units: Units; onChange: (u: Units) => void }) {
+  const big = useBigText();
+  return (
+    <View style={[s.row, big && { flexDirection: 'column' }]}>
+      <Pick one on={units === 'imperial'} onPress={() => onChange('imperial')} label="Imperial" sub="lb, ft, in" />
+      <Pick one on={units === 'metric'} onPress={() => onChange('metric')} label="Metric" sub="kg, cm" />
+    </View>
+  );
+}
 
 export const GEAR_NAME: Record<Gear, string> = {
   dumbbells: 'Dumbbells', barbell: 'Barbell and bench', pullup: 'Pull-up bar', bands: 'Resistance bands', kettlebell: 'Kettlebell', rope: 'Jump rope', bike: 'Bicycle',
@@ -93,10 +99,11 @@ export const Picks = <T extends Limit | Gear>({ names, on, onChange }: { names: 
 export function Chips<T extends string | number>({ all, on, onPick, name, sub, a11y }: {
   all: T[]; on: (v: T) => boolean; onPick: (v: T) => void; name: (v: T) => string; sub?: (v: T) => string; a11y?: (v: T) => string;
 }) {
+  const big = useBigText();
   return (
-    <View style={s.chips}>
+    <View style={[s.chips, big && { flexWrap: 'wrap' }]}>
       {all.map(v => (
-        <Pressable key={v} style={[s.chip, sub && { minHeight: 64 }, on(v) && s.pickOn]} onPress={() => { feel.pick(); onPick(v); }} accessibilityRole="button" accessibilityState={{ selected: on(v) }}
+        <Pressable key={v} style={[s.chip, big && s.chipBig, sub && { minHeight: 64 }, on(v) && s.pickOn]} onPress={() => { feel.pick(); onPick(v); }} accessibilityRole="button" accessibilityState={{ selected: on(v) }}
           accessibilityLabel={a11y?.(v) ?? name(v)}>
           <Text style={s.fieldLabel} numberOfLines={1}>{name(v)}</Text>
           {sub && <Text style={type.muted}>{sub(v)}</Text>}
@@ -130,6 +137,7 @@ const s = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   chips: { flexDirection: 'row', gap: 6 },
   chip: { flex: 1, minHeight: 48, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  chipBig: { flexGrow: 0, flexBasis: '23%' },
   fieldLabel: { fontFamily: F.semi, fontSize: 14, color: C.ink },
   input: { height: 56, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, backgroundColor: C.void, color: C.ink, fontFamily: F.body, fontSize: 18 },
   pick: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge },
