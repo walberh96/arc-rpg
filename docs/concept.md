@@ -295,6 +295,23 @@ that ended, stats that slipped, an exam that opened.
   and a line with the next quest. A quest being timed, or the rest between two sets, runs on
   the Lock Screen and in the Dynamic Island.
 
+## On the wrist
+
+The Apple Watch counts and confirms what the phone was issued. It holds no rule of the game: the
+phone sends it the days as words and numbers.
+
+- **Counting:** a tap adds a set, or two fingers tapped together on the watches that know the
+  gesture; the crown makes the set larger or smaller, and the rest between two sets counts down.
+  A timed quest goes on with the wrist down, and the wrist is tapped when the time is in. What
+  one device counts shows on the other as it is counted, and the last count stands.
+- **Confirming:** the watch asks the server itself, with a pass the phone gave it, which lasts an
+  hour. When the pass has ended it asks through the phone, which does not have to be open. Without
+  signal the confirmation waits, and goes by itself when there is some, with the app closed too.
+  After the pass has ended it goes when either app is opened. It has to arrive before midnight.
+- **The watch face** shows the ring with the quests confirmed, and the next quest.
+- Creating a character, placing points, swaps, tests and exams stay on the phone, which is where
+  the day is issued too.
+
 ## The first release
 
 - **The phone first**, with the whole loop. Then the web, then the Apple Watch.

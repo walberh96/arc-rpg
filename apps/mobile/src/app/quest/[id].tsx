@@ -16,11 +16,12 @@ import { Reward } from '../../components/Reward';
 import { Btn, Foot, IconBtn, Num, Sheet, SysWindow, Text, type } from '../../components/ui';
 import { feel } from '../../lib/feel';
 import { heatOf, nextQuest } from '../../lib/day';
-import { type Payout, readCount, readTimer, useGame, writeCount, writeTimer } from '../../lib/game';
+import { readCount, readTimer, writeCount, writeTimer } from '../../lib/counts';
+import { type Payout, useGame } from '../../lib/game';
 import { minutesInHealth } from '../../lib/health';
 import { showLive, watch } from '../../lib/live';
 import { read } from '../../lib/store';
-import { sayError, type ServerQuest, supabase, type Today, wake } from '../../lib/supabase';
+import { sayError, type ServerQuest, type Today, wake } from '../../lib/supabase';
 import { C, F, STAT_NAME } from '../../lib/theme';
 import { aboutQuest, clock, nameOf, REASON } from '../../lib/words';
 
@@ -34,14 +35,14 @@ export default function QuestScreen() {
 }
 
 function Session({ q, today }: { q: ServerQuest; today: Today }) {
-  const { set, act, confirm } = useGame();
+  const { act, confirm, count: keep } = useGame();
   const { height, fontScale } = useWindowDimensions(), room = height > 700 && fontScale < 1.4; // for the figure over the count
   const minutes = q.unit === 'minutes', hold = minutes && q.stat !== 'sta', name = nameOf(q.workout), how = HOW[q.workout], wk = getWorkout(q.workout);
   const load = wk && isLoaded(wk) ? loadFor(q.goal) : 0; // with a weight: one they could lift this many times
   const done = q.confirmed || !!q.waiting;
 
-  const [n, setN] = useState(() => readCount(today.day, q));
-  const [undo, setUndo] = useState<number[]>([]);
+  const n = readCount(today.day, q); // the watch counts too
+  const [undo, setUndo] = useState<number[]>([]); // the sets added here
   const [size, setSet] = useState(setSize(q.goal));
   const [since, setSince] = useState(() => readTimer(today.day, q)); // when the running timer started; a hold starts 3 seconds ahead
   const [rest, setRest] = useState<number | null>(null); // when the rest between two sets ends
@@ -59,7 +60,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
   const restLeft = rest === null ? 0 : Math.max(0, Math.ceil((rest - now) / 1000));
   const ticking = since !== null || rest !== null;
 
-  const count = (to: number) => { setN(to); writeCount(today.day, q, to); };
+  const count = (to: number) => keep(q, to);
   const pause = (at: number) => { setSince(null); writeTimer(today.day, q, null); count(at); };
 
   useEffect(() => {
@@ -85,6 +86,9 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
   // A timer goes on when this screen closes; a rest ends with it.
   useEffect(() => { watch(q.id); return () => { watch(null); if (readTimer(today.day, q) === null) showLive(null); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (q.stat === 'sta' && !done) minutesInHealth(q.workout).then(m => setInHealth(Math.floor(m)), () => {}); }, [q, done]); // again when the app comes back and loads the day
+  // Confirmed somewhere else, on the watch or before this opened: nothing is left to do here.
+  const elsewhere = done && !busy && !payout && !kept;
+  useEffect(() => { if (elsewhere) router.dismissTo('/today'); }, [elsewhere]);
   const nearly = shown >= q.goal * 0.8 && !done;
   useEffect(() => { if (nearly) wake('confirm-quest'); }, [nearly]);
 
@@ -96,20 +100,18 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
   };
   const add = () => {
     const to = Math.min(q.goal, n + size);
-    setUndo([...undo, n]); count(to); setNote('');
+    setUndo([...undo, to - n]); count(to); setNote('');
     writeTimer(today.day, q, null); // a timer left running for another quest ends here
     if (to >= q.goal) { feel.done(); setRest(null); }
     else { feel.set(); setNow(Date.now()); setRest(Date.now() + (read<number>('rest') ?? 45) * 1000); }
   };
 
-  /** What has been counted goes to the server and to the other screens when this one closes. A timer that runs goes on.
-   *  Today may not be underneath: a widget or a notification can open the app right here. */
+  const takeBack = () => { feel.pick(); count(Math.max(0, n - undo[undo.length - 1])); setUndo(undo.slice(0, -1)); setRest(null); };
+
+  /** A timer that runs goes on, and what it ran until here is in the count. Today may not be underneath: a widget or a
+   *  notification can open the app right here. */
   const close = () => {
-    if (!done) {
-      if (since !== null) writeTimer(today.day, q, Math.max(Date.now(), since)); // what ran until here is in the count
-      set({ ...today, quests: today.quests.map(x => (x.id === q.id ? { ...x, progress: shown } : x)) });
-      supabase.from('quests').update({ progress: shown }).eq('id', q.id).then(() => {}, () => {});
-    }
+    if (!done && since !== null) { writeTimer(today.day, q, Math.max(Date.now(), since)); count(shown); }
     router.dismissTo('/today');
   };
   const run = async (what: () => Promise<unknown>) => {
@@ -120,7 +122,6 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
     if (since !== null) pause(shown);
     setRest(null);
     const paid = await confirm(q, minutes ? q.goal : shown);
-    setN(q.goal);
     if (paid) setPayout(paid); else setKept(true);
   });
   const swap = (reason: SwapReason) => run(async () => { if (since !== null) pause(shown); await act({ action: 'swap', questId: q.id, reason }).finally(() => setSheet(null)); feel.done(); });
@@ -170,7 +171,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
           {!minutes && (rest !== null && !ready ? (
             <View style={s.row}>
               <Btn small label="+15 sec" onPress={() => setRest(rest + 15000)} />
-              <Btn small label="Undo" disabled={!undo.length} onPress={() => { count(undo[undo.length - 1]); setUndo(undo.slice(0, -1)); setRest(null); }} />
+              <Btn small label="Undo" disabled={!undo.length} onPress={takeBack} />
               <Btn small label="Skip the rest" onPress={() => setRest(null)} />
             </View>
           ) : (
@@ -180,7 +181,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
                 <Text style={[type.body, { color: ink }]} maxFontSizeMultiplier={1.4}>Sets of <Text style={{ fontFamily: F.semi }}>{size}</Text></Text>
                 <Btn label="+" a11y="Larger sets" hot={hot} small disabled={size >= q.goal} onPress={() => { feel.pick(); setSet(Math.min(q.goal, size + (size >= 10 ? 5 : 1))); }} />
               </View>
-              <Btn label="Undo" small hot={hot} disabled={!undo.length} onPress={() => { feel.pick(); count(undo[undo.length - 1]); setUndo(undo.slice(0, -1)); }} />
+              <Btn label="Undo" small hot={hot} disabled={!undo.length} onPress={takeBack} />
             </View>
           ))}
           {inHealth > shown && !ready && <Btn label={`Count the ${formatAmount(inHealth, 'minutes')} in Apple Health`} block onPress={() => { feel.done(); pause(Math.min(q.goal, inHealth)); }} />}

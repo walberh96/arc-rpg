@@ -25,7 +25,7 @@ export const clock = (min: number): string => {
 };
 
 /** What a quest is, under its name: its stat and what it works, or what changed about it today. */
-export const aboutQuest = (q: ServerQuest): string =>
+export const aboutQuest = (q: Pick<ServerQuest, 'stat' | 'workout' | 'cut'> & { swappedFrom?: string | null }): string =>
   `${STAT_NAME[q.stat]}, ${q.swappedFrom ? `instead of ${lower(q.swappedFrom)}` : q.cut ? 'cut for today' : getWorkout(q.workout)?.focus ?? ''}`;
 
 const DOING: Record<string, string> = { run: 'running', stairs: 'climbing stairs', walk: 'brisk walking', armbike: 'arm cycling', march: 'seated marching' };

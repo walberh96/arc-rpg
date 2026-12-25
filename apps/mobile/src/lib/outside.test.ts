@@ -6,6 +6,7 @@ import { glances } from './glance.ts';
 import { notices } from './notices.ts';
 import type { Today } from './supabase';
 import { lower, nameOf } from './words.ts';
+import { wristOf } from './wrist.ts';
 
 const MON = '2026-12-14', SUN = '2026-12-20', on = { on: true, hour: 7 }, at = (day: string, time: string) => new Date(`${day}T${time}:00`);
 function day(date: string, over: Partial<Today['character']> = {}): Today {
@@ -49,4 +50,17 @@ test('the widget says a full rest, and what to do before there is a character', 
   const t = day(MON, { streak: 12, lastCleared: '2026-12-12' }), resting = startDay(startRest(t.character, MON), SUN);
   assert.deepEqual(glances({ ...t, day: SUN, quests: [], character: resting.character }, at(SUN, '09:00'))[0].props.detail, '12-day streak holds');
   assert.equal(glances(null, at(MON, '08:00'))[0].props.title, 'Open the app');
+});
+
+test('the watch is sent today to do, six days to look at, and no rule to work out', () => {
+  const t = day(MON), w = wristOf(done(t, 1), 45, { [`q1 ${t.quests[1].workout}`]: 1000 });
+  assert.deepEqual(w.days.map(d => d.day), Array.from({ length: 7 }, (_, n) => addDays(MON, n)));
+  const [first, second] = w.days[0].quests;
+  assert.deepEqual([first.done, first.key, second.done, second.name], [true, `q0 ${t.quests[0].workout}`, false, nameOf(t.quests[1].workout)]);
+  assert.ok(w.days[0].quests.every(q => q.set >= 1 && q.set <= Math.max(1, q.goal) && q.amount.includes(q.timed ? 'min' : 'reps')));
+  assert.ok(w.days.slice(1).every(d => d.quests.every(q => q.id === '')), 'a day not issued yet has nothing to confirm');
+  assert.deepEqual([w.days[6].quests.length, w.days[6].over, w.days[6].title], [0, 'Rest day', 'No quests']);
+  assert.deepEqual(w.days[0].quests.map(q => q.when), [0, 1000, 0, 0], 'the last count stands, so each says when it was made');
+  assert.deepEqual(wristOf({ ...t, character: { ...t.character, streak: 8, lastCleared: MON } }, 45).days.map(d => d.streak).slice(0, 3), [8, 8, 0], 'a day let go ends it, and the next one says so');
+  assert.ok(!JSON.stringify(w).includes('null'), 'Swift reads every field');
 });

@@ -27,8 +27,9 @@ const DAYS = 7;
 const amount = (q: Quest): string =>
   q.unit === 'reps' && q.progress && !isDone(q) ? `${fmt(q.progress)} of ${formatAmount(q.goal, q.unit)}` : formatAmount(q.goal, q.unit);
 
-function glance(t: Pick<Today, 'day' | 'character'>, quests: (Quest & { id?: string; waiting?: boolean })[]): Glance {
-  const { streak, resting } = t.character, heat = heatOf(quests), next = nextQuest(quests), hot = quests.length > 0 && !next;
+/** One day, in words: what is next, or why nothing is. */
+export function glance({ character: { streak, resting }, quests }: Ahead): Glance {
+  const heat = heatOf(quests), next = nextQuest(quests), hot = quests.length > 0 && !next;
   const run = streak ? `${streak}-day streak` : 'No streak yet';
   const [over, title, detail] = resting ? ['Full rest', 'No quests', streak ? `${run} holds` : 'Until you are back']
     : next ? ['Next', nameOf(next.workout), amount(next)]
@@ -45,12 +46,13 @@ function glance(t: Pick<Today, 'day' | 'character'>, quests: (Quest & { id?: str
   };
 }
 
-/** What the widget shows from now on: today as it is, then each day as the server would issue it with nothing done in between. */
+type Ahead = { day: string; character: Today['character']; quests: (Quest & { id?: string; waiting?: boolean; swappedFrom?: string | null })[] };
+/** Today as it is, then each day as the server would issue it with nothing done in between. */
+export const daysAhead = (today: Today): Ahead[] =>
+  Array.from({ length: DAYS }, (_, n) => { const day = addDays(today.day, n); return n ? { day, ...startDay(today.character, day) } : today; });
+
+/** What the widget shows from now on. */
 export function glances(today: Today | null, now: Date): { date: Date; props: Glance }[] {
   if (!today) return [{ date: now, props: NO_GLANCE }];
-  return Array.from({ length: DAYS }, (_, n) => {
-    if (n === 0) return { date: now, props: glance(today, today.quests) };
-    const day = addDays(today.day, n), { character, quests } = startDay(today.character, day);
-    return { date: new Date(`${day}T00:00:00`), props: glance({ day, character }, quests) };
-  }).filter((x, n) => n === 0 || x.date > now);
+  return daysAhead(today).map((d, n) => ({ date: n ? new Date(`${d.day}T00:00:00`) : now, props: glance(d) })).filter((x, n) => n === 0 || x.date > now);
 }

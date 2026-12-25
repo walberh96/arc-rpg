@@ -24,7 +24,7 @@ test('one timer at a time: starting another keeps the minutes of the first', () 
   assert.deepEqual(c, { day: '2026-12-14', at: { walk: 3 }, since: { key: 'walk', from: t0 } });
   c = timed(c, 'plank', min(12) + 3000, min(12)); // a hold starts three seconds later
   assert.deepEqual([c.at, c.since], [{ walk: 15 }, { key: 'plank', from: min(12) + 3000 }]);
-  assert.deepEqual(timed(c, 'plank', null, min(13) + 3000), { day: '2026-12-14', at: { walk: 15, plank: 1 }, since: null });
+  assert.deepEqual(timed(c, 'plank', null, min(13) + 3000), { day: '2026-12-14', at: { walk: 15, plank: 1 }, when: { walk: min(12), plank: min(13) + 3000 }, since: null });
   const left = timed(c, 'plank', min(13), min(13) + 3000); // the screen closes and the timer goes on
   assert.equal(timed(left, 'plank', null, min(14)).at.plank, 2, 'what ran before is not counted again');
   assert.equal(timed(c, 'walk', min(12), min(12)).at.plank, 0, 'a hold that never began counts nothing');

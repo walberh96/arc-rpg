@@ -24,15 +24,17 @@ export function minutesOf(workouts: { from: Date; to: Date; minutes: number }[])
 /** A quest as a device shows it: `waiting` is confirmed on this phone and not yet at the server, for want of signal. */
 type Shown = Quest & { id?: string; waiting?: boolean };
 export const isDone = (q: Shown): boolean => q.confirmed || !!q.waiting;
-/** How far each quest has got on this phone, and the timer that is running: one at a time. `at` is by quest and workout. */
-export type Counts = { day: string; at: Record<string, number>; since?: { key: string; from: number } | null };
+/** How far each quest has got, when that was counted, and the timer that is running: one at a time. All by quest and workout. */
+export type Counts = { day: string; at: Record<string, number>; when?: Record<string, number>; since?: { key: string; from: number } | null };
 export const keyOf = (q: { id: string; workout: string }): string => `${q.id} ${q.workout}`;
+/** The phone and the watch each keep theirs, with the time it was counted: the last one stands, so an undo does too. */
+export const counted = (counts: Counts, key: string, n: number, when = Date.now()): Counts =>
+  ({ ...counts, at: { ...counts.at, [key]: n }, when: { ...counts.when, [key]: when } });
 /** A timer starts, or with null stops. What the one before it ran goes into its quest's count, so no minute is lost or
  *  counted twice: one thing is done at a time, and a start for another quest ends it. */
 export function timed(counts: Counts, key: string, from: number | null, now = Date.now()): Counts {
-  const was = counts.since, at = { ...counts.at };
-  if (was) at[was.key] = (at[was.key] ?? 0) + Math.max(0, now - was.from) / 60000;
-  return { ...counts, at, since: from === null ? null : { key, from } };
+  const was = counts.since, kept = was ? counted(counts, was.key, (counts.at[was.key] ?? 0) + Math.max(0, now - was.from) / 60000, now) : counts;
+  return { ...kept, since: from === null ? null : { key, from } };
 }
 /** The day's effort, 0 to 1: the only heat there is. */
 export const heatOf = (quests: Shown[]): number =>

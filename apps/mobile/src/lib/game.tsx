@@ -5,11 +5,12 @@ import type { Character, Paid } from '@arc-rpg/rules';
 import { addNetworkStateListener } from 'expo-network';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { type Counts, keyOf, timed } from './day';
+import { writeCount } from './counts';
 import { sendWeights } from './health';
 import { tellOutside } from './outside';
 import { read, write } from './store';
 import { call, type ConfirmResult, type LogEvent, Offline, readEvents, Refused, sayError, type ServerQuest, supabase, type Today } from './supabase';
+import { useWrist } from './useWrist';
 
 /** What one confirmation paid, with the character before and after it, to draw the bars moving. */
 export type Payout = { workout: string; paid: Paid; before: Character; after: Character };
@@ -33,6 +34,8 @@ type Game = {
   act: (body: { action: string } & Record<string, unknown>) => Promise<Today>;
   /** "I did it". Answers with what was paid, or null when it waits for signal. */
   confirm: (quest: ServerQuest, progress: number) => Promise<Payout | null>;
+  /** Keeps how far a quest has got, and tells the watch, the widgets and, through the server, the web. `when`: counted on the watch, then. */
+  count: (quest: ServerQuest, n: number, when?: number) => void;
   /** Forgets the person on this phone; the character stays on the server. */
   leave: () => Promise<void>;
 };
@@ -156,13 +159,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [keep, set]);
 
+  const count = useCallback((quest: ServerQuest, n: number, when?: number) => {
+    const now = read<Today>('today');
+    if (!now) return;
+    writeCount(now.day, quest, n, when);
+    set({ ...now, quests: now.quests.map(q => (q.id === quest.id ? { ...q, progress: n } : q)) });
+    supabase.from('quests').update({ progress: n }).eq('id', quest.id).then(() => {}, () => {}); // without signal it goes with the next one
+  }, [set]);
+
   const leave = useCallback(async () => {
     await supabase.auth.signOut({ scope: 'local' });
     forget();
   }, [forget]);
 
+  useWrist({ today, load, confirm, count, tell: item => setNews(n => [...n, item]) });
+
   return (
-    <Ctx.Provider value={{ today, status, error, offline, signedOut, news, nextNews: () => setNews(n => n.slice(1)), load, set, act, confirm, leave }}>
+    <Ctx.Provider value={{ today, status, error, offline, signedOut, news, nextNews: () => setNews(n => n.slice(1)), load, set, act, confirm, count, leave }}>
       {children}
     </Ctx.Provider>
   );
@@ -173,14 +186,3 @@ export function useGame(): Game {
   if (!g) throw new Error('useGame outside GameProvider');
   return g;
 }
-
-/** How far a quest has got on this phone, kept as it is counted, so closing the app loses nothing. */
-const counts = (day: string): Counts => { const kept = read<Counts>('counts'); return kept?.day === day ? kept : { day, at: {} }; };
-export const readCount = (day: string, q: ServerQuest): number => Math.min(q.goal, Math.max(q.progress, counts(day).at[keyOf(q)] ?? 0));
-export function writeCount(day: string, q: ServerQuest, n: number): void {
-  const kept = counts(day);
-  write('counts', { ...kept, at: { ...kept.at, [keyOf(q)]: n } });
-}
-/** When the timer that is running started, so it goes on while the phone sleeps or the app is closed. */
-export const readTimer = (day: string, q: ServerQuest): number | null => { const { since } = counts(day); return since?.key === keyOf(q) ? since.from : null; };
-export const writeTimer = (day: string, q: ServerQuest, from: number | null): void => write('counts', timed(counts(day), keyOf(q), from));
