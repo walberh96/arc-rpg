@@ -10,7 +10,8 @@ import { Btn, Panel, Text, useSize, type } from './ui';
 
 const WEEKS = 12, HEIGHT = 132, PAD = 8;
 
-export function WeightCard({ today, onLog }: { today: Today; onLog: () => void }) {
+/** Without `onLog` it only shows. */
+export function WeightCard({ today, onLog }: { today: Today; onLog?: () => void }) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [at, setAt] = useState<number | null>(null); // the entry under the finger
   // The server's answer to anything that changes a weight is a new today.
@@ -26,7 +27,7 @@ export function WeightCard({ today, onLog }: { today: Today; onLog: () => void }
           <Text style={s.kg}>{kg === null ? 'Not logged' : formatWeight(kg, units)}</Text>
           {shown && <Text style={type.muted}>{shown.day === today.day ? 'Today' : shortDay(shown.day)}{shown.source === 'health' ? ', from Apple Health' : ''}</Text>}
         </View>
-        <Btn label={last?.day === today.day ? 'Change' : 'Log it'} a11y="Log your weight" onPress={onLog} />
+        {onLog && <Btn label={last?.day === today.day ? 'Change' : 'Log it'} a11y="Log your weight" onPress={onLog} />}
       </View>
       {entries.length > 1
         ? <Trend entries={entries} units={units} at={at} onAt={setAt} />

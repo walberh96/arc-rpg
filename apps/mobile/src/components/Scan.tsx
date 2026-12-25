@@ -49,9 +49,10 @@ function Zone({ d, mirror, lit, at, sweep, colour }: { d: string; mirror?: boole
   return <APath animatedProps={props} d={d} fill={colour} stroke={C.ink} strokeWidth={2} strokeLinejoin="round" transform={mirror ? MIRROR : undefined} />;
 }
 
-/** The mockup's 350 x 360 box, scaled down on a phone narrower than it and its margins. `reveal` counts the stats up from zero. */
-export function Scan({ c, reveal }: { c: Character; reveal?: boolean }) {
-  const k = Math.min(1, (useWindowDimensions().width - 40) / 350), wait = reveal ? 500 : 150;
+/** The mockup's 350 x 360 box, scaled down on a phone narrower than it and its margins, and up to `most` on a wide screen.
+ *  `reveal` counts the stats up from zero. */
+export function Scan({ c, reveal, most = 1 }: { c: Character; reveal?: boolean; most?: number }) {
+  const k = Math.min(most, (useWindowDimensions().width - 40) / 350), wait = reveal ? 500 : 150;
   const sweep = useSharedValue(0);
   useEffect(() => { sweep.set(withDelay(wait, withTiming(1, { duration: SWEEP_MS, easing: Easing.inOut(Easing.sin) }))); }, [sweep, wait]);
   const line = useAnimatedStyle(() => ({ opacity: interpolate(sweep.get(), [0, 0.04, 0.92, 1], [0, 1, 1, 0]), transform: [{ translateY: sweep.get() * 356 }] }));

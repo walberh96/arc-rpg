@@ -51,7 +51,7 @@ export async function call<T>(name: 'today' | 'create-character' | 'confirm-ques
 export const wake = (name: string): void => { fetch(`${API_URL}/functions/v1/${name}`, { method: 'OPTIONS' }).catch(() => {}); };
 
 /** Rows of the person's own, read directly: row-level security answers only with theirs. */
-async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+export async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const { data, error } = await query;
   if (error) throw /fetch|network/i.test(error.message) ? new Offline() : new Error(error.message);
   return data as T[];

@@ -209,7 +209,7 @@ export function Moment({ visible, label, figure, art, title, children, actions }
 export function Mark({ size = 92 }: { size?: number }) {
   const id = 'g' + useId().replace(/[^a-zA-Z0-9]/g, ''); // SVG ids must be plain: React's carry colons
   return (
-    <Svg width={size} height={size} viewBox="0 0 88 88" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 88 88">
       <Defs>
         <LinearGradient id={id} x1="0" y1="1" x2="1" y2="0">
           <Stop offset="0" stopColor={THERMAL[0][1]} />

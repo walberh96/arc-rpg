@@ -298,8 +298,11 @@ that ended, stats that slipped, an exam that opened.
 ## The first release
 
 - **The phone first**, with the whole loop. Then the web, then the Apple Watch.
-- **The web is read-only at first:** the character sheet, the history, the System log, the
-  next unlocks. Placing points, re-testing and editing limits or gear stay on the phone.
+- **The web is read-only at first:** one page, opened with the email that keeps the character:
+  the sheet, today's quest as the phone counts it, the days trained, the next unlocks, the
+  weight, everything done and the System log. It never issues a day, because only the phone
+  says where the person is. Placing points, re-testing and editing limits or gear stay on the
+  phone.
 - **Body holds only the weight** and its trend, which the rank B exam uses. The water, food
   and movement nudges and the food log of the prototype come later.
 - **Apple Health** gives the weight and the day's workouts when the person connects it; typing

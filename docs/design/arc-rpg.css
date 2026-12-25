@@ -131,7 +131,7 @@ button.quest:hover{--bc:var(--ink)}
 .sys .sys-actions .btn{flex:1 1 auto}
 
 /* ---------- stat row: the number on the common scale, and what it means in the body ---------- */
-.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.stat:not(.bar){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
 .stat:first-child{border-top:0}
 .stat .s-name{font:600 var(--fs-body)/1.2 var(--body)}
 .stat .s-means{display:block;margin-top:2px;font:400 var(--fs-support)/1.3 var(--body);color:var(--ink-2)}

@@ -1,0 +1,95 @@
+/* The web page: where the design system's parts go on a wide screen, and on a narrow one. */
+html,body,#root{height:auto!important;min-height:100%}
+body{margin:0;overflow:visible!important;background:var(--surface);color:var(--ink);font:400 var(--fs-body)/1.45 var(--body);-webkit-font-smoothing:antialiased}
+#root{display:block!important}
+h1{font:700 var(--fs-d1)/1.15 var(--display);text-wrap:balance}
+h2,.h2{font:600 var(--fs-title)/1.3 var(--body)}
+.lead{font-size:17px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.muted{font-size:var(--fs-support);line-height:1.4;color:var(--ink-2)}
+.label{font:600 var(--fs-label)/1.3 var(--body);letter-spacing:var(--caps);text-transform:uppercase;color:var(--ink-2)}
+.alert{font-weight:500}
+.ends{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px var(--s3)}
+
+.way-in{box-sizing:border-box;max-width:520px;min-height:100vh;margin:0 auto;padding:var(--s6) var(--s5);display:flex;flex-direction:column;justify-content:center;gap:var(--s4)}
+.way-in .wordmark{margin:0 0 var(--s3) -10px}
+.way-in form{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)}
+.way-in .btn.quiet{align-self:center}
+
+.web{box-sizing:border-box;width:100%;min-width:0;max-width:1376px;margin:0 auto;padding:0 clamp(16px,4vw,48px) var(--s7)}
+.web>header{display:flex;align-items:center;gap:var(--s4);padding:var(--s4) 0}
+.web>header .wordmark{flex:none;margin-left:-10px;font-size:22px}
+.who-is{min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.web>header .btn{flex:none;padding:0}
+.web main{display:flex;flex-direction:column;gap:var(--s7)}
+.web main.empty{align-items:flex-start;justify-content:center;gap:var(--s4);min-height:60vh}
+.web>footer{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(--line)}
+section>h2{margin-bottom:var(--s3)}
+
+.top{display:grid;grid-template-columns:minmax(230px,1fr) 455px minmax(290px,1.2fr);align-items:start;gap:var(--s6)}
+.who{display:flex;flex-direction:column;gap:var(--s3)}
+.level{display:flex;flex-direction:column}
+.level b{font:700 var(--fs-d5)/1 var(--display);margin:-6px 0 0 -6px}
+.who .chip{margin-right:var(--s2)}
+.xp{display:grid;gap:6px;margin-top:var(--s2)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:var(--s3) 0;border:1.5px solid var(--edge);border-radius:var(--r);text-align:center}
+.tiles div{display:flex;flex-direction:column-reverse}
+.tiles dt{font-size:var(--fs-support);color:var(--ink-2)}
+.tiles dd{margin:0;font:700 28px/1.15 var(--display)}
+.note{padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--ink);color:var(--void);font-weight:600}
+.body{display:flex;justify-content:center}
+.day{display:grid;gap:10px}
+.quest{box-sizing:border-box}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--edge);border-radius:var(--r)}
+.stats>.stat{align-content:space-between;align-items:start;padding:var(--s4);border-top:0;border-left:1px solid var(--line)}
+.stats>.stat:first-child{border-left:0}
+.stats .s-name{margin:0}
+.stats .s-next{white-space:nowrap}
+.s-val small{margin-left:5px;font:600 14px/1 var(--body);color:var(--ink-2)}
+
+.year{contain:inline-size}  /* it is drawn to its width, so its drawing must not set it */
+.year svg{display:block;touch-action:pan-y}
+.year svg:focus-visible{outline-offset:4px}
+.year text{font:400 13px var(--body);fill:var(--ink-2)}
+.year rect,.key i{fill:transparent;stroke:transparent;stroke-width:1.5}
+.year .ahead{stroke:var(--line);stroke-width:1}
+.year .none{fill:var(--line);fill-opacity:.7}
+.year .q0{stroke:var(--edge)}
+.year .q1{fill:var(--t1);fill-opacity:.25;stroke:var(--edge)}
+.year .q2{fill:var(--t1);fill-opacity:.45;stroke:var(--edge)}
+.year .q3{fill:var(--t1);fill-opacity:.65;stroke:var(--edge)}
+.year .q4{fill:var(--t1);stroke:var(--t1)}
+.year rect[data-at]{stroke:var(--ink);stroke-width:2}
+.year p{margin-top:var(--s3);min-height:1.4em}
+.key{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin-top:var(--s2)}
+.key li{display:flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:2px;border:1.5px solid transparent;box-sizing:border-box}
+.key .none{background:color-mix(in srgb,var(--line) 70%,transparent)}
+.key .q0{border-color:var(--edge)}
+.key .q2{background:color-mix(in srgb,var(--t1) 45%,transparent);border-color:var(--edge)}
+.key .q4{background:var(--t1)}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:var(--s6)}
+.lines{margin-bottom:var(--s5)}
+.lines li{display:grid;gap:2px;padding:var(--s3) 0;border-top:1px solid var(--line)}
+.lines li:first-child{border-top:0;padding-top:0}
+.lines b{font-weight:600}
+table{width:100%;border-collapse:collapse}
+thead th{padding:0 0 var(--s1);font:400 var(--fs-support)/1.4 var(--body);color:var(--ink-2)}
+th{text-align:left;font-weight:400}
+td,thead th:not(:first-child){text-align:right;white-space:nowrap;padding-left:var(--s3)}
+tbody th.label{padding:var(--s4) 0 var(--s1)}
+tbody tr:not(:first-child)>*{padding-top:9px;padding-bottom:9px;border-top:1px solid var(--line)}
+
+@media (max-width:1180px){
+  .top{grid-template-columns:minmax(0,1fr) 455px}
+  .top .day{grid-column:1/-1;grid-template-columns:1fr 1fr}
+  .top .day>:not(.quest){grid-column:1/-1}
+  .stats,.three{grid-template-columns:minmax(0,1fr)}
+  .stats{border:0}
+  .stats>.stat{padding:var(--s3) 0;border-left:0;border-top:1px solid var(--line)}
+  .stats>.stat:first-child{border-top:0}
+}
+@media (max-width:860px){
+  .top,.top .day{grid-template-columns:minmax(0,1fr)}
+}

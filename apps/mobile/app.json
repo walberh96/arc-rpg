@@ -37,6 +37,7 @@
       "output": "single",
       "bundler": "metro",
       "name": "Arc RPG",
+      "description": "Your character in Arc RPG on a wide screen: today's quest, your stats, the days you trained and everything you have done.",
       "themeColor": "#0b1326",
       "backgroundColor": "#0b1326"
     },
