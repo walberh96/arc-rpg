@@ -1,28 +1,70 @@
-// Form parts shared by creating the character and the Body tab: a labelled field and a pick.
-import type { Gear, Limit } from '@arc-rpg/rules';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+// Form parts shared by creating the character, signing in and the Body tab.
+import { type Gear, type Limit, type Units, cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@arc-rpg/rules';
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { feel } from '../lib/feel';
 import { C, F } from '../lib/theme';
-import { type } from './ui';
+import { DAY_NAME } from '../lib/words';
+import { Btn, Icon, Text, type } from './ui';
 
-export function Field({ label, value, onChange, placeholder, numeric, email, maxLength }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; numeric?: boolean; email?: boolean; maxLength?: number }) {
+const KEYS = {
+  text: { keyboardType: 'default', autoCapitalize: 'words' },
+  number: { keyboardType: 'decimal-pad' },
+  email: { keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', textContentType: 'emailAddress' },
+  code: { keyboardType: 'number-pad', autoComplete: 'one-time-code', textContentType: 'oneTimeCode', maxLength: 6 },
+} as const;
+
+export function Field({ label, value, onChange, kind = 'text', ...rest }: {
+  label: string; value: string; onChange: (v: string) => void; kind?: keyof typeof KEYS; placeholder?: string; maxLength?: number; autoFocus?: boolean; onSubmit?: () => void;
+}) {
+  const [on, setOn] = useState(false);
+  const { onSubmit, ...input } = rest;
   return (
     <View style={{ flex: 1, gap: 6 }}>
       <Text style={s.fieldLabel}>{label}</Text>
-      <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.edge}
-        keyboardType={numeric ? 'decimal-pad' : email ? 'email-address' : 'default'} autoCapitalize={email ? 'none' : 'sentences'} autoComplete={email ? 'email' : undefined}
-        autoCorrect={false} maxLength={maxLength} accessibilityLabel={label} />
+      <TextInput {...KEYS[kind]} {...input} maxFontSizeMultiplier={1.6} style={[s.input, on && { borderColor: C.ink }]} value={value} onChangeText={onChange} placeholderTextColor={C.edge} autoCorrect={false}
+        onFocus={() => setOn(true)} onBlur={() => setOn(false)} onSubmitEditing={onSubmit} returnKeyType={onSubmit ? 'go' : 'done'} accessibilityLabel={label} keyboardAppearance="dark" />
     </View>
   );
 }
 
-/** One choice in a list: a square that shows a check when it is on. */
-export function Pick({ on, onPress, label, sub }: { on: boolean; onPress: () => void; label: string; sub?: string }) {
+const parse = (t: string): number | null => (t.trim() === '' ? null : Number(t.replace(',', '.')));
+const show = (n: number | null, digits = 0): string => (n === null ? '' : String(Math.round(n * 10 ** digits) / 10 ** digits));
+
+/** A height as the person writes it, handed over in cm: null when it is empty, NaN when it is not a number. Give it the units as its key. */
+export function HeightField({ units, cm, onChange }: { units: Units; cm: number | null; onChange: (cm: number | null) => void }) {
+  const was = cm ? cmToFtIn(cm) : [null, null];
+  const [a, setA] = useState(show(units === 'metric' ? cm : was[0])), [b, setB] = useState(show(was[1]));
+  if (units === 'metric') return <Field label="Height, cm" value={a} onChange={v => { setA(v); onChange(parse(v)); }} placeholder="178" kind="number" />;
+  const say = (ft: string, inches: string) => onChange(parse(ft) === null ? null : ftInToCm(parse(ft)!, parse(inches) ?? 0));
   return (
-    <Pressable style={[s.pick, on && s.pickOn]} onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <View style={[s.box, on && { backgroundColor: C.ink, borderColor: C.ink }]}>
-        {on && <Svg width={16} height={16} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={C.void} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>}
-      </View>
+    <>
+      <Field label="Height, ft" value={a} onChange={v => { setA(v); say(v, b); }} placeholder="5" kind="number" />
+      <Field label="in" value={b} onChange={v => { setB(v); say(a, v); }} placeholder="10" kind="number" />
+    </>
+  );
+}
+
+/** A weight, handed over in kg the same way. */
+export function WeightField({ units, kg, onChange, autoFocus }: { units: Units; kg: number | null; onChange: (kg: number | null) => void; autoFocus?: boolean }) {
+  const metric = units === 'metric';
+  const [t, setT] = useState(show(kg === null || metric ? kg : kgToLb(kg), 1));
+  return (
+    <Field label={`Weight, ${metric ? 'kg' : 'lb'}`} value={t} kind="number" placeholder={metric ? '77' : '170'} autoFocus={autoFocus}
+      onChange={v => { setT(v); const n = parse(v); onChange(n === null || metric ? n : lbToKg(n)); }} />
+  );
+}
+/** What the server takes (supabase/functions/act). An empty one is fine. */
+export const okHeight = (cm: number | null): boolean => cm === null || (cm >= 50 && cm <= 300);
+export const okWeight = (kg: number | null): boolean => kg === null || (kg >= 20 && kg <= 500);
+export const round2 = (n: number | null): number | null => n && Math.round(n * 100) / 100;
+
+/** One choice in a list: a square that shows a check when it is on. `one` is for a choice that turns the others off. */
+export function Pick({ on, onPress, label, sub, one }: { on: boolean; onPress: () => void; label: string; sub?: string; one?: boolean }) {
+  return (
+    <Pressable style={({ pressed }) => [s.pick, on && s.pickOn, pressed && { opacity: 0.8 }]} onPress={() => { feel.pick(); onPress(); }}
+      accessibilityRole={one ? 'radio' : 'checkbox'} accessibilityState={{ checked: on }}>
+      <View style={[s.box, on && { backgroundColor: C.ink, borderColor: C.ink }]}>{on && <Icon name="check" size={18} color={C.void} />}</View>
       <View style={{ flex: 1 }}>
         <Text style={type.body}>{label}</Text>
         {sub && <Text style={type.muted}>{sub}</Text>}
@@ -31,36 +73,63 @@ export function Pick({ on, onPress, label, sub }: { on: boolean; onPress: () => 
   );
 }
 
-export const LIMITS: [Limit, string][] = [['run', 'Running'], ['impact', 'Jumping or high impact'], ['floor', 'Getting down on the floor'], ['knees', 'Squatting or kneeling'], ['push', 'Pushing with my arms'], ['hands', 'Using my hands or wrists'], ['stand', 'Exercising on my feet']];
-export const GEAR: [Gear, string][] = [['dumbbells', 'Dumbbells'], ['barbell', 'Barbell and bench'], ['pullup', 'Pull-up bar'], ['bands', 'Resistance bands'], ['kettlebell', 'Kettlebell'], ['rope', 'Jump rope']];
-export const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
+export const UnitsPick = ({ units, onChange }: { units: Units; onChange: (u: Units) => void }) => (
+  <View style={s.row}>
+    <Pick one on={units === 'imperial'} onPress={() => onChange('imperial')} label="Imperial" sub="lb, ft, in" />
+    <Pick one on={units === 'metric'} onPress={() => onChange('metric')} label="Metric" sub="kg, cm" />
+  </View>
+);
 
-export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const GEAR_NAME: Record<Gear, string> = {
+  dumbbells: 'Dumbbells', barbell: 'Barbell and bench', pullup: 'Pull-up bar', bands: 'Resistance bands', kettlebell: 'Kettlebell', rope: 'Jump rope', bike: 'Bicycle',
+};
+/** A list to pick any of. */
+export const Picks = <T extends Limit | Gear>({ names, on, onChange }: { names: Record<T, string>; on: T[]; onChange: (on: T[]) => void }) =>
+  (Object.keys(names) as T[]).map(id => (
+    <Pick key={id} on={on.includes(id)} label={names[id]} onPress={() => onChange(on.includes(id) ? on.filter(x => x !== id) : [...on, id])} />
+  ));
 
-/** The week, to pick one or two rest days: a third, or none, is not taken. */
-export function Days({ rest, onChange }: { rest: number[]; onChange: (rest: number[]) => void }) {
+/** A row of small choices, one at a time: the days of the week, an hour, a number. */
+export function Chips<T extends string | number>({ all, on, onPick, name, sub, a11y }: {
+  all: T[]; on: (v: T) => boolean; onPick: (v: T) => void; name: (v: T) => string; sub?: (v: T) => string; a11y?: (v: T) => string;
+}) {
   return (
-    <>
-      <View style={s.days}>
-        {DAYS.map((d, i) => {
-          const on = rest.includes(i), next = on ? rest.filter(x => x !== i) : [...rest, i];
-          return (
-            <Pressable key={d} style={[s.day, on && s.pickOn]} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${d}, ${on ? 'rest' : 'train'}`}
-              onPress={() => next.length >= 1 && next.length <= 2 && onChange(next)}>
-              <Text style={s.fieldLabel}>{d}</Text>
-              <Text style={type.muted}>{on ? 'Rest' : 'Train'}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={type.muted}>You train {7 - rest.length} days a week. Rest: {rest.slice().sort().map(i => DAYS[i]).join(' and ')}.</Text>
-    </>
+    <View style={s.chips}>
+      {all.map(v => (
+        <Pressable key={v} style={[s.chip, sub && { minHeight: 64 }, on(v) && s.pickOn]} onPress={() => { feel.pick(); onPick(v); }} accessibilityRole="button" accessibilityState={{ selected: on(v) }}
+          accessibilityLabel={a11y?.(v) ?? name(v)}>
+          <Text style={s.fieldLabel} numberOfLines={1}>{name(v)}</Text>
+          {sub && <Text style={type.muted}>{sub(v)}</Text>}
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
+/** A value moved one step at a time between two ends. */
+export const Stepper = ({ value, min, max, onChange, name, a11y }: { value: number; min: number; max: number; onChange: (n: number) => void; name: (n: number) => string; a11y: string }) => (
+  <View style={s.stepper}>
+    <Btn label="−" a11y={`${a11y}: earlier`} disabled={value <= min} onPress={() => { feel.pick(); onChange(value - 1); }} />
+    <Text style={[type.h2, type.num]} accessibilityLiveRegion="polite">{name(value)}</Text>
+    <Btn label="+" a11y={`${a11y}: later`} disabled={value >= max} onPress={() => { feel.pick(); onChange(value + 1); }} />
+  </View>
+);
+
+/** The week, to pick one or two rest days: a third takes the place of the first, and the last one stays. */
+export const Days = ({ rest, onChange }: { rest: number[]; onChange: (rest: number[]) => void }) => (
+  <>
+    <Chips all={[0, 1, 2, 3, 4, 5, 6]} on={d => rest.includes(d)} name={d => DAY_NAME[d].slice(0, 3)} sub={d => (rest.includes(d) ? 'Rest' : 'Train')}
+      a11y={d => `${DAY_NAME[d]}, ${rest.includes(d) ? 'rest' : 'train'}`}
+      onPick={d => onChange(!rest.includes(d) ? [...rest.slice(-1), d] : rest.length > 1 ? rest.filter(x => x !== d) : rest)} />
+    <Text style={type.muted}>You train {7 - rest.length} days a week. At least one rest day, two at most.</Text>
+  </>
+);
+
 const s = StyleSheet.create({
-  days: { flexDirection: 'row', gap: 6 },
-  day: { flex: 1, minHeight: 64, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  row: { flexDirection: 'row', gap: 10 },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  chips: { flexDirection: 'row', gap: 6 },
+  chip: { flex: 1, minHeight: 48, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center', gap: 2 },
   fieldLabel: { fontFamily: F.semi, fontSize: 14, color: C.ink },
   input: { height: 56, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, backgroundColor: C.void, color: C.ink, fontFamily: F.body, fontSize: 18 },
   pick: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge },

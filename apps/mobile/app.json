@@ -8,26 +8,94 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.walberh96.arcrpg"
+      "bundleIdentifier": "com.walberh96.arcrpg",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.walberh96.arcrpg"
+        ]
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0b1326",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.walberh96.arcrpg"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Arc RPG",
+      "themeColor": "#0b1326",
+      "backgroundColor": "#0b1326"
     },
     "scheme": "arcrpg",
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-font"
-    ]
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#0b1326"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0b1326",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Arc RPG reads your body weight, to draw it, and your workouts of the day, so a run you already did counts for its quest.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.walberh96.arcrpg",
+          "widgets": [
+            {
+              "name": "TodayQuest",
+              "displayName": "Today's quest",
+              "description": "The day's heat and the next quest.",
+              "ios": {
+                "supportedFamilies": [
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline",
+                  "systemSmall",
+                  "systemMedium"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "@bacons/apple-targets"
+    ],
+    "backgroundColor": "#0b1326",
+    "experiments": {
+      "reactCompiler": true,
+      "typedRoutes": true
+    }
   }
 }

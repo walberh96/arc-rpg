@@ -1,3 +1,9 @@
 packages:
   - apps/*
   - packages/*
+# @bacons/apple-targets uses two modules it does not declare.
+packageExtensions:
+  '@bacons/apple-targets@5':
+    dependencies:
+      '@expo/plist': ^0.10.3
+      chalk: ^4.1.2
