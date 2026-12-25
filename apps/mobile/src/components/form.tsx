@@ -11,6 +11,7 @@ const KEYS = {
   text: { keyboardType: 'default', autoCapitalize: 'words' },
   number: { keyboardType: 'decimal-pad' },
   email: { keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', textContentType: 'emailAddress' },
+  // It submits itself with its sixth digit, so it does without the "Done" bar iOS puts over a number pad.
   code: { keyboardType: 'number-pad', autoComplete: 'one-time-code', textContentType: 'oneTimeCode', maxLength: 6 },
 } as const;
 
@@ -23,7 +24,7 @@ export function Field({ label, value, onChange, kind = 'text', ...rest }: {
     <View style={{ flex: 1, gap: 6 }}>
       <Text style={s.fieldLabel}>{label}</Text>
       <TextInput {...KEYS[kind]} {...input} maxFontSizeMultiplier={1.6} style={[s.input, on && { borderColor: C.ink }]} value={value} onChangeText={onChange} placeholderTextColor={C.edge} autoCorrect={false}
-        onFocus={() => setOn(true)} onBlur={() => setOn(false)} onSubmitEditing={onSubmit} returnKeyType={onSubmit ? 'go' : 'done'} accessibilityLabel={label} keyboardAppearance="dark" />
+        onFocus={() => setOn(true)} onBlur={() => setOn(false)} onSubmitEditing={onSubmit} returnKeyType={onSubmit ? 'go' : kind === 'code' ? 'default' : 'done'} accessibilityLabel={label} keyboardAppearance="dark" />
     </View>
   );
 }

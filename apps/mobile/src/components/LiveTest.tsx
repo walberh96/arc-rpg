@@ -4,7 +4,7 @@ import { type ExamTask, TEST_MAX, type Units, formatLift, kgToLb, lbToKg, onScal
 import { HOW } from '@arc-rpg/rules/howto';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { type ReactNode, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { feel } from '../lib/feel';
 import { C, F, STAT_NAME } from '../lib/theme';
@@ -34,6 +34,11 @@ function Count({ value, onChange, max, label }: { value: number; onChange: (n: n
     </View>
   );
 }
+
+/** What stands between the header and the buttons: centred while it fits, scrolled when the keyboard or large text leaves it less room. */
+const Middle = ({ children, tight }: { children: ReactNode; tight?: boolean }) => (
+  <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.middle, tight && { gap: 8 }]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+);
 
 export function LiveTest({ trial, units, title, onDone, onClose, footer, busy }: {
   /** Null closes it. */
@@ -88,11 +93,11 @@ function Run({ trial: t, units, title, onDone, onClose, footer, busy }: Omit<Par
 
       {phase === 'ready' && (
         <>
-          <View style={s.middle}>
+          <Middle>
             {HOW[t.workout] && <Figure figure={HOW[t.workout].figure} height={180} />}
             <Text style={[type.h1, { textAlign: 'center' }]}>{ask}</Text>
             <Text style={[type.lead, { textAlign: 'center' }]}>{how}</Text>
-          </View>
+          </Middle>
           <View style={s.foot}>
             <Btn label="Start" kind="primary" block onPress={start} />
             <Btn label={t.target === undefined ? 'I already know my number' : 'I already did it'} kind="quiet" onPress={() => setPhase('say')} />
@@ -102,21 +107,21 @@ function Run({ trial: t, units, title, onDone, onClose, footer, busy }: Omit<Par
 
       {phase === 'on' && (
         <>
-          <View style={s.middle}>
+          <Middle>
             <Text style={s.big}>{lead > 0 ? lead : t.stat === 'agi' ? Math.ceil(60 - passed) : clock(passed / 60)}</Text>
             <Text style={type.lead}>{lead > 0 ? 'Get in position' : t.stat === 'agi' ? 'seconds left. Count your reps.' : t.stat === 'sta' ? 'Keep going' : 'Count your reps'}</Text>
-          </View>
+          </Middle>
           <View style={s.foot}><Btn label={t.stat === 'agi' ? 'I stopped early' : 'I stopped'} kind="primary" block disabled={lead > 0} onPress={stop} /></View>
         </>
       )}
 
       {phase === 'say' && (
         <>
-          <Pressable style={s.middle} accessible={false}>
+          <Middle tight>
             <Text style={[type.h1, { textAlign: 'center' }]}>{lift ? `What did you lift, once? In ${units === 'metric' ? 'kg' : 'lb'}` : t.stat === 'sta' ? 'How many minutes?' : 'How many did you do?'}</Text>
             <Count value={n} onChange={setN} max={lift ? Math.round(units === 'metric' ? 500 : kgToLb(500)) : TEST_MAX[t.stat]} label="What you managed" />
             {footer ? footer(result) : !lift && <Text style={type.lead}>That is {STAT_NAME[t.stat]} {Math.floor(onScale(t.stat, t.workout, n) + 1e-9)}.</Text>}
-          </Pressable>
+          </Middle>
           <View style={s.foot}>
             <Btn label="Save" kind="primary" block disabled={busy} onPress={() => onDone(result)} />
             {!lift && <Btn label="Do it again" kind="quiet" onPress={() => setPhase('ready')} />}
@@ -131,10 +136,10 @@ function Run({ trial: t, units, title, onDone, onClose, footer, busy }: Omit<Par
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.surface },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8 },
-  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 28 },
+  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 28 },
   big: { fontFamily: F.display, fontSize: 120, lineHeight: 124, color: C.ink, fontVariant: ['tabular-nums'] },
   foot: { paddingHorizontal: 24, gap: 6 },
   count: { alignItems: 'center', gap: 14 },
-  figure: { fontFamily: F.display, fontSize: 96, height: 112, minWidth: 180, textAlign: 'center', color: C.ink, borderBottomWidth: 1.5, borderBottomColor: C.edge, padding: 0 },
+  figure: { fontFamily: F.display, fontSize: 96, height: 100, minWidth: 180, textAlign: 'center', color: C.ink, borderBottomWidth: 1.5, borderBottomColor: C.edge, padding: 0 },
   steps: { flexDirection: 'row', gap: 8 },
 });

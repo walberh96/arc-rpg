@@ -172,7 +172,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
             <View style={s.row}>
               <Btn small label="+15 sec" onPress={() => setRest(rest + 15000)} />
               <Btn small label="Undo" disabled={!undo.length} onPress={takeBack} />
-              <Btn small label="Skip the rest" onPress={() => setRest(null)} />
+              <Btn small label="Skip rest" onPress={() => setRest(null)} />
             </View>
           ) : (
             <View style={s.row}>

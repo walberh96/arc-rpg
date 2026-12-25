@@ -1,0 +1,57 @@
+# The first day, played on a phone: a character is made with nothing measured, a quest is counted, confirmed and paid,
+# and the account is deleted, so it leaves nothing behind.
+# It needs the stack up (`dev up arc-rpg`) and the development build on a booted simulator:
+#   maestro test .maestro/first-day.yaml        (--udid <id> when more than one is booted)
+appId: com.walberh96.arcrpg
+name: The first day
+---
+- launchApp:
+    clearState: true
+    permissions: { notifications: deny }
+- openLink: arcrpg://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083
+# iOS may ask before a link opens an app, and a fresh development build shows its own menu over the first screen.
+- runFlow: { when: { visible: 'Open' }, commands: [{ tapOn: 'Open' }] }
+- extendedWaitUntil: { visible: Create your character, timeout: 60000 }
+- extendedWaitUntil: { visible: 'Continue|Reload', timeout: 6000, optional: true }
+- runFlow: { when: { visible: 'Continue' }, commands: [{ tapOn: 'Continue' }] }
+- runFlow: { when: { visible: 'Reload' }, commands: [{ tapOn: 'Close' }] }
+
+# Creating the character: six steps, none of them in the way.
+- tapOn: Create your character
+- assertVisible: What should the System call you\?
+- inputText: Maestro
+- tapOn: Next
+- assertVisible: Your body
+- tapOn: Leave it out
+- assertVisible: Anything you can't do\?
+- tapOn: I can do all of these
+- assertVisible: Equipment you have
+- tapOn: Body weight only
+- assertVisible: Pick your rest days
+- tapOn: Next
+- assertVisible: Measure your starting stats
+- tapOn: Create my character
+- extendedWaitUntil: { visible: 'Maestro, your character is made', timeout: 20000 }
+- tapOn: Next
+- tapOn: No, I'll open the app
+
+# Today: the first quest, a set counted and the rest confirmed with the hold.
+- extendedWaitUntil: { visible: Today's quest, timeout: 20000 }
+- tapOn: '.*0 of \d+'
+- tapOn: Add a set of .*
+- longPressOn: Hold to confirm all .*
+- extendedWaitUntil: { visible: .* confirmed, timeout: 15000 }
+- assertVisible: '\+100'
+- tapOn: Today
+- assertVisible: 100 / 500 XP
+
+# The character knows it, and what comes next.
+- tapOn: Character
+- scrollUntilVisible: { element: What's next }
+
+# Everything goes with a hold, and the app is back where it began.
+- tapOn: Body
+- scrollUntilVisible: { element: Delete my character.*, centerElement: true }
+- tapOn: Delete my character.*
+- longPressOn: Hold to delete.*
+- extendedWaitUntil: { visible: Create your character, timeout: 20000 }

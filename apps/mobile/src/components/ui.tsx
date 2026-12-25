@@ -155,7 +155,7 @@ export function Foot({ children }: { children: ReactNode }) {
 
 /** A sheet from the bottom of the screen: How, the swap, a point placed, the day cleared. Pull it down to close it. */
 export function Sheet({ visible, onClose, children, hot }: { visible: boolean; onClose: () => void; children: ReactNode; hot?: boolean }) {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const [foot, setFoot] = useState<ReactNode>(null);
   const y = useSharedValue(0);
   useEffect(() => { if (visible) y.set(0); }, [visible, y]);
@@ -170,7 +170,7 @@ export function Sheet({ visible, onClose, children, hot }: { visible: boolean; o
         <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end' }} behavior="padding">
           {/* The backdrop closes the sheet on a tap; it is not an element of its own, so a screen reader reaches what the sheet holds. */}
           <Pressable style={[StyleSheet.absoluteFill, s.sheetScrim]} onPress={onClose} accessible={false} />
-          <Animated.View style={[s.sheet, hot && { backgroundImage: HOT }, moved]} accessibilityViewIsModal>
+          <Animated.View style={[s.sheet, { marginTop: top + 12 }, hot && { backgroundImage: HOT }, moved]} accessibilityViewIsModal>
             <GestureDetector gesture={pull}>
               <View style={s.grabArea}><View style={[s.grab, hot && { backgroundColor: C.ember }]} /></View>
             </GestureDetector>
@@ -292,7 +292,7 @@ const s = StyleSheet.create({
   sysTitle: { fontFamily: F.display, fontSize: 24, lineHeight: 28, color: C.ink },
   sysActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   sheetScrim: { backgroundColor: 'rgba(6,11,23,0.7)' },
-  sheet: { backgroundColor: C.raise, borderTopLeftRadius: 6, borderTopRightRadius: 6, overflow: 'hidden', maxHeight: '88%' },
+  sheet: { backgroundColor: C.raise, borderTopLeftRadius: 6, borderTopRightRadius: 6, overflow: 'hidden', flexShrink: 1 },
   sheetBody: { paddingHorizontal: 20, paddingBottom: 16, gap: 14 },
   sheetFoot: { paddingHorizontal: 20, paddingTop: 14, gap: 10, borderTopWidth: 1, borderTopColor: C.line },
   grabArea: { alignItems: 'center', paddingTop: 12, paddingBottom: 18 },
