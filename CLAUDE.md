@@ -108,6 +108,12 @@ played end to end. `watch.yml` checks the watch's types on a Mac when its code c
   `ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`. The phone reaches this Mac after
   `adb reverse tcp:8083 tcp:8083` and `adb reverse tcp:55321 tcp:55321`. A Back press closes what is
   on top: a new pop-up takes `onBack`, a screen with its own way out calls `useBack`.
+  A release build talks to the local server only with `android:usesCleartextTraffic="true"` put by
+  hand in the generated manifest. The emulator is not kept on this Mac (it and Gradle's cache take
+  8 GB). It comes back with `sdkmanager "emulator" "system-images;android-36;default;arm64-v8a"` and
+  `avdmanager create avd -n Arc_RPG -d pixel_8 -k "system-images;android-36;default;arm64-v8a"`, both
+  in `$ANDROID_HOME/cmdline-tools/latest/bin`, and starts with `$ANDROID_HOME/emulator/emulator -avd
+  Arc_RPG`.
 - **When the app runs code older than the files**, Metro kept a stale copy (it happened
   twice on 2026-12-17): restart it with `--clear` (`pnpm exec expo start --port 8083
   --dev-client --clear` in `apps/mobile`) and reopen the app before debugging anything.
