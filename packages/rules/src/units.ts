@@ -38,3 +38,11 @@ export function formatLift(kg: number, units: Units): string {
   if (units === 'metric') return `${Math.round(kg / 2.5) * 2.5} kg`;
   return `${Math.round(kgToLb(kg) / 5) * 5} lb`;
 }
+
+/** An amount as it is read: "40 reps", "15 min", a hold's "90 sec" or "2:30 min". */
+export function formatAmount(n: number, unit: 'reps' | 'minutes'): string {
+  if (unit === 'reps') return `${n} reps`;
+  if (Number.isInteger(n) && n > 1) return `${n} min`;
+  const sec = Math.round(n * 60);
+  return sec < 120 ? `${sec} sec` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} min`;
+}

@@ -5,7 +5,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { weekday } from '../packages/rules/src/index.ts';
+import { getWorkout, weekday } from '../packages/rules/src/index.ts';
 
 const env = Object.fromEntries(
   execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -63,7 +63,8 @@ test('a character is made from the test, once, and its first day is issued', asy
   assert.equal(made.body.day, today);
   assert.deepEqual(made.body.character.stats, { str: 6, cor: 5, agi: 4, sta: 4, res: 7 });
   assert.deepEqual(made.body.quests.map((q: { stat: string }) => q.stat), ['str', 'cor', 'agi', 'sta']);
-  assert.equal(made.body.quests[3].goal, 15); // Stamina 4 is 15 minutes
+  // Stamina 4 is 15 minutes, and the first day eases in to 9 of them before the workout's scale, never under 10.
+  assert.equal(made.body.quests[3].goal, Math.max(10, Math.round(9 * getWorkout(made.body.quests[3].workout)!.scale)));
 
   const again = await call('/functions/v1/create-character', { token: a.token, body: character });
   assert.deepEqual([again.status, again.body.error], [409, 'character-exists']);
@@ -107,7 +108,7 @@ test('two confirmations at the same moment pay once', async () => {
 test('a timed quest under its goal is refused; counting is the one thing a client may write', async () => {
   const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
   const run = quests[3];
-  const early = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: run.id } });
+  const early = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: run.id, progress: run.goal - 1 } });
   assert.deepEqual([early.status, early.body.error], [422, 'under-goal']);
 
   const counted = await call(`/rest/v1/quests?id=eq.${run.id}`, { method: 'PATCH', token: a.token, body: { progress: run.goal }, prefer: 'return=representation' });
@@ -150,8 +151,14 @@ test('the fourth confirmation clears the day, and the System log holds what was 
   const now = (await state(a))[0].state;
   assert.deepEqual([now.level, now.xp, now.points, now.streak, now.lastCleared], [2, 100, 3, 1, today]);
 
+  // This character's test already clears the rank D bar, so its exam opens with the first day.
   const events = await call('/rest/v1/events?select=kind&order=id', { method: 'GET', token: a.token });
-  assert.deepEqual(events.body.map((e: { kind: string }) => e.kind), ['character-created', 'day-issued', 'quest-confirmed', 'quest-confirmed', 'quest-confirmed', 'quest-confirmed']);
+  assert.deepEqual(events.body.map((e: { kind: string }) => e.kind), ['character-created', 'exam-opened', 'day-issued', ...Array(4).fill('quest-confirmed')]);
+
+  // What the person has done in all adds up by workout, and only for them.
+  const mine = await call('/rest/v1/lifetime?select=stat,times,total', { method: 'GET', token: a.token });
+  assert.deepEqual(mine.body.map((r: { times: number }) => r.times), [1, 1, 1, 1]);
+  assert.deepEqual((await call('/rest/v1/lifetime?select=stat', { method: 'GET', token: b.token })).body, []);
 });
 
 test('a missed training day ends the streak when the next day is issued; a rest day issues nothing', async () => {
@@ -183,9 +190,10 @@ test('the actions: settings, a stat measured again, a swap, an exam taken and pa
   assert.deepEqual((await act({ action: 'place-point', stat: 'str' })).body, { error: 'no-points' });
   assert.deepEqual((await act({ action: 'fly' })).body, { error: 'bad-action' });
 
-  const set = await act({ action: 'settings', name: 'Wren', units: 'imperial', weightKg: 82, limits: ['run'] });
+  const set = await act({ action: 'settings', name: 'Wren', units: 'imperial', heightCm: 178, gear: ['bike'], limits: ['run'] });
   assert.equal(set.status, 200, JSON.stringify(set.body));
-  assert.deepEqual([set.body.name, set.body.units, set.body.weightKg, set.body.character.limits], ['Wren', 'imperial', 82, ['run']]);
+  assert.deepEqual([set.body.name, set.body.units, set.body.heightCm, set.body.character.limits, set.body.character.gear], ['Wren', 'imperial', 178, ['run'], ['bike']]);
+  assert.deepEqual((await act({ action: 'settings', name: ' ' })).body, { error: 'bad-name' });
 
   const re = await act({ action: 'retest', stat: 'agi', measured: 40 }); // 40 squats a minute is Agility 5
   assert.equal(re.body.character.stats.agi, 5);
@@ -203,10 +211,66 @@ test('the actions: settings, a stat measured again, a swap, an exam taken and pa
   const exam = await act({ action: 'exam-start' });
   const tasks = exam.body.character.exam.tasks;
   assert.equal(tasks.length, 4);
+  assert.deepEqual((await act({ action: 'exam-task', index: 0 })).body, { error: 'bad-got' });
   let last;
-  for (let i = 0; i < tasks.length; i++) last = await act({ action: 'exam-task', index: i, got: tasks[i].target });
+  for (let i = 0; i < tasks.length; i++) last = await act({ action: 'exam-task', index: i, got: tasks[i].target + (tasks[i].stat === 'str' ? 50 : 0) });
   assert.deepEqual([last!.body.character.rank, last!.body.character.points], ['D', 5]);
+  assert.deepEqual([last!.body.character.stats.str, last!.body.character.tests.str.n], [8, 80], 'a task done past its target measures the stat');
 
   const placed = await act({ action: 'place-point', stat: 'str' });
   assert.deepEqual([placed.body.character.points, placed.body.character.placed.str], [4, 1]);
+});
+
+test('a quest that is too much is cut once; weights are one a day, and the typed one wins', async () => {
+  const c = await person();
+  const act = (body: object) => call('/functions/v1/act', { token: c.token, body });
+  const { body: made } = await call('/functions/v1/create-character', { token: c.token, body: character });
+  const [quest] = made.quests;
+  const cut = (await act({ action: 'cut', questId: quest.id })).body.quests[0];
+  assert.ok(cut.cut && cut.goal < quest.goal);
+  assert.deepEqual((await act({ action: 'cut', questId: quest.id })).body, { error: 'no-cut' });
+  const paid = await call('/functions/v1/confirm-quest', { token: c.token, body: { questId: quest.id } });
+  assert.deepEqual([paid.body.paid.xp, paid.body.paid.statGain], [100, 0]);
+
+  const day = (n: number) => new Date(Date.parse(today) - n * 86400000).toISOString().slice(0, 10);
+  const health = await act({ action: 'weight', source: 'health', entries: [{ day: today, kg: 90 }, { day: day(3), kg: 81.5 }, { day: day(9), kg: 82 }] });
+  assert.equal(health.body.weightKg, 80.9, "the weight given at creation is today's, and it was typed");
+  assert.equal((await act({ action: 'weight', entries: [{ day: today, kg: 80.2 }] })).body.weightKg, 80.2);
+  for (const entry of [{ day: day(-1), kg: 80 }, { day: '2026-02-31', kg: 80 }, { day: 'today', kg: 80 }])
+    assert.deepEqual((await act({ action: 'weight', entries: [entry] })).body, { error: 'bad-day' });
+  const kept = await call('/rest/v1/weights?select=day,kg,source&order=day.desc', { method: 'GET', token: c.token });
+  assert.deepEqual(kept.body.map((w: { kg: number; source: string }) => [w.kg, w.source]), [[80.2, 'app'], [81.5, 'health'], [82, 'health']]);
+  assert.deepEqual((await call('/rest/v1/weights?select=day', { method: 'GET', token: b.token })).body.filter((w: { day: string }) => w.day !== today), []);
+  assert.equal((await call('/rest/v1/weights', { token: c.token, body: { user_id: c.id, day: today, kg: 1 } })).status, 403);
+});
+
+test('a full rest stops the quests until it ends, and a day once issued stays when the phone moves west', async () => {
+  const c = await person();
+  const act = (body: object) => call('/functions/v1/act', { token: c.token, body });
+  // The day is asked for where it is already tomorrow (or still today), then where it is the latest to arrive.
+  const { body: made } = await call('/functions/v1/create-character', { token: c.token, body: { ...character, timezone: 'Pacific/Kiritimati', restDays: [(weekday(today) + 4) % 7] } });
+  const west = await call('/functions/v1/today', { token: c.token, body: { timezone: 'Pacific/Pago_Pago' } });
+  assert.deepEqual([west.body.day, west.body.quests], [made.day, made.quests]);
+  assert.deepEqual((await call('/functions/v1/today', { token: c.token, body: { timezone: 'Mars/Olympus' } })).body, { error: 'bad-timezone' });
+
+  assert.equal((await act({ action: 'rest', on: true })).body.character.resting, made.day);
+  assert.deepEqual((await act({ action: 'rest', on: true })).body, { error: 'no-rest' });
+  const held = await call('/functions/v1/confirm-quest', { token: c.token, body: { questId: made.quests[0].id } });
+  assert.deepEqual([held.status, held.body.error], [404, 'no-quest']);
+  const back = await act({ action: 'rest', on: false });
+  assert.deepEqual([back.body.character.resting, back.body.quests.length], [null, 4]);
+});
+
+test('a page may call the functions, and deleting the account takes everything with it', async () => {
+  const c = await person();
+  await call('/functions/v1/create-character', { token: c.token, body: character });
+  const ask = await fetch(`${API_URL}/functions/v1/today`, { method: 'OPTIONS', headers: { origin: 'https://example.test', 'access-control-request-method': 'POST' } });
+  assert.deepEqual([ask.ok, ask.headers.get('access-control-allow-origin')], [true, '*']);
+
+  assert.equal((await call('/functions/v1/delete-account', { token: ANON_KEY })).status, 401);
+  assert.deepEqual((await call('/functions/v1/delete-account', { token: c.token })).body, { deleted: true });
+  for (const table of ['characters', 'quests', 'events', 'weights'])
+    assert.deepEqual((await call(`/rest/v1/${table}?select=user_id&user_id=eq.${c.id}`, { method: 'GET', token: SERVICE_ROLE_KEY })).body, [], table);
+  assert.equal((await call('/functions/v1/today', { token: c.token })).status, 401);
+  people.splice(people.indexOf(c), 1);
 });

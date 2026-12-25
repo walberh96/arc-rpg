@@ -2,8 +2,12 @@
   "name": "@arc-rpg/rules",
   "private": true,
   "type": "module",
-  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./howto": "./src/howto.ts"
+  },
   "scripts": {
-    "test": "node --test src/*.test.ts"
+    "test": "node --test src/*.test.ts",
+    "figures": "node preview/figures.ts"
   }
 }

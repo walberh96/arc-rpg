@@ -6,10 +6,11 @@
   "scripts": {
     "start": "pnpm --filter mobile start",
     "ios": "pnpm --filter mobile ios",
-    "test": "pnpm --filter @arc-rpg/rules test",
+    "test": "pnpm -r test",
     "test:server": "node --test supabase/server.test.ts",
+    "demo": "deno run -A --config supabase/functions/deno.json supabase/demo.ts",
     "typecheck": "pnpm --filter mobile typecheck",
-    "typecheck:server": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
+    "typecheck:server": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts supabase/demo.ts",
     "db:start": "supabase start -x vector,logflare && pnpm env:local",
     "db:stop": "supabase stop",
     "env:local": "supabase status -o env | sed -n -e 's/^API_URL=/EXPO_PUBLIC_SUPABASE_URL=/p' -e 's/^ANON_KEY=/EXPO_PUBLIC_SUPABASE_ANON_KEY=/p' > apps/mobile/.env.local"
