@@ -13,7 +13,7 @@ const env = Object.fromEntries(
 );
 if (!/^postgresql:\/\/[^@]+@127\.0\.0\.1:/.test(env.DB_URL ?? '')) throw new Error('the local Supabase is not up: pnpm db:start');
 const admin = (path: string, method: string, body?: unknown) => fetch(`${env.API_URL}/auth/v1/admin/users${path}`, {
-  method, headers: { apikey: env.SERVICE_ROLE_KEY, authorization: `Bearer ${env.SERVICE_ROLE_KEY}`, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
+  method, headers: { apikey: env.SECRET_KEY, authorization: `Bearer ${env.SECRET_KEY}`, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
 }).then(r => r.json());
 
 let seed = 7;

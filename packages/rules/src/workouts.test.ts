@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GEAR, type Gear, LIMITS, QUEST_STATS, WORKOUTS, addDays, canDo, getWorkout, poolFor, trainingDay, weekday } from './workouts.ts';
+import { GEAR, type Gear, LIMITS, type Limit, QUEST_STATS, WORKOUTS, addDays, canDo, getWorkout, poolFor, trainingDay, weekday } from './workouts.ts';
 
 const nobody = { limits: [], gear: [] };
 const ids = (list: { id: string }[]) => list.map(w => w.id);
@@ -49,14 +49,17 @@ test('gear adds workouts; a limit takes them out, and legs that do not move are 
   assert.deepEqual(QUEST_STATS.map(s => ids(poolFor(s, { limits: LIMITS, gear: [] }, 1))), [['squeezes'], ['braces'], ['armcircles', 'armdrives'], ['chairdance']]);
 });
 
-test('two jumping days never touch in Agility, at any level and with any gear', () => {
-  for (let g = 0; g < 2 ** GEAR.length; g++) for (let value = 1; value <= 20; value++) {
-    const gear: Gear[] = GEAR.filter((_, i) => g & (1 << i)), pool = ids(poolFor('agi', { limits: [], gear }, value));
-    pool.forEach((id, i) => {
-      const next = pool[(i + 1) % pool.length];
-      assert.ok(![id, next].every(x => getWorkout(x)!.needs.includes('impact')), `${id}, then ${next}, at ${value} with ${gear}`);
-    });
-  }
+test('two jumping days never touch in Agility, at any level, with any gear and any limits, and a beginner has none', () => {
+  const jump = (id: string) => getWorkout(id)!.needs.includes('impact');
+  const touch = (limits: Limit[], gear: Gear[], value: number) => {
+    const pool = ids(poolFor('agi', { limits, gear }, value));
+    pool.forEach((id, i) => { const next = pool[(i + 1) % pool.length]; assert.ok(!(jump(id) && jump(next)), `${id}, then ${next}, at ${value} with ${gear}, not ${limits}`); });
+    if (value === 1) assert.ok(!pool.some(jump), `${pool}`);
+  };
+  for (let g = 0; g < 2 ** GEAR.length; g++) for (let value = 1; value <= 20; value++) touch([], GEAR.filter((_, i) => g & (1 << i)), value);
+  for (let l = 0; l < 2 ** LIMITS.length; l++) for (const gear of [[], ...GEAR.map(g => [g]), GEAR]) for (const value of [1, 2, 3, 4, 5, 7, 9]) touch(LIMITS.filter((_, i) => l & (1 << i)), gear, value);
+  // Who can't squat still jumps, with something gentler between, and the rope they own is in.
+  assert.deepEqual(ids(poolFor('agi', { limits: ['knees'], gear: ['rope'] }, 2)), ['calfraises', 'jacks', 'sidesteps', 'jumprope', 'punches', 'highknees', 'standmarch']);
 });
 
 test('whatever the limits, the gear and the stat, there is a quest the person can do', () => {

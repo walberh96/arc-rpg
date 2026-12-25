@@ -16,6 +16,7 @@ import {
 
 const STATS = ['str', 'cor', 'agi', 'sta', 'res'];
 const REASONS: rules.SwapReason[] = [...rules.LIMITS, 'gear', 'outside'];
+const SETTINGS = ['name', 'units', 'heightCm', 'limits', 'gear', 'restDays'];
 
 serve((userId, body) => sql.begin(async tx => {
   // Settle the day first, so every action sees today's quests and exam; then read the character as it is.
@@ -46,8 +47,8 @@ serve((userId, body) => sql.begin(async tx => {
           limits: body.limits === undefined ? undefined : listOf(body.limits, rules.LIMITS, 'limits'),
           gear: body.gear === undefined ? undefined : listOf(body.gear, rules.GEAR, 'gear'),
           restDays: body.restDays as number[] | undefined,
-        }), 409, 'bad-rest-days'));
-      await log(tx, userId, 'settings-changed', Object.keys(body).filter(k => k !== 'action'));
+        }, day), 422, 'bad-rest-days'));
+      await log(tx, userId, 'settings-changed', SETTINGS.filter(k => body[k] !== undefined));
       break;
     }
     case 'weight': {
@@ -56,8 +57,8 @@ serve((userId, body) => sql.begin(async tx => {
       if (!Array.isArray(body.entries) || body.entries.length < 1 || body.entries.length > 400) throw new Refusal(422, 'bad-weight');
       const entries = body.entries.map(e => {
         // A day of the calendar, up to today: "2026-02-31" does not come back as it went in.
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(e?.day) || e.day > day || rules.addDays(e.day, 0) !== e.day) throw new Refusal(422, 'bad-day');
-        return { day: e.day as string, kg: numberOf(e.kg, 20, 500, 'weight') };
+        if (typeof e?.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.day) || e.day > day || rules.addDays(e.day, 0) !== e.day) throw new Refusal(422, 'bad-day');
+        return { day: e.day, kg: numberOf(e.kg, 20, 500, 'weight') };
       });
       await logWeights(tx, userId, entries, source);
       if (source === 'app') await log(tx, userId, 'weight-logged', entries[0]);
@@ -69,7 +70,7 @@ serve((userId, body) => sql.begin(async tx => {
       const swapped = rules.swapQuest(c, quest, body.reason as rules.SwapReason, day);
       if (!swapped) throw new Refusal(409, 'no-swap');
       await tx`update public.quests set workout = ${swapped.workout}, unit = ${swapped.unit}, goal = ${swapped.goal}, progress = 0, cut = false,
-        swapped_from = coalesce(swapped_from, ${quest.workout}) where id = ${quest.id}`;
+        reasons = ${swapped.reasons!}, swapped_from = coalesce(swapped_from, ${quest.workout}) where id = ${quest.id}`;
       await log(tx, userId, 'quest-swapped', { from: quest.workout, to: swapped.workout, reason: body.reason });
       break;
     }

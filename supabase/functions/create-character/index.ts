@@ -4,7 +4,7 @@
 import { dateIn, listOf, log, logWeights, nameOf, numberOf, Refusal, rule, rules, serve, sql, timezoneOf, todayOf, unitsOf } from '../_shared/server.ts';
 
 serve(async (userId, body) => {
-  const name = nameOf(body.name), units = unitsOf(body.units ?? 'imperial'), timezone = timezoneOf(body.timezone ?? 'UTC');
+  const name = nameOf(body.name), units = unitsOf(body.units ?? 'imperial'), timezone = timezoneOf(body.timezone ?? 'UTC', body.offset);
   const tier = body.tier ?? 'starter';
   if (typeof tier !== 'string' || !Object.hasOwn(rules.TIERS, tier)) throw new Refusal(422, 'bad-tier');
   const heightCm = body.heightCm == null ? null : numberOf(body.heightCm, 50, 300, 'height');

@@ -5,14 +5,14 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { getWorkout, weekday } from '../packages/rules/src/index.ts';
+import { getWorkout, swapReasons, weekday } from '../packages/rules/src/index.ts';
 
 const env = Object.fromEntries(
   execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'env'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
     .split('\n').map(line => line.match(/^([A-Z0-9_]+)="?(.*?)"?$/)).filter(m => m !== null).map(m => [m[1], m[2]]),
 );
-const { API_URL, ANON_KEY, SERVICE_ROLE_KEY } = env;
-assert.ok(API_URL && ANON_KEY && SERVICE_ROLE_KEY, 'the local Supabase is not up: pnpm db:start');
+const { API_URL, PUBLISHABLE_KEY, SECRET_KEY } = env;
+assert.ok(API_URL && PUBLISHABLE_KEY && SECRET_KEY, 'the local Supabase is not up: pnpm db:start');
 
 type Person = { id: string; token: string };
 const people: Person[] = [];
@@ -20,7 +20,7 @@ const people: Person[] = [];
 async function call(path: string, init: { method?: string; token: string; body?: unknown; prefer?: string }) {
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? 'POST',
-    headers: { apikey: ANON_KEY, authorization: `Bearer ${init.token}`, 'content-type': 'application/json', ...(init.prefer ? { prefer: init.prefer } : {}) },
+    headers: { apikey: init.token === SECRET_KEY ? SECRET_KEY : PUBLISHABLE_KEY, authorization: `Bearer ${init.token}`, 'content-type': 'application/json', ...(init.prefer ? { prefer: init.prefer } : {}) },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const text = await res.text();
@@ -29,9 +29,9 @@ async function call(path: string, init: { method?: string; token: string; body?:
 
 async function person(): Promise<Person> {
   const email = `check-${crypto.randomUUID()}@example.test`, password = crypto.randomUUID();
-  const made = await call('/auth/v1/admin/users', { token: SERVICE_ROLE_KEY, body: { email, password, email_confirm: true } });
+  const made = await call('/auth/v1/admin/users', { token: SECRET_KEY, body: { email, password, email_confirm: true } });
   assert.equal(made.status, 200, JSON.stringify(made.body));
-  const signed = await call('/auth/v1/token?grant_type=password', { token: ANON_KEY, body: { email, password } });
+  const signed = await call('/auth/v1/token?grant_type=password', { token: PUBLISHABLE_KEY, body: { email, password } });
   assert.equal(signed.status, 200, JSON.stringify(signed.body));
   const p = { id: made.body.id, token: signed.body.access_token };
   people.push(p);
@@ -46,11 +46,11 @@ const state = async (p: Person) => (await call(`/rest/v1/characters?select=state
 let a: Person, b: Person;
 before(async () => { a = await person(); b = await person(); });
 after(async () => {
-  for (const p of people) await call(`/auth/v1/admin/users/${p.id}`, { method: 'DELETE', token: SERVICE_ROLE_KEY });
+  for (const p of people) await call(`/auth/v1/admin/users/${p.id}`, { method: 'DELETE', token: SECRET_KEY });
 });
 
 test('nobody is served without signing in', async () => {
-  const res = await call('/functions/v1/today', { token: ANON_KEY });
+  const res = await call('/functions/v1/today', { token: PUBLISHABLE_KEY });
   assert.equal(res.status, 401);
 });
 
@@ -164,7 +164,7 @@ test('the fourth confirmation clears the day, and the System log holds what was 
 test('a missed training day ends the streak when the next day is issued; a rest day issues nothing', async () => {
   // Time cannot be moved, so the past is written as the server would have left it: a streak of 5 whose
   // last cleared day is three days ago, and no quests for today.
-  const asServer = (path: string, method: string, body?: unknown) => call(path, { method, token: SERVICE_ROLE_KEY, body });
+  const asServer = (path: string, method: string, body?: unknown) => call(path, { method, token: SECRET_KEY, body });
   const was = (await state(a))[0].state;
   const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
   await asServer(`/rest/v1/quests?user_id=eq.${a.id}`, 'DELETE');
@@ -205,6 +205,11 @@ test('the actions: settings, a stat measured again, a swap, an exam taken and pa
   const now = swapped.body.quests.find((q: { id: string }) => q.id === sta.id);
   assert.deepEqual([now.swappedFrom, now.progress], [sta.workout, 0]);
   assert.notEqual(now.workout, sta.workout);
+  // Swapped again the same day, it still avoids what the first reason ruled out.
+  const second = swapReasons(now.workout).find(r => r !== 'stand')!;
+  const third = (await act({ action: 'swap', questId: sta.id, reason: second })).body.quests.find((q: { id: string }) => q.id === sta.id);
+  assert.deepEqual([third.reasons, third.swappedFrom], [['stand', second], sta.workout]);
+  assert.ok(!swapReasons(third.workout).some(r => r === 'stand' || r === second), third.workout);
 
   // Strength 6, Core 5, Agility 5, Stamina 4, Resolve 7 clear the rank D bar of 3.
   assert.deepEqual([swapped.body.character.exam.rank, swapped.body.character.exam.state], ['D', 'open']);
@@ -244,6 +249,37 @@ test('a quest that is too much is cut once; weights are one a day, and the typed
   assert.equal((await call('/rest/v1/weights', { token: c.token, body: { user_id: c.id, day: today, kg: 1 } })).status, 403);
 });
 
+test('what a phone would never send is refused, never a server error, and the log keeps none of it', async () => {
+  const c = await person(), make = (body: object) => call('/functions/v1/create-character', { token: c.token, body: { ...character, ...body } });
+  for (const [body, error] of [
+    [{ name: 'Kes\u0000trel' }, 'bad-name'], [{ name: 'a\nb' }, 'bad-name'], [{ name: 7 }, 'bad-name'], [{ units: 'stone' }, 'bad-units'],
+    [{ restDays: 5 }, 'bad-rest-days'], [{ restDays: true }, 'bad-rest-days'], [{ restDays: {} }, 'bad-rest-days'], [{ limits: 'run' }, 'bad-limits'],
+    [{ gear: [null] }, 'bad-gear'], [{ tier: 'toString' }, 'bad-tier'], [{ test: { str: '60' } }, 'bad-test'], [{ timezone: 'Mars/Olympus', offset: 'far' }, 'bad-timezone'],
+  ] as const) { const res = await make(body); assert.deepEqual([res.status, res.body.error], [422, error], JSON.stringify(body)); }
+
+  // A zone newer than the server's list: the phone also says how far it is from UTC.
+  const made = await make({ timezone: 'America/Not_Yet', offset: '-03:00' });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  assert.equal(made.body.day, new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10));
+
+  const act = async (body: object) => { const r = await call('/functions/v1/act', { token: c.token, body }); return [r.status, r.body.error]; };
+  assert.deepEqual(await act({ action: 'settings', restDays: 5 }), [422, 'bad-rest-days']);
+  assert.deepEqual(await act({ action: 'weight', entries: [{ day: [today], kg: 80 }] }), [422, 'bad-day']);
+  assert.deepEqual(await act({ action: 'cut', questId: '-'.repeat(36) }), [422, 'bad-quest-id']);
+  assert.deepEqual(await act({ action: 'settings', units: 'metric', [`x${'x'.repeat(1000)}`]: 1 }), [200, undefined]);
+  const said = await call('/rest/v1/events?select=data&kind=eq.settings-changed', { method: 'GET', token: c.token });
+  assert.deepEqual(said.body, [{ data: ['units'] }]);
+});
+
+test('a quest of a day that closed answers so, and pays nothing', async () => {
+  const c = await person(), yesterday = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+  await call('/functions/v1/create-character', { token: c.token, body: character });
+  const [old] = (await call('/rest/v1/quests', { token: SECRET_KEY, prefer: 'return=representation', body: { user_id: c.id, day: yesterday, stat: 'str', workout: 'pushups', unit: 'reps', goal: 60 } })).body;
+  const late = await call('/functions/v1/confirm-quest', { token: c.token, body: { questId: old.id } });
+  assert.deepEqual([late.status, late.body.error], [409, 'day-closed']);
+  assert.equal((await state(c))[0].state.xp, 0);
+});
+
 test('a full rest stops the quests until it ends, and a day once issued stays when the phone moves west', async () => {
   const c = await person();
   const act = (body: object) => call('/functions/v1/act', { token: c.token, body });
@@ -267,10 +303,10 @@ test('a page may call the functions, and deleting the account takes everything w
   const ask = await fetch(`${API_URL}/functions/v1/today`, { method: 'OPTIONS', headers: { origin: 'https://example.test', 'access-control-request-method': 'POST' } });
   assert.deepEqual([ask.ok, ask.headers.get('access-control-allow-origin')], [true, '*']);
 
-  assert.equal((await call('/functions/v1/delete-account', { token: ANON_KEY })).status, 401);
+  assert.equal((await call('/functions/v1/delete-account', { token: PUBLISHABLE_KEY })).status, 401);
   assert.deepEqual((await call('/functions/v1/delete-account', { token: c.token })).body, { deleted: true });
   for (const table of ['characters', 'quests', 'events', 'weights'])
-    assert.deepEqual((await call(`/rest/v1/${table}?select=user_id&user_id=eq.${c.id}`, { method: 'GET', token: SERVICE_ROLE_KEY })).body, [], table);
+    assert.deepEqual((await call(`/rest/v1/${table}?select=user_id&user_id=eq.${c.id}`, { method: 'GET', token: SECRET_KEY })).body, [], table);
   assert.equal((await call('/functions/v1/today', { token: c.token })).status, 401);
   people.splice(people.indexOf(c), 1);
 });

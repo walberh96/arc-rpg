@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type Character, createCharacter, issueQuests, retest, startDay, startRest, updateCharacter } from './game.ts';
+import { type Character, confirmQuest, createCharacter, issueQuests, placePoint, retest, startDay, startRest, updateCharacter } from './game.ts';
 import { benchmark, bodyAt, examTask, inBody, isMeasured, onScale, refreshExam, startExam } from './exam.ts';
 import { LIMITS, QUEST_STATS, addDays, canDo, getWorkout } from './workouts.ts';
 
@@ -28,13 +28,13 @@ test('a stand-in is easier, so it takes more of it to reach the same number', ()
 test('a number belongs to the workout that measured it: a lifted limit starts the quests over, and putting it back restores them', () => {
   const seated = { ...createCharacter({ test: { str: 60, agi: 180 }, limits: ['stand', 'floor'] }, MON), trained: 9 };
   assert.deepEqual([seated.stats.agi, isMeasured(seated, 'agi')], [12, true]);
-  const healed = updateCharacter(seated, { limits: [] });
+  const healed = updateCharacter(seated, { limits: [] }, MON);
   assert.deepEqual([healed.stats.agi, isMeasured(healed, 'agi'), isMeasured(healed, 'str')], [12, false, false], 'the number stays');
   for (let n = 0; n < 6; n++) for (const q of issueQuests(healed, addDays(MON, n)).filter(x => x.stat === 'agi')) {
     const wk = getWorkout(q.workout)!;
     assert.ok(wk.from === 1 && q.goal <= Math.max(5, 10 * wk.scale), `${q.goal} ${q.workout}`);
   }
-  assert.ok(isMeasured(updateCharacter(healed, { limits: ['stand', 'floor'] }), 'agi'));
+  assert.ok(isMeasured(updateCharacter(healed, { limits: ['stand', 'floor'] }, MON), 'agi'));
   const again = retest(healed, 'agi', 20, addDays(MON, 7));
   assert.deepEqual([again.stats.agi, bodyAt(again, 'agi'), isMeasured(again, 'agi')], [12, 2, true]);
 });
@@ -72,6 +72,21 @@ test('an exam opens at the bar, passes with every task in one day, and grants th
   assert.equal(last.character.exam, null, 'Stamina 4 is under the rank C bar of 5');
 });
 
+test('a limit lifted in the middle of an exam: what is done for it measures nothing with another workout', () => {
+  const seated = createCharacter({ test: { str: 40, cor: 40, agi: 90, sta: 40, res: 7 }, limits: ['stand'], restDays: [6] }, MON);
+  const exam = startExam(startDay(seated, MON).character, MON, null), punches = exam.exam!.tasks.findIndex(t => t.stat === 'agi');
+  assert.deepEqual([exam.exam!.tasks[punches].workout, exam.exam!.tasks[punches].target], ['punches', 90]);
+  const after = examTask(updateCharacter(exam, { limits: [] }, MON), MON, punches, 200).character;
+  assert.deepEqual([after.exam!.tasks[punches].done, after.stats.agi, after.tests.agi], [true, 3, exam.tests.agi], '200 punches are not 200 squats');
+});
+
+test('points placed by hand open no exam', () => {
+  let c: Character = { ...createCharacter({ test: { str: 20, cor: 20, agi: 20, sta: 6, res: 2 }, restDays: [6] }, MON), points: 50 };
+  for (const stat of ['str', 'cor', 'agi', 'sta', 'res'] as const) for (let n = 0; n < 10; n++) c = placePoint(c, stat);
+  const day = startDay(c, MON), paid = confirmQuest(day.character, day.quests, 'str', MON);
+  assert.deepEqual([day.character.exam, paid.ok && paid.character.exam], [null, null]);
+});
+
 test('falling short or running out of day fails the exam, and the next attempt waits 3 days', () => {
   const c = startExam(strong(), MON, null);
   const short = examTask(c, MON, 0, 20);
@@ -81,6 +96,7 @@ test('falling short or running out of day fails the exam, and the next attempt w
   assert.equal(refreshExam(short.character, addDays(MON, 2))!.state, 'wait');
   assert.equal(refreshExam(short.character, addDays(MON, 3))!.state, 'open');
   assert.deepEqual([refreshExam(c, addDays(MON, 1))!.state, refreshExam(c, addDays(MON, 1))!.miss], ['wait', null]);
+  assert.throws(() => examTask(c, addDays(MON, 1), 0, 30), RangeError, 'its day is over');
 });
 
 test('a full rest ends an exam being taken, and none starts during it', () => {
@@ -96,4 +112,5 @@ test('limits move a task to a workout the person can do, and a barbell adds the 
   assert.equal(exam.rank, 'B');
   assert.equal(exam.tasks.find(t => t.stat === 'sta')!.workout, 'stairs');
   assert.deepEqual(exam.tasks.at(-1), { stat: 'str', workout: 'bench', unit: 'kg', target: 47.5, done: false });
+  for (const who of [{ ...c, gear: [] }, { ...c, limits: ['push' as const] }]) assert.ok(!startExam(who, MON, 80).exam!.tasks.some(t => t.unit === 'kg'), 'no barbell, or arms that cannot press');
 });

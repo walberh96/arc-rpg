@@ -19,11 +19,13 @@ export class Refusal extends Error {
   constructor(public status: number, public reason: string) { super(reason); }
 }
 
-/** The signed-in person's id, checked with the auth server, or a 401. */
+/** The signed-in person's id, checked with the auth server through the key they came with, or a 401. */
 async function userOf(req: Request): Promise<string> {
   const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
-    headers: { authorization: req.headers.get('authorization') ?? '', apikey: Deno.env.get('SUPABASE_ANON_KEY')! },
-  });
+    headers: { authorization: req.headers.get('authorization') ?? '', apikey: req.headers.get('apikey') ?? '' },
+  }).catch(() => null);
+  // An auth server that is down or busy has not said no: a 401 would sign the person out of a good session.
+  if (!res || res.status === 429 || res.status >= 500) throw new Refusal(503, 'try-again');
   const user = res.ok ? await res.json() : null;
   if (!user?.id) throw new Refusal(401, 'not-signed-in');
   return user.id;
@@ -46,23 +48,25 @@ export function serve(handler: (userId: string, body: Record<string, unknown>) =
   });
 }
 
-/** The calendar date where the person is, "2026-12-17". Throws on a time zone that does not exist. */
+/** The calendar date where the person is, "2026-12-17". Throws on a time zone this server does not know. */
 export const dateIn = (timezone: string): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
-export function timezoneOf(value: unknown): string {
-  try { if (typeof value === 'string' && value) { dateIn(value); return value; } } catch { /* refused below */ }
+/** Where the phone says it is: its zone, or how far it is from UTC ("-03:00") when it knows a newer zone than this server. */
+export function timezoneOf(zone: unknown, offset?: unknown): string {
+  for (const value of [zone, offset])
+    try { if (typeof value === 'string' && value) { dateIn(value); return value; } } catch { /* the next, or refused below */ }
   throw new Refusal(422, 'bad-timezone');
 }
 
 type QuestRow = {
   id: string; stat: rules.Measured; workout: string; unit: 'reps' | 'minutes'; goal: string; progress: string;
-  confirmed_at: Date | null; swapped_from: string | null; cut: boolean;
+  confirmed_at: Date | null; swapped_from: string | null; cut: boolean; reasons: rules.SwapReason[];
 };
 export type Quest = rules.Quest & { id: string; swappedFrom: string | null };
 const fromRow = (r: QuestRow): Quest => ({
   id: r.id, stat: r.stat, workout: r.workout, unit: r.unit, goal: Number(r.goal), progress: Number(r.progress),
-  confirmed: r.confirmed_at !== null, swappedFrom: r.swapped_from, cut: r.cut,
+  confirmed: r.confirmed_at !== null, swappedFrom: r.swapped_from, cut: r.cut, reasons: r.reasons,
 });
 
 type Profile = { name: string; units: 'imperial' | 'metric'; heightCm: number | null; weightKg: number | null };
@@ -94,13 +98,13 @@ export async function saveState(tx: Tx, userId: string, before: rules.Character,
 }
 
 export async function questsOf(tx: Tx, userId: string, day: string): Promise<Quest[]> {
-  const rows = await tx<QuestRow[]>`select id, stat, workout, unit, goal, progress, confirmed_at, swapped_from, cut from public.quests where user_id = ${userId} and day = ${day}`;
+  const rows = await tx<QuestRow[]>`select id, stat, workout, unit, goal, progress, confirmed_at, swapped_from, cut, reasons from public.quests where user_id = ${userId} and day = ${day}`;
   return rules.QUEST_STATS.flatMap(stat => rows.filter(r => r.stat === stat).map(fromRow));
 }
 
 /** One of today's quests, by its id. Someone else's answers as if it did not exist. */
 export async function questOf(tx: Tx, userId: string, day: string, id: unknown): Promise<{ quest: Quest; quests: Quest[] }> {
-  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) throw new Refusal(422, 'bad-quest-id');
+  if (typeof id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new Refusal(422, 'bad-quest-id');
   const quests = await questsOf(tx, userId, day), quest = quests.find(q => q.id === id);
   if (quest) return { quest, quests };
   const [old] = await tx`select 1 from public.quests where id = ${id} and user_id = ${userId}`;
@@ -144,7 +148,7 @@ export async function logWeights(tx: Tx, userId: string, entries: { day: string;
 
 export const nameOf = (value: unknown): string => {
   const name = typeof value === 'string' ? value.trim() : '';
-  if (name.length < 1 || name.length > 24) throw new Refusal(422, 'bad-name');
+  if (name.length < 1 || name.length > 24 || /\p{Cc}/u.test(name)) throw new Refusal(422, 'bad-name');
   return name;
 };
 export const unitsOf = (value: unknown): 'imperial' | 'metric' => {

@@ -53,6 +53,8 @@ export type Character = {
   gear: Gear[];
   /** Days of the week with no quest: 0 is Monday, 6 is Sunday. One or two. */
   restDays: number[];
+  /** The rest days it had before, each through its last day, oldest first: a change counts from the day after it. */
+  restBefore?: { days: number[]; through: string }[];
   /** The day a full rest began, for an injury or an illness, or null. It pauses the quests and holds the streak. */
   resting: string | null;
   /** The last day a quest was confirmed, or null. Idle days count from it. */
@@ -75,6 +77,8 @@ export type Quest = {
   confirmed: boolean;
   /** "It's too much today": cut to two thirds. It pays, and does not move its stat. */
   cut: boolean;
+  /** Why it was swapped today, each time it was. */
+  reasons?: SwapReason[];
 };
 
 /** What the starting test measured. A stat left out starts at 1 and counts as not measured. */
@@ -95,7 +99,7 @@ const each = (n: number): Record<Stat, number> => ({ str: n, cor: n, agi: n, sta
 const STATS = Object.keys(each(0)) as Stat[];
 
 const checkRestDays = (days: number[]): number[] => {
-  const restDays = [...new Set(days)].sort();
+  const restDays = Array.isArray(days) ? [...new Set(days)].sort() : [];
   if (restDays.length < 1 || restDays.length > 2 || restDays.some(d => !Number.isInteger(d) || d < 0 || d > 6))
     throw new RangeError('one or two rest days, each from 0 (Monday) to 6 (Sunday)');
   return restDays;
@@ -115,7 +119,22 @@ export function createCharacter(input: { test?: Test; tier?: Tier; limits?: Limi
   return c;
 }
 
-export const isRestDay = (c: Pick<Character, 'restDays'>, date: string): boolean => c.restDays.includes(weekday(date));
+type Week = Pick<Character, 'restDays' | 'restBefore'>;
+/** The rest days a date has, or had. */
+const restDaysOn = (c: Week, date: string): number[] => c.restBefore?.find(r => date <= r.through)?.days ?? c.restDays;
+export const isRestDay = (c: Week, date: string): boolean => restDaysOn(c, date).includes(weekday(date));
+
+/** How many training days there are up to a date. The rotation counts them, so it goes on where it was when the rest days change. */
+function trainingDays(c: Week, date: string): number {
+  let count = 0, from = '1969-12-29'; // the Monday every week of rest days counts from
+  for (const { days, through } of [...(c.restBefore ?? []), { days: c.restDays, through: date }]) {
+    const to = date <= through ? date : addDays(through, 1);
+    count += trainingDay(days, to) - trainingDay(days, from);
+    if (to === date) break;
+    from = to;
+  }
+  return count;
+}
 
 /** The number a stat's workouts are drawn at: where the body is, or the tier's while nobody has measured it as it is now. */
 function drawnAt(c: Character, stat: Measured): number {
@@ -135,7 +154,7 @@ function questFor(c: Character, wk: Workout, date: string): Quest {
 }
 
 const rotated = (pool: Workout[], c: Character, stat: Measured, date: string): Workout =>
-  pool[(trainingDay(c.restDays, date) + QUEST_STATS.indexOf(stat) * 3) % pool.length];
+  pool[(trainingDays(c, date) + QUEST_STATS.indexOf(stat) * 3) % pool.length];
 
 /** The day's four quests, or none on a rest day or during a full rest. */
 export function issueQuests(c: Character, date: string): Quest[] {
@@ -145,7 +164,7 @@ export function issueQuests(c: Character, date: string): Quest[] {
 
 /** The training days strictly between two dates. */
 const trainingDaysBetween = (c: Character, from: string, to: string): number =>
-  Math.max(0, trainingDay(c.restDays, to) - trainingDay(c.restDays, addDays(from, 1)));
+  Math.max(0, trainingDays(c, to) - trainingDays(c, addDays(from, 1)));
 
 /**
  * The start of a day: a training day that passed without being cleared ends the streak; a rest day or a full
@@ -157,12 +176,14 @@ export function startDay(c: Character, date: string): { character: Character; qu
   const idle = trainingDaysBetween(c, c.lastActive ?? c.since, date);
   const slippedDays = Math.max(0, idle - IDLE_DAYS) - c.slipped;
 
-  const character: Character = { ...c, stats: { ...c.stats }, progress: { ...c.progress }, streak: missed ? 0 : c.streak };
+  const character: Character = { ...c, stats: { ...c.stats }, progress: { ...c.progress }, tests: { ...c.tests }, streak: missed ? 0 : c.streak };
   if (slippedDays > 0) {
     for (const id of STATS) {
-      const now = slipped(c.stats[id] + c.progress[id], slippedDays);
+      const was = c.stats[id] + c.progress[id], now = slipped(was, slippedDays), test = id === 'res' ? undefined : c.tests[id];
       character.stats[id] = Math.floor(now);
       character.progress[id] = now - character.stats[id];
+      // What the number is over the last test falls with it, or the body's part would lose for both.
+      if (id !== 'res' && test) character.tests[id] = { ...test, over: test.over * now / was };
     }
     character.slipped += slippedDays;
   }
@@ -262,9 +283,13 @@ export function retest(c: Character, stat: Measured, n: number, date: string): C
 }
 
 /** Changes what the person can't do, the gear they own or their rest days. It shapes the days from tomorrow on. */
-export const updateCharacter = (c: Character, change: { limits?: Limit[]; gear?: Gear[]; restDays?: number[] }): Character => ({
-  ...c, limits: change.limits ?? c.limits, gear: change.gear ?? c.gear, restDays: change.restDays ? checkRestDays(change.restDays) : c.restDays,
-});
+export function updateCharacter(c: Character, change: { limits?: Limit[]; gear?: Gear[]; restDays?: number[] }, date: string): Character {
+  const next = { ...c, limits: change.limits ?? c.limits, gear: change.gear ?? c.gear };
+  if (change.restDays === undefined) return next;
+  // Today keeps the ones it began with. A change made earlier today never counted.
+  const before = (c.restBefore ?? []).filter(r => r.through < date);
+  return { ...next, restDays: checkRestDays(change.restDays), restBefore: [...before, { days: restDaysOn(c, date), through: date }] };
+}
 
 /**
  * A full rest, for an injury or an illness: no quests, and the streak holds until the person ends it. An exam
@@ -302,14 +327,15 @@ export function swapReasons(workout: string): SwapReason[] {
 }
 
 /**
- * "I can't do this today": another workout for the same stat that the reason does not rule out, drawn as any
- * day's is. For today only: the lasting limits do not change, and the new quest starts at zero. Null when
- * the reason does not apply to the quest, or it is confirmed.
+ * "I can't do this today": another workout for the same stat that the reason does not rule out, nor any
+ * given for it before, drawn as any day's is. For today only: the lasting limits do not change, and the new
+ * quest starts at zero. Null when the reason does not apply to the quest, or it is confirmed.
  */
 export function swapQuest(c: Character, quest: Quest, reason: SwapReason, date: string): Quest | null {
   if (quest.confirmed || !swapReasons(quest.workout).includes(reason)) return null;
-  const pool = poolFor(quest.stat, c, drawnAt(c, quest.stat), wk => wk.id !== quest.workout && !rulesOut(reason, wk));
-  return pool.length ? questFor(c, rotated(pool, c, quest.stat, date), date) : null;
+  const reasons = [...(quest.reasons ?? []), reason];
+  const pool = poolFor(quest.stat, c, drawnAt(c, quest.stat), wk => wk.id !== quest.workout && !reasons.some(r => rulesOut(r, wk)));
+  return pool.length ? { ...questFor(c, rotated(pool, c, quest.stat, date), date), reasons } : null;
 }
 
 /** "It's too much for me today": the quest cut to two thirds, once. Null when it is confirmed or already cut. */

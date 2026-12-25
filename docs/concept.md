@@ -8,8 +8,9 @@ set against what training studies measure; [Where the numbers come from](#where-
 says what changed and why. They are still numbers to tune, now with a reason each.
 
 The prototype holds the idea, not the design. The design is in [design/](design/):
-`arc-rpg.css` (the tokens and the base components), `design-system.html` and
-`phone-mockup.html`, where every rule below can be tapped through.
+`arc-rpg.css` (the tokens and the base components), `design-system.html`, and
+`phone-mockup.html`, the pages the app was built from. Where a mockup and the app differ, the
+app is right.
 
 ## The idea
 
@@ -99,7 +100,8 @@ stopping, which asked Stamina 60 and Agility 7 for the same rank and flattened i
 - **Measure again** any time: a re-test can raise a stat, never lower it. The sheet draws
   where the character started against where it is now. An exam task counts as a re-test only
   when it goes over what the stat already measures: people stop at the bar, and stopping there
-  says nothing about the most they can do.
+  says nothing about the most they can do. Nor does it once a limit changed during the exam has
+  given the stat another benchmark.
 - **The quest follows the body.** When a re-test comes out lower, the number stays
   and the quests are sized from what was measured, growing from there until a test catches up.
 - **A number belongs to the workout that measured it.** When a limit is added or lifted and the
@@ -149,12 +151,15 @@ and a figure that moves.
 - **Unlocks:** a harder workout joins the main pool when its stat reaches a number (pike
   push-ups at Strength 4, archer push-ups at 10), and an easier one leaves it (knee push-ups
   after 2) unless fewer than three are left. A person who cannot do one push-up yet is never
-  sent ten of them, and a bar over the chest, a deadlift or a kettlebell swing waits until
-  Strength 3. The next workout to unlock is part of what the character sheet shows.
+  sent ten of them; a bar over the chest, a deadlift or a kettlebell swing waits until
+  Strength 3, and a jump until Agility 2. The next workout to unlock is part of what the
+  character sheet shows.
 - **Rotation:** each stat draws from its pool by training day, `(training day + stat index × 3)
   mod pool size`, so two days in a row differ when there is a choice, and a rest day skips no
-  workout. The table's order alternates what is worked, and never puts two jumping workouts on
-  two days in a row: the usual advice is to leave 48 hours or more between them.
+  workout. The table's order alternates what is worked, and two jumping workouts never sit side
+  by side in a pool, whatever the limits and the gear: a gentler one goes between them, from the
+  next pools if it has to. The usual advice is to leave 48 hours or more between jumps. Only the
+  day a workout joins or leaves the pool can break it, about once a year.
 - **Limits** (what a person can't do, for an injury or for good): running; jumping or high
   impact; getting down on the floor; squatting or kneeling; bending or loading the back; pushing
   with the arms or holding the body up with them; using hands or wrists; exercising on the feet;
@@ -172,9 +177,10 @@ On any quest that is not confirmed. The person picks why, from the reasons that 
 workout: one of its needs ("my knees hurt"), "I can't go outside" for an outdoor workout, "I
 don't have my gear with me" for one that uses gear. The System issues another workout for the
 same stat that the reason does not rule out. Knees or a back that hurt are a reason on a jump or a
-run too, and rule those out with the rest. It counts for today only: the person's lasting
-limits do not change, the swapped quest starts at zero, and it is the one to do. The prototype
-only had lasting limits, set in a form.
+run too, and rule those out with the rest. Swapped again the same day, a quest keeps every reason
+already given: hands that hurt after the knees did bring back no squats. It counts for today only:
+the person's lasting limits do not change, the swapped quest starts at zero, and it is the one to
+do. The prototype only had lasting limits, set in a form.
 
 **"It's too much for me today"** is the other answer, always there: the System cuts the quest
 to two thirds. It pays its XP and counts for the day, and it does not move its stat, so the
@@ -183,13 +189,15 @@ next quests wait for the body to catch up. A quest is cut once.
 ## Rest and time away
 
 - **Rest days:** the person picks one or two days of the week. On a rest day no quest is
-  issued, the streak holds and stats do not slip.
+  issued, the streak holds and stats do not slip. A change counts from the day after it: today
+  stays as it began, and each day behind is judged by the rest days it had.
 - **Full rest**, for an injury or an illness, pauses the quests and freezes the streak until
   the person ends it. It ends an exam in progress, which then waits like a failed one. Stats
   still slip after 7 days, because the body does.
 - **Slip** is for long absences: after 7 days in a row without a confirmed quest, rest days
   aside, every stat loses 1/150 of itself a day, about a tenth in a month away and a quarter
-  in two. A stat never falls under 1.
+  in two. Where the last test came out lower than the number, both fall by the same share. A stat
+  never falls under 1.
 
 The prototype had no rest days: any day without a cleared quest ended the streak, and stats
 began to slip on the third idle day, full rest included.
@@ -264,7 +272,8 @@ always agree.
 - A timed quest under its goal is refused. A rep quest is confirmed on the person's word.
 - A person sees and confirms only their own quests.
 - Everything issued and paid is written to the System log, which the person can read.
-- "Today" is the date where the phone is: it sends its time zone when it asks for the day.
+- "Today" is the date where the phone is: it sends its time zone when it asks for the day, and
+  how far that is from UTC, for a zone too new for the server to know.
 - **Without signal** the phone keeps the day and the count, and a confirmation waits on the
   phone until the server answers. It still has to arrive before the day closes.
 - The person can delete the character and the account, with everything in them, from the app.
@@ -287,13 +296,18 @@ that ended, stats that slipped, an exam that opened.
 - **What the System sends:** the daily quest in the morning (7:00 AM unless the person picks
   another hour), with a rank exam when one is open, and a reminder 3 hours before midnight
   when quests are still open. Nothing on a rest day. The phone writes them itself from the rules,
-  so they need no push server.
+  a week ahead, so they need no push server. The hours are those of where the phone is.
 - **While a quest is being done**, the end of its timer, or of the rest between two sets, rings on
   a phone that is locked. Nothing else is ever sent.
 - **Quiet hours:** 10:00 PM to 7:00 AM. Neither of the day's messages falls in them.
 - **Lock Screen and Home Screen:** a ring with the day's heat and how many quests are confirmed,
   and a line with the next quest. A quest being timed, or the rest between two sets, runs on
-  the Lock Screen and in the Dynamic Island.
+  the Lock Screen and in the Dynamic Island. After a week without opening the app they stop
+  showing days nobody issued, and ask to open it.
+- **On Android** the Home Screen widget shows the day and its four quests, and turns to the next
+  day within the hour. Nothing runs on the Lock Screen there: the message at the end of a timer
+  or a rest does that work. Android holds messages back to save battery, so the person can let
+  Arc RPG's ring on time.
 
 ## On the wrist
 
@@ -314,7 +328,8 @@ phone sends it the days as words and numbers.
 
 ## The first release
 
-- **The phone first**, with the whole loop. Then the web, then the Apple Watch.
+- **The phone first**, with the whole loop. Then the web, then the Apple Watch, then Android.
+- **Android has the whole loop of the phone.** It has no Apple Health and no watch.
 - **The web is read-only at first:** one page, opened with the email that keeps the character:
   the sheet, today's quest as the phone counts it, the days trained, the next unlocks, the
   weight, everything done and the System log. It never issues a day, because only the phone
@@ -370,4 +385,4 @@ The tokens, the components and their four rules (thermal is data, no state by co
   softens the penalty.
 - **Muscle coverage:** track which muscles each week's quests worked and steer the rotation
   toward whatever is behind. Today the order of the table does it.
-- **Android**, after the Apple Watch.
+- **Health Connect and a Wear OS app**, so Android has the weight, the workouts and the wrist too.

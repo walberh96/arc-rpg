@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Character, type Quest, confirmQuest, createCharacter, cutQuest, endRest, issueQuests, nextUnlocks, placePoint, startDay,
-  startRest, swapQuest, swapReasons, updateCharacter,
+  type Character, type Quest, confirmQuest, createCharacter, cutQuest, endRest, isRestDay, issueQuests, nextUnlocks, placePoint, retest,
+  startDay, startRest, swapQuest, swapReasons, updateCharacter,
 } from './game.ts';
-import { WORKOUTS, addDays, getWorkout } from './workouts.ts';
+import { bodyAt } from './exam.ts';
+import { GEAR, WORKOUTS, addDays, canDo, getWorkout, poolFor } from './workouts.ts';
 
 const MON = '2026-12-14', TUE = '2026-12-15', WED = '2026-12-16', SUN = '2026-12-20';
 const TEST = { str: 60, cor: 50, agi: 35, sta: 15, res: 7 };
@@ -148,6 +149,13 @@ test('after 7 idle training days every stat slips a little each day, once, never
   assert.ok(back.ok && back.character.slipped === 0 && back.character.lastActive === addDays(MON, 10) && back.character.trained === 1);
 });
 
+test('away after a lower re-test, the number and what the body did fall by the same share', () => {
+  const c = retest(warm({ stats: { str: 12, cor: 5, agi: 4, sta: 4, res: 7 }, lastActive: MON }), 'str', 40, MON), was = bodyAt(c, 'str');
+  const back = startDay(c, addDays(MON, 60)).character, share = (back.stats.str + back.progress.str) / 12;
+  assert.ok(was === 4 && share < 0.8 && Math.abs(bodyAt(back, 'str') - was * share) < 1e-9, `${bodyAt(back, 'str')}`);
+  assert.equal(c.tests.str!.over, 8, 'the character passed in is not changed');
+});
+
 test('a full rest pauses the quests and holds the streak until it ends; the body still slips', () => {
   const c = startRest(warm({ streak: 12, lastCleared: MON, lastActive: MON }), TUE);
   assert.throws(() => startRest(c, TUE), RangeError);
@@ -162,10 +170,29 @@ test('a full rest pauses the quests and holds the streak until it ends; the body
 });
 
 test('settings change limits, gear and rest days, with the same checks as at creation', () => {
-  const c = updateCharacter(warm(), { limits: ['run'], gear: ['pullup'], restDays: [6, 5] });
+  const c = updateCharacter(warm(), { limits: ['run'], gear: ['pullup'], restDays: [6, 5] }, MON);
   assert.deepEqual([c.limits, c.gear, c.restDays], [['run'], ['pullup'], [5, 6]]);
-  assert.throws(() => updateCharacter(c, { restDays: [] }), RangeError);
-  assert.throws(() => updateCharacter(c, { restDays: [1, 2, 3] }), RangeError);
+  for (const bad of [[], [1, 2, 3], [7], ['0'], 5, true, {}]) assert.throws(() => updateCharacter(c, { restDays: bad as number[] }, MON), RangeError);
+});
+
+test('a change of rest days counts from tomorrow: today stays as it began, and the days behind keep theirs', () => {
+  const NEXT_MON = addDays(SUN, 1), NEXT_TUE = addDays(SUN, 2);
+  const sat = warm({ streak: 12, best: 12, lastCleared: addDays(SUN, -1), lastActive: addDays(SUN, -1) }); // Sunday is the rest day
+  // Moved to Monday on the Sunday itself: it stays a rest day, and so is the Monday that comes.
+  const onSunday = updateCharacter(sat, { restDays: [0] }, SUN);
+  assert.deepEqual([SUN, NEXT_MON, NEXT_TUE].map(d => issueQuests(onSunday, d).length), [0, 0, 4]);
+  assert.deepEqual([startDay(onSunday, NEXT_TUE).character.streak, startDay(onSunday, addDays(SUN, 3)).streakLost], [12, 12]);
+  // Moved on the Monday, with its quests open: they are still the day's, and the Sunday that was rested is not a day missed.
+  const onMonday = updateCharacter(startDay(sat, NEXT_MON).character, { restDays: [0] }, NEXT_MON);
+  assert.deepEqual([isRestDay(onMonday, NEXT_MON), isRestDay(onMonday, addDays(NEXT_MON, 7)), isRestDay(onMonday, addDays(SUN, 7))], [false, true, false]);
+  assert.deepEqual(issueQuests(onMonday, NEXT_MON), issueQuests(sat, NEXT_MON));
+  assert.equal(startDay(clearDay(onMonday, issueQuests(onMonday, NEXT_MON), NEXT_MON).character, NEXT_TUE).character.streak, 13);
+  assert.equal(startDay(onMonday, NEXT_TUE).streakLost, 12, 'and the Monday that was not cleared is');
+  // The rotation goes on where it was, through any number of changes, and the last one of a day is the one that counts.
+  const twice = updateCharacter(updateCharacter(onMonday, { restDays: [2, 3] }, NEXT_MON), { restDays: [5] }, addDays(NEXT_TUE, 1));
+  assert.deepEqual([twice.restBefore?.length, isRestDay(twice, addDays(NEXT_TUE, 1)), isRestDay(twice, addDays(NEXT_TUE, 2))], [2, true, false]);
+  const pool = poolFor('sta', twice, bodyAt(twice, 'sta')).map(wk => wk.id), order = Array.from({ length: 9 }, (_, n) => issueQuests(twice, addDays(NEXT_MON, n))[3]?.workout).filter(Boolean);
+  assert.deepEqual(order, order.map((_, n) => pool[(pool.indexOf(order[0]) + n) % pool.length]));
 });
 
 test("I can't do this today: another workout for the stat that the reason does not rule out", () => {
@@ -181,6 +208,22 @@ test("I can't do this today: another workout for the stat that the reason does n
   assert.equal(swapQuest(c, run, 'gear', MON), null, 'the run needs no gear');
   assert.equal(swapQuest(c, { ...run, confirmed: true }, 'outside', MON), null);
   assert.deepEqual(c.limits, [], 'the lasting limits do not change');
+});
+
+test('swapped again, a quest keeps the reasons already given; and the lasting limits hold in every swap', () => {
+  for (const wk of WORKOUTS) for (const limits of [[], ['hands' as const], ['floor' as const, 'push' as const]]) {
+    const c = warm({ limits, gear: GEAR, stats: { str: 5, cor: 5, agi: 5, sta: 5, res: 5 } });
+    if (!canDo(c, wk)) continue;
+    const quest: Quest = { stat: wk.stat, workout: wk.id, unit: wk.unit, goal: 20, progress: 0, confirmed: false, cut: false };
+    for (const first of swapReasons(wk.id)) {
+      const once = swapQuest(c, quest, first, MON)!;
+      for (const second of swapReasons(once.workout)) {
+        const twice = swapQuest(c, once, second, MON)!;
+        assert.deepEqual(twice.reasons, [first, second]);
+        assert.ok(canDo(c, getWorkout(twice.workout)!) && !swapReasons(twice.workout).some(r => r === first || r === second), `${wk.id}, ${first}: ${once.workout}, ${second}: ${twice.workout}`);
+      }
+    }
+  }
 });
 
 test('knees or a back that hurt are never sent to jump or run instead', () => {
@@ -211,20 +254,24 @@ test('what comes next: a level, a streak mark, the rank and a workout for each s
   assert.ok(!sore.some(u => u.kind === 'workout' && u.stat === 'str'), 'push-ups say nothing about these: Strength is measured again first');
 });
 
-test('a year of six days a week: it starts gently, never jumps, and the level keeps coming', () => {
+test('a year of six days a week: what is issued starts gently, never jumps, and the level keeps coming', () => {
   let c = createCharacter({ test: { str: 10, cor: 10, agi: 10, sta: 3, res: 3 }, restDays: [6] }, MON);
-  let was = 0;
-  const day: Record<number, number> = {};
+  const most: Record<string, number> = {}, pushups: Record<number, number> = {};
   for (let n = 0; n < 364; n++) {
     const date = addDays(MON, n), started = startDay(c, date);
     c = started.character;
-    if (!started.quests.length) continue;
-    // What a day of plain push-ups asks: the workouts rotate, the amount behind them does not.
-    const reps = amount({ ...started.quests[0], workout: 'pushups', goal: Math.round(Math.min(200, 2 * 10 * (c.stats.str + c.progress.str)) / 5) * 5 });
-    assert.ok(was === 0 || reps - was <= 5, `day ${n}: ${was} to ${reps}`);
-    was = day[n] = reps;
-    c = clearDay(c, started.quests, date).character;
+    for (const q of started.quests) {
+      // The workouts rotate and the amount behind them does not: what this goal says of it, give or take its rounding.
+      // The least a quest asks says "at most", and the hour that is the most says "at least".
+      const { scale } = getWorkout(q.workout)!, step = q.unit === 'reps' ? 5 : q.stat === 'sta' ? 1 : 0.5;
+      const least = q.goal === (q.unit === 'reps' || q.stat === 'sta' ? 10 : 1) ? 0 : (q.goal - step / 2) / scale, last = most[q.stat] ?? Infinity;
+      assert.ok(least - last <= (q.stat === 'sta' ? 1 : 5), `day ${n}: ${q.goal} ${q.workout} is ${least} at least, after ${last} at most`);
+      most[q.stat] = q.unit === 'minutes' && q.goal === 60 ? Infinity : (q.goal + step / 2) / scale;
+      if (q.workout === 'pushups') pushups[n] = q.goal;
+    }
+    if (started.quests.length) c = clearDay(c, started.quests, date).character;
   }
-  assert.ok(day[29] <= 45 && day[120] >= 90, `${day[29]} after a month, ${day[120]} after four`);
+  const by = (day: number) => pushups[Math.max(...Object.keys(pushups).map(Number).filter(n => n <= day))];
+  assert.ok(by(40) <= 50 && by(130) >= 90 && by(363) === 200, `${JSON.stringify(pushups)}`);
   assert.ok(c.level > 50 && c.streak === 312, `level ${c.level}`);
 });

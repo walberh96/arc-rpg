@@ -115,12 +115,12 @@ export const WORKOUTS: Workout[] = [
   agi('calfraises', 'Calf raises', ['stand'], 'calves', { scale: 1.2 }),
   agi('burpees', 'Burpees', ['knees', 'stand', 'impact', 'floor', 'back', 'push', 'hands'], 'the whole body', { scale: 0.3, from: 5 }),
   agi('stepups', 'Step-ups', ['knees', 'stand'], 'legs and glutes'),
-  agi('jacks', 'Jumping jacks', ['impact', 'stand'], 'the whole body', { scale: 2 }),
+  agi('jacks', 'Jumping jacks', ['impact', 'stand'], 'the whole body', { scale: 2, from: 2 }),
   agi('squats', 'Squats', ['knees', 'stand'], 'legs', { from: 2 }),
   agi('splitjump', 'Jumping lunges', ['knees', 'stand', 'impact'], 'legs and glutes', { scale: 0.5, from: 7 }),
   agi('bandwalk', 'Band side walks', ['stand'], 'hips', { gear: 'bands' }),
   agi('wallsit', 'Wall sit', ['knees', 'stand'], 'thighs', { scale: 0.03, hold: true }),
-  agi('jumprope', 'Jump rope', ['impact', 'stand', 'hands'], 'calves', { scale: 2, gear: 'rope' }),
+  agi('jumprope', 'Jump rope', ['impact', 'stand', 'hands'], 'calves', { scale: 2, gear: 'rope', from: 2 }),
   agi('revlunges', 'Reverse lunges', ['knees', 'stand'], 'legs and glutes', { from: 2 }),
   agi('highknees', 'High knees', ['impact', 'stand'], 'legs and heart', { scale: 2, from: 2 }),
   agi('goblet', 'Goblet squats', ['knees', 'back', 'stand', 'hands'], 'legs', { scale: 0.5, gear: 'dumbbells', from: 3 }),
@@ -165,18 +165,24 @@ export const canDo = (who: Body, wk: Workout): boolean =>
 
 /** Fewer than these to alternate, and the days repeat the same movement. */
 const ENOUGH = 3;
+const jumps = (wk?: Workout): boolean => wk?.stat === 'agi' && wk.needs.includes('impact');
 /**
  * The workouts a person draws from for one stat: what they can do and the stat's number has unlocked, from
  * the main pool. While there are fewer than three, the ones it has outgrown come back, and then the next
- * pools join. Each stat has one that needs nothing, so there is always a quest.
+ * pools join. Each stat has one that needs nothing, so there is always a quest. Two jumps never sit side by
+ * side: limits can take out what the table keeps between them, so the second waits for something gentler.
  */
 export function poolFor(stat: Measured, who: Body, value: number, allowed: (wk: Workout) => boolean = () => true): Workout[] {
   const open = WORKOUTS.filter(wk => wk.stat === stat && wk.from <= value && canDo(who, wk) && allowed(wk));
-  const pool: Workout[] = [];
+  const pool: Workout[] = [], held: Workout[] = [];
   for (const level of [0, 1, 2]) {
     if (pool.length >= ENOUGH) break;
     const here = open.filter(wk => wk.pool === level), fits = here.filter(wk => value <= wk.to);
-    pool.push(...(pool.length + fits.length >= ENOUGH ? fits : here));
+    for (const wk of pool.length + fits.length >= ENOUGH ? fits : here) {
+      if (jumps(wk) && jumps(pool.at(-1))) { held.push(wk); continue; }
+      pool.push(wk);
+      if (!jumps(wk)) pool.push(...held.splice(0, 1));
+    }
   }
   return pool;
 }

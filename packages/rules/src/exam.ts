@@ -119,8 +119,9 @@ export function examTask(c: Character, date: string, index: number, got: number)
     const { stat, workout, unit, target } = task;
     return { character: { ...c, exam: { ...exam, state: 'wait', miss: { stat, workout, unit, got, target } } }, outcome: 'failed' };
   }
-  // People stop at the bar: what is not over where the body already was is no measurement of it.
-  const { stat, workout } = task, says = task.unit !== 'kg' && (!isMeasured(c, stat) || onScale(stat, workout, got) > bodyAt(c, stat));
+  // People stop at the bar: what is not over where the body already was is no measurement of it. Nor is a workout that a
+  // limit changed since then no longer measures the stat with.
+  const { stat, workout } = task, says = workout === benchmark(stat, c).id && (!isMeasured(c, stat) || onScale(stat, workout, got) > bodyAt(c, stat));
   const after = says ? measured(c, stat, got, date) : c;
   const tasks = exam.tasks.map((t, i) => (i === index ? { ...t, done: true } : t));
   if (!tasks.every(t => t.done)) return { character: { ...after, exam: { ...exam, tasks } }, outcome: 'task' };
