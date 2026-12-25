@@ -103,7 +103,7 @@ struct QuestScreen: View {
       switch answer {
       case .paid: WKInterfaceDevice.current().play(.success) // the reward opens over everything, from the first screen
       case .done: dismiss()
-      case .waiting: WKInterfaceDevice.current().play(.success); note = "Saved on your watch. There is no signal: the System pays when it is back, and it has to be before midnight."
+      case .waiting: WKInterfaceDevice.current().play(.success); note = "Saved on your watch. \(store.hasPass ? "There is no signal: the System pays when it is back, and it has to be before midnight." : "Open Arc RPG on your phone before midnight, and the System pays it.")"
       case .refused(let why): WKInterfaceDevice.current().play(.failure); note = why
       }
     }

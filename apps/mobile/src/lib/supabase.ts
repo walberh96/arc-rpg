@@ -1,15 +1,28 @@
 // The one Supabase client, and the calls to its functions. The session lives in localStorage, so the person stays signed in.
 import 'expo-sqlite/localStorage/install';
-import { type AuthError, createClient } from '@supabase/supabase-js';
+import { type AuthError, createClient, isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
+import { getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
 import type { Character, Measured, Paid, Quest } from '@arc-rpg/rules';
 
 export const API_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-export const API_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+export const API_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
 if (!API_URL || !API_KEY) throw new Error('No Supabase address: run `pnpm env:local` at the repo root, then restart Metro.');
+
+/** After this long a request counts as no signal: on a network that swallows it, it would wait for ever. */
+const PATIENCE_MS = 15_000;
+const limited: typeof fetch = async (input, init) => {
+  const gone = new AbortController();
+  setTimeout(() => gone.abort(), PATIENCE_MS); // left running: the answer's body is read after this returns
+  const res = await fetch(input, { ...init, signal: gone.signal });
+  // Only the auth server's own "no" ends a session. A gateway that is busy or refuses the app's key never asked it, and
+  // supabase-js would sign the person out for good.
+  return [401, 429].includes(res.status) && String(input).includes('/auth/v1/token') ? new Response(null, { status: 503 }) : res;
+};
 
 export const supabase = createClient(API_URL, API_KEY, {
   auth: { storage: localStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  global: { fetch: limited },
 });
 
 // Tokens refresh only while the app is in front.
@@ -28,32 +41,56 @@ export type ConfirmResult = { paid: Paid; character: Character; quests: ServerQu
 
 /** A refusal from a function, with the reason the server gave ("no-character", "day-closed"). */
 export class Refused extends Error {
-  constructor(public status: number, public reason: string) { super(reason); }
+  status: number;
+  reason: string;
+  constructor(status: number, reason: string) { super(reason); this.status = status; this.reason = reason; }
 }
 /** The server was not reached. */
 export class Offline extends Error {
   constructor() { super('No signal.'); }
 }
 
+/**
+ * The person's session, or null when nobody is signed in. Their pass lasts an hour: with it run out and no way to renew
+ * it they are still signed in, so that is Offline and never null.
+ */
+export async function signedIn(): Promise<Session | null> {
+  const asked = supabase.auth.getSession();
+  // It answers at once unless the pass has to be renewed. Then it insists for half a minute, for nothing when there is no network.
+  const slow = new Promise<'slow'>(done => { setTimeout(done, 250, 'slow'); });
+  if ((await Promise.race([asked, slow])) === 'slow' && (await getNetworkStateAsync().catch(() => null))?.isConnected === false) throw new Offline();
+  const { data, error } = await asked;
+  if (error && isAuthRetryableFetchError(error)) throw new Offline();
+  return data.session;
+}
+
+/** There may be signal again: the library would go on answering with its last failed renewal for a minute. */
+export const askAfresh = (): void => { (supabase.auth as unknown as { lastRefreshFailure: null }).lastRefreshFailure = null; };
+
 /** Calls one of supabase/functions as the signed-in person. */
-export async function call<T>(name: 'today' | 'create-character' | 'confirm-quest' | 'act' | 'delete-account', body: object = {}): Promise<T> {
+export async function call<T>(name: 'today' | 'create-character' | 'confirm-quest' | 'act' | 'delete-account', body: object = {}, again = true): Promise<T> {
+  if (!(await signedIn())) throw new Refused(401, 'signed-out');
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (!error) return data as T;
-  if (error.name === 'FunctionsFetchError') throw new Offline();
   const res = (error as { context?: Response }).context;
-  const reason = res ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined;
-  // The gateway answers these itself when the functions behind it are not up.
-  if (res && [502, 503, 504].includes(res.status)) throw new Offline();
-  throw new Refused(res?.status ?? 0, reason ?? error.message);
+  // Nothing answered, or the gateway did by itself: the functions behind it are down or busy.
+  if (!res?.status || [429, 502, 503, 504].includes(res.status)) throw new Offline();
+  const reason = ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? error.message;
+  if (res.status !== 401 || !again) throw new Refused(res.status, reason);
+  // This pass is no good any more. Whether the session is, only the auth server can say.
+  const { error: ended } = await supabase.auth.refreshSession();
+  if (!ended) return call(name, body, false);
+  throw isAuthRetryableFetchError(ended) ? new Offline() : new Refused(401, 'signed-out');
 }
 
 /** Wakes a function that may be asleep, so the answer to the call that follows comes at once. */
 export const wake = (name: string): void => { fetch(`${API_URL}/functions/v1/${name}`, { method: 'OPTIONS' }).catch(() => {}); };
 
 /** Rows of the person's own, read directly: row-level security answers only with theirs. */
-export async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
-  const { data, error } = await query;
-  if (error) throw /fetch|network/i.test(error.message) ? new Offline() : new Error(error.message);
+export async function rows<T>(query: PromiseLike<{ data: unknown; status: number; error: { message: string } | null }>): Promise<T[]> {
+  if (!(await signedIn())) throw new Refused(401, 'signed-out'); // it would be asked as nobody, and answer that there is nothing
+  const { data, error, status } = await query;
+  if (error) throw !status || status >= 502 ? new Offline() : new Error(error.message);
   return data as T[];
 }
 
@@ -86,6 +123,8 @@ const REASONS: Record<string, string> = {
   'bad-weight': 'That weight is out of range.',
   'bad-height': 'That height is out of range.',
   'server-error': 'Something broke on the server. Nothing was paid. Try again.',
+  'signed-out': 'This phone was signed out.',
+  'character-exists': 'Your character is already made. Try again to open it.',
 };
 export const sayError = (e: unknown): string =>
   e instanceof Offline ? 'No signal. Try again when there is one.'
@@ -100,4 +139,4 @@ const AUTH: Record<string, string> = {
   over_email_send_rate_limit: 'Too many codes in a row. Wait a minute and try again.',
 };
 /** The same for signing in and linking an email. */
-export const sayAuth = (e: AuthError): string => (e.name === 'AuthRetryableFetchError' ? sayError(new Offline()) : AUTH[e.code ?? ''] ?? e.message);
+export const sayAuth = (e: AuthError): string => (isAuthRetryableFetchError(e) ? sayError(new Offline()) : AUTH[e.code ?? ''] ?? e.message);

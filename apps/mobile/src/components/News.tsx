@@ -24,7 +24,7 @@ export function News({ today }: { today: Today }) {
     return <Reward key={item.payout.workout} payout={item.payout} heat={heatOf(today.quests)} onClose={nextNews} onPoints={() => { nextNews(); router.navigate('/character'); }} />;
   const { title, text } = words(item, today);
   return (
-    <SysWindow visible title={title} heat={heatOf(today.quests)} actions={<Btn label="OK" kind="primary" onPress={nextNews} />}>
+    <SysWindow visible onBack={nextNews} title={title} heat={heatOf(today.quests)} actions={<Btn label="OK" kind="primary" onPress={nextNews} />}>
       <Text style={type.body}>{text}</Text>
     </SysWindow>
   );

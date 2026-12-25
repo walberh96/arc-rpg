@@ -35,7 +35,8 @@ test('a notice is not sent for what is done, for a time that passed, during a fu
 
 test('the widget has seven days written, each from its midnight, and turns hot when the day is cleared', () => {
   const t = day(MON), week = glances(t, at(MON, '08:00'));
-  assert.deepEqual(week.map(g => g.date.getDate()), [14, 15, 16, 17, 18, 19, 20]);
+  assert.deepEqual(week.map(g => g.date.getDate()), [14, 15, 16, 17, 18, 19, 20, 21]);
+  assert.equal(week[7].props.title, 'Open the app', 'after a week nobody opened it');
   assert.ok(week.slice(1).every(g => g.date.getHours() === 0));
   assert.deepEqual([week[0].props.count, week[0].props.title, week[0].props.url], ['0/4', nameOf(t.quests[0].workout), 'arcrpg://quest/q0']);
   assert.equal(week[1].props.url, 'arcrpg://today', 'a day not issued yet has no quest to open');
@@ -44,6 +45,13 @@ test('the widget has seven days written, each from its midnight, and turns hot w
   assert.deepEqual([two.count, two.heat, two.title], ['2/4', 0.5, nameOf(t.quests[2].workout)]);
   assert.deepEqual([hot.over, hot.count, hot.heat], ['Day cleared', '4/4', 1]);
   assert.notEqual(hot.ink, two.ink);
+});
+
+test('a widget written from an old day starts at the day it is, and does not stay on the last one', () => {
+  const t = day(MON), late = glances(t, at('2026-12-16', '10:00'));
+  assert.deepEqual([late[0].date.getDate(), late[0].props.title, late.length], [16, nameOf(startDay(t.character, '2026-12-16').quests[0].workout), 6]);
+  assert.deepEqual(glances(t, at('2026-12-30', '10:00')).map(g => g.props.title), ['Open the app']);
+  assert.deepEqual(glances(t, at('2026-12-13', '23:00')).map(g => g.date.getDate()).slice(0, 2), [13, 15], 'flown west, the day that was issued stays');
 });
 
 test('the widget says a full rest, and what to do before there is a character', () => {

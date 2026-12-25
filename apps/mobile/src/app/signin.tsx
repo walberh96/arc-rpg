@@ -1,19 +1,18 @@
 // "I already have one": open a character linked to an email, on this phone, with a 6-digit code.
 import { router } from 'expo-router';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Field } from '../components/form';
-import { Btn, Head, Text, type } from '../components/ui';
+import { Btn, Head, SafeAreaView, Said, Text, type } from '../components/ui';
 import { useGame } from '../lib/game';
-import { read } from '../lib/store';
 import { C } from '../lib/theme';
 import { useCode } from '../lib/useCode';
 
 export default function SignIn() {
   const { load } = useGame();
   const { email, setEmail, address, okEmail, code, type: typeCode, sent, busy, note, send, verify, again } = useCode(async () => {
-    await load(); // with a character, the layout opens Today
-    if (!read('today')) router.replace('/create');
+    const left = await load(); // with a character, the layout opens Today
+    if (left === 'new') router.replace('/create');
+    else if (left === 'error') router.dismissTo('/'); // signed in, and the day didn't come: the way in says why, and tries again
   });
 
   return (
@@ -25,7 +24,7 @@ export default function SignIn() {
           {sent
             ? <Field key="code" label="Code" value={code} onChange={typeCode} kind="code" autoFocus />
             : <Field key="email" label="Email" value={email} onChange={setEmail} placeholder="you@example.com" kind="email" autoFocus onSubmit={() => okEmail && send()} />}
-          {note ? <Text style={type.alert} accessibilityLiveRegion="polite">{note}</Text> : null}
+          {note ? <Said style={type.alert}>{note}</Said> : null}
         </ScrollView>
         <View style={s.foot}>
           {sent

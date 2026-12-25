@@ -37,7 +37,7 @@ export function glance({ character: { streak, resting }, quests }: Ahead): Glanc
         : ['Rest day', 'No quests', run];
   return {
     heat, colour: heatColour(heat),
-    face: hot ? HOT_STOPS : [C.surface, mix(C.surface, heatColour(heat), heat ? 0.2 + 0.35 * heat : 0.1)],
+    face: hot ? HOT_STOPS : [C.surface, mix(C.surface, heatColour(heat), 0.1 + 0.16 * heat)], // any warmer and ink2 is hard to read on it
     ink: hot ? C.ember : C.ink, ink2: hot ? C.ember : C.ink2,
     count: quests.length ? `${quests.filter(isDone).length}/${quests.length}` : '',
     over, title, detail,
@@ -51,8 +51,10 @@ type Ahead = { day: string; character: Today['character']; quests: (Quest & { id
 export const daysAhead = (today: Today): Ahead[] =>
   Array.from({ length: DAYS }, (_, n) => { const day = addDays(today.day, n); return n ? { day, ...startDay(today.character, day) } : today; });
 
-/** What the widget shows from now on. */
+/** What the widget shows from now on: the day it is, which may be days after the last one the server answered with, and
+ *  after the last one written, the way in. */
 export function glances(today: Today | null, now: Date): { date: Date; props: Glance }[] {
-  if (!today) return [{ date: now, props: NO_GLANCE }];
-  return daysAhead(today).map((d, n) => ({ date: n ? new Date(`${d.day}T00:00:00`) : now, props: glance(d) })).filter((x, n) => n === 0 || x.date > now);
+  const from = (day: string, props: Glance) => ({ date: new Date(`${day}T00:00:00`), props });
+  const all = today ? [...daysAhead(today).map(d => from(d.day, glance(d))), from(addDays(today.day, DAYS), NO_GLANCE)] : [{ date: now, props: NO_GLANCE }];
+  return all.slice(Math.max(0, all.findLastIndex(x => x.date <= now))).map((x, n) => (n ? x : { ...x, date: now }));
 }

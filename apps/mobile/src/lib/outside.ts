@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { type Href, router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { todayQuest } from '../widgets';
+import { showDays } from '../widgets';
 import { glances } from './glance';
 import { notices, type Tell } from './notices';
 import { read, write } from './store';
@@ -13,6 +13,12 @@ import type { Today } from './supabase';
 export const LIVE_ID = 'live';
 
 export const readTell = (): Tell => read<Tell>('tell') ?? { on: true, hour: 7 };
+
+/** An hour of the day where the person is by then: an iPhone moves it with them. Android rings at the moment it was here,
+ *  until the app is opened there. */
+const trigger = (at: Date): Notifications.SchedulableNotificationTriggerInput => (Platform.OS === 'ios'
+  ? { type: Notifications.SchedulableTriggerInputTypes.CALENDAR, year: at.getFullYear(), month: at.getMonth() + 1, day: at.getDate(), hour: at.getHours(), minute: at.getMinutes() }
+  : { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'quests' });
 
 let queue: Promise<unknown> = Promise.resolve();
 let last = '';
@@ -27,7 +33,7 @@ function schedule(today: Today | null) {
       if (n.identifier !== LIVE_ID) await Notifications.cancelScheduledNotificationAsync(n.identifier);
     if (!(await Notifications.getPermissionsAsync()).granted) { last = ''; return; }
     for (const { at, title, body, url } of list)
-      await Notifications.scheduleNotificationAsync({ content: { title, body, data: { url } }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'quests' } });
+      await Notifications.scheduleNotificationAsync({ content: { title, body, data: { url } }, trigger: trigger(at) });
   }).catch(() => { last = ''; });
 }
 
@@ -36,10 +42,20 @@ export async function setTell(tell: Tell, today: Today | null): Promise<boolean>
   write('tell', tell);
   let granted = false;
   if (tell.on) {
-    if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('quests', { name: 'Quests', importance: Notifications.AndroidImportance.DEFAULT });
+    if (Platform.OS === 'android') { // two kinds, so Android's settings can silence one and keep the other
+      await Notifications.setNotificationChannelAsync('quests', { name: 'The day\'s quests', importance: Notifications.AndroidImportance.DEFAULT });
+      await Notifications.setNotificationChannelAsync('timers', { name: 'Timers and rests', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 150, 250] });
+    }
     granted = (await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } })).granted;
   }
   schedule(today);
+  return granted;
+}
+/** Whether they arrive on time. Android holds one back to save battery, by half a minute for the end of a rest and by up
+ *  to an hour for the evening one, unless the person allows exact alarms: with `ask`, its settings open for that. */
+export async function onTime(ask = false): Promise<boolean> {
+  const { granted } = ask ? await Notifications.requestExactAlarmPermissionsAsync() : await Notifications.getExactAlarmPermissionsAsync();
+  if (ask && granted) last = ''; // those already written are still the late kind
   return granted;
 }
 export const canTell = async (): Promise<boolean> => (await Notifications.getPermissionsAsync()).granted;
@@ -57,5 +73,5 @@ export function useNoticeTaps(ready: boolean) {
 
 export function tellOutside(today: Today | null): void {
   schedule(today);
-  todayQuest?.updateTimeline(glances(today, new Date()));
+  showDays?.(glances(today, new Date()));
 }

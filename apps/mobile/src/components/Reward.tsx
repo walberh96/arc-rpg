@@ -30,7 +30,7 @@ export function Reward({ payout, heat, next, onNext, onPoints, onClose }: {
 
   return (
     <>
-      <SysWindow visible={stage === 'quest'} heat={heat} title={`${nameOf(workout)} confirmed`}
+      <SysWindow visible={stage === 'quest'} onBack={last ? onClose : on} heat={heat} title={`${nameOf(workout)} confirmed`}
         actions={last ? (
           <>
             {next && <Btn small label={`Next: ${next}`} kind="primary" onPress={onNext} />}
@@ -68,7 +68,7 @@ export function Reward({ payout, heat, next, onNext, onPoints, onClose }: {
         </Foot>
       </Sheet>
 
-      <Moment visible={stage === 'level'} label="Level" figure={String(paid.levels.at(-1) ?? '')} title={`${plural(paid.points, 'stat point')} to place`}
+      <Moment visible={stage === 'level'} onBack={onClose} label="Level" figure={String(paid.levels.at(-1) ?? '')} title={`${plural(paid.points, 'stat point')} to place`}
         actions={<><Btn label="Place them" kind="primary" hot block onPress={onPoints} /><Btn label={next ? `Next: ${next}` : 'Keep going'} hot block onPress={next ? onNext : onClose} /></>}>
         <Text style={[type.body, { color: C.ember }]}>Each one adds XP to its stat&apos;s quest, every day. They sit beside what your body measures, never on top of it.</Text>
       </Moment>
@@ -92,14 +92,14 @@ function RankArt({ rank }: { rank: string }) {
   return (
     <View style={{ width: size, height: size, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' }}>
       <Svg style={StyleSheet.absoluteFill} viewBox="16 21 56 56"><Arc animatedProps={props} d="M22 50A22 22 0 1 1 46 71" fill="none" stroke={C.ember} strokeWidth={5} strokeLinecap="round" strokeDasharray={[ARC_LENGTH, ARC_LENGTH]} /></Svg>
-      <Animated.Text style={[s.rank, { fontSize: size * 0.56, lineHeight: size * 0.6 }]} maxFontSizeMultiplier={1} entering={ZoomIn.delay(1050).springify().damping(9).stiffness(130)}>{rank}</Animated.Text>
+      <Animated.Text style={[s.rank, { fontSize: size * 0.56, lineHeight: size * 0.6 }]} allowFontScaling={false} entering={ZoomIn.delay(1050).springify().damping(9).stiffness(130)}>{rank}</Animated.Text>
     </View>
   );
 }
 
 /** The largest moment in the app, when an exam is passed. */
 export const RankMoment = ({ rank, title, onPoints, onClose }: { rank: string | null; title: string; onPoints: () => void; onClose: () => void }) => (
-  <Moment visible={!!rank} label="Rank" art={rank && <RankArt rank={rank} />} title={title}
+  <Moment visible={!!rank} onBack={onClose} label="Rank" art={rank && <RankArt rank={rank} />} title={title}
     actions={<><Btn label="Place them" kind="primary" hot block onPress={onPoints} /><Btn label="Keep going" hot block onPress={onClose} /></>}>
     <Text style={[type.body, { color: C.ember }]}>Every task confirmed in one day. The rank is yours, with 5 stat points to place.</Text>
   </Moment>

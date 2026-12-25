@@ -2,6 +2,7 @@
 // a read never issues a day. Only the phone does that, because it says where the person is.
 import { type Character, QUEST_STATS, addDays, isRestDay, startDay } from '@arc-rpg/rules';
 import { useCallback, useEffect, useState } from 'react';
+import { localDay } from '../lib/day';
 import { type DayRow, type Lifetime, readLifetime, rows, sayError, supabase, type Today } from '../lib/supabase';
 
 type Person = { name: string; units: Today['units']; height_cm: number | null; weight_kg: number | null; timezone: string; state: Character };
@@ -13,10 +14,15 @@ export type SheetData = {
   year: DayRow[]; lifetime: Lifetime[];
 };
 
+/** The date where the person is. A browser older than their zone answers with its own. */
+const dateIn = (timeZone: string): string => {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch { return localDay(); }
+};
+
 async function readSheet(): Promise<SheetData | null> {
   const [who] = await rows<Person>(supabase.from('characters').select('name, units, height_cm, weight_kg, timezone, state'));
   if (!who) return null;
-  const here = new Intl.DateTimeFormat('en-CA', { timeZone: who.timezone }).format(new Date()), half = addDays(here, -185);
+  const here = dateIn(who.timezone), half = addDays(here, -185);
   const quests = (from: string, to: string) =>
     rows<QuestRow>(supabase.from('quests').select('id, day, stat, workout, unit, goal, progress, confirmed_at, swapped_from, cut').gte('day', from).lt('day', to).order('day'));
   // In two halves: the API answers with 1,000 rows at most.

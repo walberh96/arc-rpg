@@ -4,10 +4,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { LiveTest, type Trial } from '../../components/LiveTest';
 import { Placed, Scan } from '../../components/Scan';
-import { Bar, Btn, Num, Panel, Row, SysWindow, Text, type } from '../../components/ui';
+import { Bar, Btn, Num, Panel, Row, SafeAreaView, Said, SysWindow, Text, type } from '../../components/ui';
 import { feel } from '../../lib/feel';
 import { useGame } from '../../lib/game';
 import { sayError } from '../../lib/supabase';
@@ -17,7 +16,7 @@ import { bodyText, meaning, plural, unlockText } from '../../lib/words';
 export default function CharacterScreen() {
   const { today, act } = useGame();
   const [trial, setTrial] = useState<Trial | null>(null);
-  const [result, setResult] = useState<{ stat: Measured; n: number; from: number; to: number; progress: number } | null>(null);
+  const [result, setResult] = useState<{ stat: Measured; n: number; from: number; to: number; progress: number; lower: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   if (!today) return null;
@@ -25,13 +24,14 @@ export default function CharacterScreen() {
 
   const run = async (what: () => Promise<unknown>) => {
     setBusy(true); setNote('');
-    try { await what(); } catch (e) { feel.stop(); setNote(sayError(e)); } finally { setBusy(false); setTrial(null); }
+    try { await what(); setTrial(null); } catch (e) { feel.stop(); setNote(sayError(e)); } finally { setBusy(false); }
   };
   const place = (stat: string) => { feel.set(); run(() => act({ action: 'place-point', stat })); };
   const save = (stat: Measured, n: number) => run(async () => {
     const next = await act({ action: 'retest', stat, measured: n });
     feel.done();
-    setResult({ stat, n, from: c.stats[stat], to: next.character.stats[stat], progress: next.character.progress[stat] });
+    const { stats, progress, tests } = next.character;
+    setResult({ stat, n, from: c.stats[stat], to: stats[stat], progress: progress[stat], lower: tests[stat]!.over > 0 });
   });
 
   return (
@@ -57,7 +57,7 @@ export default function CharacterScreen() {
 
         <Scan c={c} />
         <Text style={type.muted}>Each part of the body is lit by its stat, and the heart is Stamina.</Text>
-        {note ? <Text style={type.alert} accessibilityLiveRegion="polite">{note}</Text> : null}
+        {note && !trial ? <Said style={type.alert}>{note}</Said> : null}
 
         <View>
           {STATS.map((id, i) => {
@@ -80,7 +80,7 @@ export default function CharacterScreen() {
                   <View style={s.measure}>
                     <Text style={[type.muted, { flex: 1 }]}>{test && c.stats[id] > c.start[id] ? `Started at ${c.start[id]}` : ''}</Text>
                     <Btn kind={test ? 'quiet' : 'default'} small label={test ? 'Measure again' : 'Measure it'} a11y={`Measure ${STAT_NAME[id]}${test ? ' again' : ''}`} disabled={busy}
-                      onPress={() => { const wk = benchmark(id, c); setTrial({ stat: id, workout: wk.id, unit: wk.unit }); }} />
+                      onPress={() => { const wk = benchmark(id, c); setNote(''); setTrial({ stat: id, workout: wk.id, unit: wk.unit }); }} />
                   </View>
                 )}
               </View>
@@ -102,14 +102,16 @@ export default function CharacterScreen() {
         </View>
       </ScrollView>
 
-      <LiveTest trial={trial} units={today.units} title={trial ? `Measure your ${STAT_NAME[trial.stat]}` : ''} busy={busy} onClose={() => setTrial(null)} onDone={n => save(trial!.stat, n)} />
-      <SysWindow visible={!!result} title={result ? `${STAT_NAME[result.stat]} measured` : ''} actions={<Btn label="OK" kind="primary" onPress={() => setResult(null)} />}>
+      <LiveTest trial={trial} units={today.units} title={trial ? `Measure your ${STAT_NAME[trial.stat]}` : ''} busy={busy} note={note} onClose={() => setTrial(null)} onDone={n => save(trial!.stat, n)} />
+      <SysWindow visible={!!result} onBack={() => setResult(null)} title={result ? `${STAT_NAME[result.stat]} measured` : ''} actions={<Btn label="OK" kind="primary" onPress={() => setResult(null)} />}>
         {result && (
           <>
             <Text style={type.body}>{bodyText(result.stat, benchmark(result.stat, c).id, result.n)}.</Text>
             <View style={s.next}><View style={{ flex: 1 }}><Bar kind="stat" from={0} value={result.progress} delay={250} /></View><Num style={s.val} from={result.from} value={result.to} delay={250} /></View>
             <Text style={type.muted}>
-              {result.to > result.from ? `It rose from ${result.from} to ${result.to}, and tomorrow's quest follows it.` : `It stays at ${result.to}: a test never lowers a stat. Tomorrow's quest is sized from this one.`}
+              {result.to > result.from ? `It rose from ${result.from} to ${result.to}, and tomorrow's quest follows it.`
+                : result.lower ? `It stays at ${result.to}: a test never lowers a stat. Tomorrow's quest is sized from this one.`
+                  : `It stays at ${result.to}, ${Math.min(99, Math.round(result.progress * 100))}% of the way to ${result.to + 1}, and tomorrow's quest follows it.`}
               {c.exam?.state === 'open' ? ` Every stat is at ${RANK_BARS[c.exam.rank]} or more: the rank ${c.exam.rank} exam is open.` : ''}
             </Text>
           </>

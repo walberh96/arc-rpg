@@ -1,2 +1,5 @@
+import type { Days } from './index';
+import todayQuest from './TodayQuest';
+
 export { default as questLive } from './QuestLive';
-export { default as todayQuest } from './TodayQuest';
+export const showDays = (days: Days): void => todayQuest.updateTimeline(days);

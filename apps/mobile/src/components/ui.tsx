@@ -1,7 +1,7 @@
 // The base components of docs/design/arc-rpg.css, drawn for React Native.
 import { StatusBar } from 'expo-status-bar';
-import { createContext, type ReactNode, use, useEffect, useId, useLayoutEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, Text as RNText, ScrollView, type StyleProp, StyleSheet, type TextProps, View, type ViewStyle } from 'react-native';
+import { Children, createContext, type ReactNode, use, useEffect, useId, useLayoutEffect, useState } from 'react';
+import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, Text as RNText, ScrollView, type StyleProp, StyleSheet, type TextProps, type TextStyle, useWindowDimensions, View, type ViewProps, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,8 +15,20 @@ export const grows = (fontSize = 16): number => (fontSize >= 40 ? 1.15 : fontSiz
 const Cap = createContext(0);
 /** Every text of the app. A place with no room to grow gives its own `maxFontSizeMultiplier`; a text inside another grows with it. */
 export function Text({ style, maxFontSizeMultiplier, ...props }: TextProps) {
-  const cap = maxFontSizeMultiplier ?? (use(Cap) || grows(StyleSheet.flatten(style)?.fontSize));
-  return <Cap value={cap}><RNText style={style} maxFontSizeMultiplier={cap} {...props} /></Cap>;
+  const flat = StyleSheet.flatten(style), cap = maxFontSizeMultiplier ?? (use(Cap) || grows(flat?.fontSize));
+  // Android holds the letters to that limit and not the line's height nor its spacing: past it, all three are worked out here.
+  const past = useWindowDimensions().fontScale > cap && Platform.OS === 'android' && flat;
+  const own = past ? Object.fromEntries((['fontSize', 'lineHeight', 'letterSpacing'] as const).flatMap(k => (flat[k] ? [[k, flat[k] * cap]] : []))) : null;
+  return <Cap value={cap}><RNText style={own ? [flat, own] : style} allowFontScaling={!own} maxFontSizeMultiplier={cap} {...props} /></Cap>;
+}
+
+/** Tells whoever has a screen reader on, after what it is saying. */
+export const say = (words: string): void => AccessibilityInfo.announceForAccessibilityWithOptions(words, { queue: true });
+/** A text that comes up as an answer, read aloud as it does: Android reads a live region by itself, and an iPhone is told. */
+export function Said({ style, children }: { style?: StyleProp<TextStyle>; children: ReactNode }) {
+  const words = Children.toArray(children).join('');
+  useEffect(() => { if (Platform.OS === 'ios') say(words); }, [words]);
+  return <Text style={style} accessibilityLiveRegion="polite">{children}</Text>;
 }
 
 export const useSize = () => {
@@ -124,12 +136,16 @@ export function Num({ value, from, delay = 0, format = n => String(Math.round(n)
   return <Text {...text} accessibilityLabel={format(value)}>{format(shown)}</Text>;
 }
 
+/** The way out of a pop-up without its buttons: Android's Back and VoiceOver's escape. */
+type Out = { onBack: () => void };
+
 /** The System: no voice, a pop-up with text, edged with today's heat. */
-export function SysWindow({ visible, title, children, heat = 0, actions }: { visible: boolean; title: string; children?: ReactNode; heat?: number; actions: ReactNode }) {
+export function SysWindow({ visible, title, children, heat = 0, actions, onBack }: Out & { visible: boolean; title: string; children?: ReactNode; heat?: number; actions: ReactNode }) {
   return (
-    <Modal visible={visible} transparent animationType="none" statusBarTranslucent>
-      <Animated.View style={s.scrim} entering={FadeIn.duration(160)}>
-        <Animated.View entering={ZoomIn.springify().damping(17).stiffness(190).withInitialValues({ transform: [{ scale: 0.86 }] })} accessibilityViewIsModal>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onBack} statusBarTranslucent>
+      <View style={s.scrim}>
+        <Animated.View style={s.dim} entering={FadeIn.duration(160)} />
+        <Animated.View entering={ZoomIn.springify().damping(17).stiffness(190).withInitialValues({ transform: [{ scale: 0.86 }] })} accessibilityViewIsModal onAccessibilityEscape={onBack}>
           <Panel style={s.sys} border={C.ink} fill={C.void}>
             <View style={s.heat} pointerEvents="none"><View style={[StyleSheet.absoluteFill, { backgroundImage: RAMP }]} /><View style={[s.heatLid, { left: `${clamp01(heat) * 100}%` }]} /></View>
             <Text style={s.sysTag}>SYSTEM</Text>
@@ -138,7 +154,7 @@ export function SysWindow({ visible, title, children, heat = 0, actions }: { vis
             <View style={s.sysActions}>{actions}</View>
           </Panel>
         </Animated.View>
-      </Animated.View>
+      </View>
     </Modal>
   );
 }
@@ -170,14 +186,14 @@ export function Sheet({ visible, onClose, children, hot }: { visible: boolean; o
         <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end' }} behavior="padding">
           {/* The backdrop closes the sheet on a tap; it is not an element of its own, so a screen reader reaches what the sheet holds. */}
           <Pressable style={[StyleSheet.absoluteFill, s.sheetScrim]} onPress={onClose} accessible={false} />
-          <Animated.View style={[s.sheet, { marginTop: top + 12 }, hot && { backgroundImage: HOT }, moved]} accessibilityViewIsModal>
+          <Animated.View style={[s.sheet, { marginTop: top + 12 }, hot && { backgroundImage: HOT }, moved]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
             <GestureDetector gesture={pull}>
               <View style={s.grabArea}><View style={[s.grab, hot && { backgroundColor: C.ember }]} /></View>
             </GestureDetector>
             <ScrollView contentContainerStyle={s.sheetBody} alwaysBounceVertical={false} keyboardShouldPersistTaps="handled">
               <FootSlot value={setFoot}>{children}</FootSlot>
             </ScrollView>
-            <View style={[s.sheetFoot, hot && { borderTopWidth: 0 }, { paddingBottom: Math.max(20, bottom) }]}>{foot}</View>
+            <View style={[s.sheetFoot, hot && { borderTopWidth: 0 }, { paddingBottom: Platform.OS === 'android' ? bottom + 12 : Math.max(20, bottom) }]}>{foot}</View>
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
@@ -186,14 +202,14 @@ export function Sheet({ visible, onClose, children, hot }: { visible: boolean; o
 }
 
 /** A moment that takes the whole screen: a level, a rank. `art` takes the figure's place. */
-export function Moment({ visible, label, figure, art, title, children, actions }: { visible: boolean; label: string; figure?: string; art?: ReactNode; title: string; children?: ReactNode; actions: ReactNode }) {
+export function Moment({ visible, label, figure, art, title, children, actions, onBack }: Out & { visible: boolean; label: string; figure?: string; art?: ReactNode; title: string; children?: ReactNode; actions: ReactNode }) {
   const { top, bottom } = useSafeAreaInsets();
   return (
-    <Modal visible={visible} animationType="fade" statusBarTranslucent>
+    <Modal visible={visible} animationType="fade" onRequestClose={onBack} statusBarTranslucent>
       {visible && <StatusBar style="dark" />}
-      <View style={[s.moment, { paddingTop: top + 48, paddingBottom: bottom + 20 }]} accessibilityViewIsModal>
+      <View style={[s.moment, { paddingTop: top + 48, paddingBottom: bottom + 20 }]} accessibilityViewIsModal onAccessibilityEscape={onBack}>
         <Animated.Text style={s.momentLabel} maxFontSizeMultiplier={1.4} entering={FadeIn.delay(120)}>{label.toUpperCase()}</Animated.Text>
-        {art ?? <Animated.Text style={s.momentFigure} maxFontSizeMultiplier={1} entering={ZoomIn.delay(180).springify().damping(11).stiffness(120)}>{figure}</Animated.Text>}
+        {art ?? <Animated.Text style={s.momentFigure} allowFontScaling={false} entering={ZoomIn.delay(180).springify().damping(11).stiffness(120)}>{figure}</Animated.Text>}
         <Animated.View entering={FadeIn.delay(480)} style={{ gap: 12 }}>
           <Text style={[s.sysTitle, { color: C.ember, fontSize: 28, lineHeight: 32 }]} accessibilityRole="header">{title}</Text>
           {children}
@@ -230,7 +246,8 @@ export function TabBar({ names, on, onPick }: { names: string[]; on: number; onP
   useEffect(() => { x.set(withSpring(on, { damping: 22, stiffness: 260 })); }, [on, x]);
   const line = useAnimatedStyle(() => ({ transform: [{ translateX: (x.get() + 0.32) * each }] }));
   return (
-    <View style={[s.tabs, { paddingBottom: bottom }]} accessibilityRole="tablist" onLayout={onLayout}>
+    // "Today, tab, 1 of 3" comes from the bar's role, and each system knows only its own name for it.
+    <View style={[s.tabs, { paddingBottom: bottom }]} accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'} onLayout={onLayout}>
       {w > 0 && <Animated.View style={[s.tabLine, { width: each * 0.36 }, line]} />}
       {names.map((t, i) => (
         <Pressable key={t} style={s.tab} accessibilityRole="tab" accessibilityLabel={t} accessibilityState={{ selected: i === on }} onPress={() => { if (i !== on) feel.pick(); onPick(i); }}>
@@ -249,6 +266,13 @@ export const Head = ({ title, onBack, right }: { title: string; onBack: () => vo
     {right}
   </View>
 );
+
+/** A screen inside the phone's own bars. The library's view of this name missed Android's navigation bar on the screen
+ *  that is drawn under the splash; its hook does not. */
+export function SafeAreaView({ edges, style, ...rest }: ViewProps & { edges?: 'top'[] }) {
+  const { top, bottom } = useSafeAreaInsets(), { padding = 0 } = StyleSheet.flatten(style) as { padding?: number };
+  return <View style={[style, { paddingTop: top + padding, paddingBottom: (edges ? 0 : bottom) + padding }]} {...rest} />;
+}
 
 /** A row that opens something. */
 export const Row = ({ label, detail, onPress, line }: { label: string; detail?: string; onPress: () => void; line?: boolean }) => (
@@ -282,9 +306,11 @@ const s = StyleSheet.create({
   btnText: { fontFamily: F.semi, fontSize: 15, letterSpacing: 1.2, textAlign: 'center' },
   quietText: { fontFamily: F.medium, letterSpacing: 0, textDecorationLine: 'underline' },
   icon: { width: TARGET, height: TARGET, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, alignItems: 'center', justifyContent: 'center' },
-  chip: { alignSelf: 'flex-start', minHeight: 28, paddingHorizontal: 10, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, justifyContent: 'center' },
+  chip: { minHeight: 28, paddingHorizontal: 10, borderRadius: 3, borderWidth: 1.5, borderColor: C.edge, justifyContent: 'center' },
   chipText: { fontFamily: F.semi, fontSize: 13, letterSpacing: 1, color: C.ink },
-  scrim: { flex: 1, backgroundColor: 'rgba(6,11,23,0.82)', justifyContent: 'center', padding: 20 },
+  scrim: { flex: 1, justifyContent: 'center', padding: 20 },
+  // Android may animate it at the size it first guessed, without the bars: it reaches past the bottom edge.
+  dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: -200, backgroundColor: 'rgba(6,11,23,0.82)' },
   sys: { paddingTop: 22, paddingHorizontal: 20, paddingBottom: 20, gap: 12 },
   heat: { position: 'absolute', left: 20, right: 34, top: -1, height: 3 },
   heatLid: { position: 'absolute', right: 0, top: 0, bottom: 0, backgroundColor: C.ink },

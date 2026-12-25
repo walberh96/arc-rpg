@@ -2,8 +2,7 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Btn, Mark, Text, type } from '../components/ui';
+import { Btn, Mark, SafeAreaView, Text, type } from '../components/ui';
 import { useGame } from '../lib/game';
 import { C, F } from '../lib/theme';
 

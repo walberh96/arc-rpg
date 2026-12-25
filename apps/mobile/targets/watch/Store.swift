@@ -2,6 +2,7 @@
 import SwiftUI
 import UserNotifications
 import WatchConnectivity
+import WatchKit
 import WidgetKit
 
 /// What the server paid for one confirmation, as packages/rules/src/game.ts says it.
@@ -48,12 +49,18 @@ enum Answer {
 
   /// Asks the phone for the day, which opens the app there, behind. Without it, what is kept here stands.
   func wake() async {
-    if let answer = await ask([:]) { take(answer) }
+    guard !waking else { return }
+    waking = true
+    if let answer = await ask([:]) { take(answer, asked: true) }
+    waking = false
     await retry()
   }
+  private var waking = false
 
-  private func take(_ message: [String: Any]) {
-    guard let json = message["wrist"] as? String else { return }
+  /// What the phone sent. It comes by two ways, so one that was overtaken is dropped; its answer to this watch is always the last word.
+  private func take(_ message: [String: Any], asked: Bool = false) {
+    guard let json = message["wrist"] as? String, let at = message["at"] as? Double, asked || at >= Kept.read("at") ?? 0 else { return }
+    Kept.write("at", at)
     wrist = try? JSONDecoder().decode(Wrist.self, from: Data(json.utf8)) // an empty one: nobody is signed in on the phone
     Kept.write("wrist", wrist)
     WidgetCenter.shared.reloadAllTimelines()
@@ -104,8 +111,8 @@ enum Answer {
   func confirm(_ q: Quest) async -> Answer {
     pause(q)
     ring(at: nil, q, "", "")
+    change { $0.waiting.insert(q.key) } // kept before it is sent: this app can be closed before there is an answer
     if let answer = await pay(q) { return answer }
-    change { $0.waiting.insert(q.key) }
     leave(q)
     return .waiting
   }
@@ -149,9 +156,11 @@ enum Answer {
     guard let (request, body) = asked(q, within: 6), let (data, _) = try? await URLSession.shared.upload(for: request, from: body) else { return nil }
     return said(q, data)
   }
+  /// Whether this watch can still ask the server by itself. The phone renews the pass each time its app opens.
+  var hasPass: Bool { (wrist?.api.until ?? 0) > Date.now.timeIntervalSince1970 + 5 }
   /// The question for the server, with the pass while it lasts.
   private func asked(_ q: Quest, within: TimeInterval = 60) -> (URLRequest, Data)? {
-    guard let api = wrist?.api, api.until > Date.now.timeIntervalSince1970 + 5,
+    guard let api = wrist?.api, hasPass,
           let body = try? JSONSerialization.data(withJSONObject: ["questId": q.id, "progress": q.goal]) else { return nil }
     var request = URLRequest(url: api.url.appending(path: "functions/v1/confirm-quest"), timeoutInterval: within)
     request.httpMethod = "POST"
@@ -213,16 +222,17 @@ extension Store: WCSessionDelegate {
     let kept = s.receivedApplicationContext
     Task { @MainActor in take(kept); await wake() }
   }
-  nonisolated func sessionReachabilityDidChange(_ s: WCSession) { if s.isReachable { Task { @MainActor in await retry() } } }
+  nonisolated func sessionReachabilityDidChange(_ s: WCSession) { if s.isReachable { Task { @MainActor in await wake() } } }
   nonisolated func session(_ s: WCSession, didReceiveApplicationContext context: [String: Any]) { Task { @MainActor in take(context) } }
   nonisolated func session(_ s: WCSession, didReceiveUserInfo info: [String: Any]) { Task { @MainActor in take(info) } }
 }
 
 extension Store: UNUserNotificationCenterDelegate {
-  /// What ends in front of the person is seen and felt on the quest's own screen.
+  /// What ends in front of the person is seen and felt on the quest's own screen. With the wrist down that screen may not
+  /// be able to tap them, so the notice does, without its banner.
   nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions {
     let key = n.request.content.userInfo["quest"] as? String
-    return await path.last == key ? [] : [.banner, .sound]
+    return await MainActor.run { path.last != key ? [.banner, .sound] : WKApplication.shared().applicationState == .active ? [] : [.sound] }
   }
   nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
     let key = r.notification.request.content.userInfo["quest"] as? String

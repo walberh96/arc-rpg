@@ -4,15 +4,14 @@ import { QUEST_STATS, type Units, formatHeight, isMeasured } from '@arc-rpg/rule
 import Constants from 'expo-constants';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Delete, LinkEmail, useUser } from '../../components/Account';
 import { Chips, Days, Field, GEAR_NAME, HeightField, okHeight, okWeight, Pick, Picks, round2, Stepper, UnitsPick, WeightField } from '../../components/form';
 import { WeightCard } from '../../components/Weight';
-import { Btn, Foot, Panel, Row, Sheet, Text, type } from '../../components/ui';
+import { Btn, Foot, Panel, Row, SafeAreaView, Said, Sheet, Text, type } from '../../components/ui';
 import { feel } from '../../lib/feel';
 import { useGame } from '../../lib/game';
 import { connectHealth, hasHealth, leaveHealth, readsHealth, sendWeights } from '../../lib/health';
-import { canTell, readTell, setTell } from '../../lib/outside';
+import { canTell, onTime, readTell, setTell } from '../../lib/outside';
 import { read, write } from '../../lib/store';
 import { sayError, type Today } from '../../lib/supabase';
 import { C, STAT_NAME } from '../../lib/theme';
@@ -24,6 +23,7 @@ const hourName = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
 const listed = <T extends string>(ids: T[], names: Record<T, string>, none: string) => (ids.length ? ids.map(id => names[id]).join(', ') : none);
 
 export default function BodyScreen() {
+  'use no memo'; // what this phone keeps is read each time it is drawn
   const { today } = useGame();
   const [user, setUser] = useUser();
   // The sheet keeps what it shows while it slides away; each opening starts its form again.
@@ -79,7 +79,7 @@ export default function BodyScreen() {
         </Group>
         <Group title="You">
           <Row label={today.name} detail={`${today.heightCm ? `${formatHeight(today.heightCm, today.units)}, ` : ''}${today.units} units`} onPress={() => open('you')} />
-          <Row line label="Account" detail={linked ? `Linked to ${user!.email}` : 'No email linked'} onPress={() => open('account')} />
+          <Row line label="Account" detail={!user ? 'Not known without signal' : linked ? `Linked to ${user.email}` : 'No email linked'} onPress={() => open('account')} />
           <Row line label="Delete my character" detail="And everything the server keeps about you" onPress={() => open('delete')} />
         </Group>
         <Text style={type.muted}>Arc RPG {Constants.expoConfig?.version}. The workouts are general, not medical advice. If something hurts, stop.</Text>
@@ -105,7 +105,7 @@ function Save({ body, done, disabled, label = 'Save', children }: { body: { acti
   };
   return (
     <Foot>
-      {note ? <Text style={type.alert} accessibilityLiveRegion="polite">{note}</Text> : null}
+      {note ? <Said style={type.alert}>{note}</Said> : null}
       <Btn label={busy ? 'Saving…' : label} kind="primary" block disabled={busy || disabled} onPress={save} />
       {children}
     </Foot>
@@ -144,9 +144,9 @@ function EditLimits({ today, done }: Edit) {
       <Title lead="For an injury or for good. You are not issued a quest that needs it, from tomorrow.">What you can&apos;t do</Title>
       <Picks names={LIMIT_NAME} on={limits} onChange={setLimits} />
       {again.length > 0 && (
-        <Text style={type.muted} accessibilityLiveRegion="polite">
+        <Said style={type.muted}>
           {again.map(stat => STAT_NAME[stat]).join(', ')}: another workout measures {again.length > 1 ? 'them' : 'it'} now. The numbers stay, and the quests start small until you measure again, on Character.
-        </Text>
+        </Said>
       )}
       <Save body={{ action: 'settings', limits }} done={done} />
     </>
@@ -182,6 +182,8 @@ function EditFull({ today, done }: Edit) {
 function EditTell({ today, done }: Edit) {
   const [tell, setMine] = useState(readTell);
   const [refused, setRefused] = useState(false);
+  const [late, setLate] = useState(false);
+  useEffect(() => { onTime().then(on => setLate(!on), () => {}); }, []);
   const save = async () => { const granted = await setTell(tell, today); if (tell.on && !granted) setRefused(true); else { feel.done(); done(); } };
   return (
     <>
@@ -189,9 +191,15 @@ function EditTell({ today, done }: Edit) {
       <Pick one on={tell.on} onPress={() => setMine({ ...tell, on: true })} label="On" sub="The day's quest in the morning, and at 9:00 PM if one is still open" />
       <Pick one on={!tell.on} onPress={() => setMine({ ...tell, on: false })} label="Off" />
       {tell.on && <Stepper a11y="The morning one" value={tell.hour} min={7} max={20} onChange={hour => setMine({ ...tell, hour })} name={hourName} />}
+      {tell.on && late && (
+        <>
+          <Text style={type.muted}>To save battery, Android may hold them back: half a minute for the end of a rest, up to an hour for the evening one. Allow exact alarms and they ring on time.</Text>
+          <Btn label="Ring on time" block onPress={() => onTime(true).then(on => setLate(!on), () => {})} />
+        </>
+      )}
       {refused && (
         <>
-          <Text style={type.alert} accessibilityLiveRegion="polite">The phone doesn&apos;t let Arc RPG send notifications. You can allow them in its settings.</Text>
+          <Said style={type.alert}>The phone doesn&apos;t let Arc RPG send notifications. You can allow them in its settings.</Said>
           <Btn label="Open the settings" block onPress={() => Linking.openSettings()} />
         </>
       )}
@@ -210,18 +218,18 @@ function EditSets({ done }: { done: () => void }) {
   );
 }
 function Health({ done }: { done: () => void }) {
-  const { set } = useGame(), on = readsHealth();
+  const { load } = useGame(), on = readsHealth();
   const [note, setNote] = useState('');
   useEffect(() => {
     sendWeights().then(weighed => {
-      if (weighed) { set(weighed.today); setNote(`${plural(weighed.sent, 'weight')} read from it now.`); }
+      if (weighed) { load(); setNote(`${plural(weighed.sent, 'weight')} read from it now.`); }
     }, e => setNote(sayError(e)));
-  }, [set]);
+  }, [load]);
   return (
     <>
       <Title>{on ? 'Apple Health is connected' : 'Apple Health is not connected'}</Title>
       <Text style={type.body}>Arc RPG reads two things and writes none. Your weight, to follow it here. And the workouts of the day: a run, a walk or a ride you already did is offered when it is that day&apos;s quest. The workouts never leave this phone.</Text>
-      {note ? <Text style={type.body} accessibilityLiveRegion="polite">{note}</Text> : null}
+      {note ? <Said style={type.body}>{note}</Said> : null}
       <Text style={type.muted}>If nothing comes, look at what it may read: in the Health app, your picture, then Apps, then Arc RPG.</Text>
       <Foot>
         <Btn label="Done" kind="primary" block onPress={done} />

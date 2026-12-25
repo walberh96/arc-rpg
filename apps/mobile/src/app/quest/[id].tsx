@@ -8,21 +8,21 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Figure } from '../../components/Figure';
 import { Heat } from '../../components/Heat';
 import { Hold } from '../../components/Hold';
 import { Reward } from '../../components/Reward';
-import { Btn, Foot, IconBtn, Num, Sheet, SysWindow, Text, type } from '../../components/ui';
+import { Btn, Foot, IconBtn, Num, SafeAreaView, Said, say, Sheet, SysWindow, Text, type } from '../../components/ui';
 import { feel } from '../../lib/feel';
 import { heatOf, nextQuest } from '../../lib/day';
-import { readCount, readTimer, writeCount, writeTimer } from '../../lib/counts';
+import { readCount, readTimer, timerRuns, writeCount, writeTimer } from '../../lib/counts';
 import { type Payout, useGame } from '../../lib/game';
 import { minutesInHealth } from '../../lib/health';
 import { showLive, watch } from '../../lib/live';
 import { read } from '../../lib/store';
 import { sayError, type ServerQuest, type Today, wake } from '../../lib/supabase';
 import { C, F, STAT_NAME } from '../../lib/theme';
+import { useBack } from '../../lib/useBack';
 import { aboutQuest, clock, nameOf, REASON } from '../../lib/words';
 
 export default function QuestScreen() {
@@ -73,18 +73,18 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
     activateKeepAwakeAsync('quest').catch(() => {});
     return () => { deactivateKeepAwake('quest').catch(() => {}); };
   }, [since]);
-  // The timer stops by itself at the goal, and the rest at its end. Both are felt.
-  useEffect(() => { if (since !== null && ready) { feel.done(); pause(q.goal); } }, [since, ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (rest !== null && restLeft === 0) { feel.set(); setRest(null); } }, [rest, restLeft]);
+  // The timer stops by itself at the goal, and the rest at its end. Both are felt, and said to who can't see them.
+  useEffect(() => { if (since !== null && ready) { feel.done(); say('The time is in. Confirm it.'); pause(q.goal); } }, [since, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (rest !== null && restLeft === 0) { feel.set(); say('The rest is over.'); setRest(null); } }, [rest, restLeft]);
   useEffect(() => { if (lead > 0) feel.tap(); else if (since !== null && hold) feel.set(); }, [lead]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Outside the app: the timer that runs, or the rest.
+  // Outside the app: the timer that runs, or the rest. One left running for another quest stays there.
   useEffect(() => {
     if (since !== null) showLive({ quest: q, count: n, from: since - n * 60000, until: since + (q.goal - n) * 60000 });
     else if (rest !== null) showLive({ quest: q, count: n, from: Date.now(), until: rest, rest: { set: Math.min(size, q.goal - n) } });
-    else showLive(null);
+    else if (!timerRuns()) showLive(null);
   }, [since, rest]); // eslint-disable-line react-hooks/exhaustive-deps
   // A timer goes on when this screen closes; a rest ends with it.
-  useEffect(() => { watch(q.id); return () => { watch(null); if (readTimer(today.day, q) === null) showLive(null); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { watch(q.id); return () => { watch(null); if (!timerRuns()) showLive(null); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (q.stat === 'sta' && !done) minutesInHealth(q.workout).then(m => setInHealth(Math.floor(m)), () => {}); }, [q, done]); // again when the app comes back and loads the day
   // Confirmed somewhere else, on the watch or before this opened: nothing is left to do here.
   const elsewhere = done && !busy && !payout && !kept;
@@ -102,6 +102,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
     const to = Math.min(q.goal, n + size);
     setUndo([...undo, to - n]); count(to); setNote('');
     writeTimer(today.day, q, null); // a timer left running for another quest ends here
+    say(to >= q.goal ? 'The count is in. Confirm it.' : `${to} of ${q.goal}`);
     if (to >= q.goal) { feel.done(); setRest(null); }
     else { feel.set(); setNow(Date.now()); setRest(Date.now() + (read<number>('rest') ?? 45) * 1000); }
   };
@@ -114,6 +115,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
     if (!done && since !== null) { writeTimer(today.day, q, Math.max(Date.now(), since)); count(shown); }
     router.dismissTo('/today');
   };
+  useBack(close);
   const run = async (what: () => Promise<unknown>) => {
     setBusy(true); setNote('');
     try { await what(); } catch (e) { feel.stop(); setNote(sayError(e)); } finally { setBusy(false); }
@@ -153,7 +155,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
         </View>
 
         <Pressable style={s.middle} disabled={ready || done} onPress={minutes ? toggle : add} accessibilityRole="button"
-          accessibilityLabel={minutes ? (since === null ? 'Start the timer' : 'Pause the timer') : `Add a set of ${size}. ${n} of ${q.goal} done`}>
+          accessibilityLabel={minutes ? `${since !== null ? 'Pause the timer' : n ? 'Go on with the timer' : 'Start the timer'}. ${clock(shown)} of ${goal}` : `Add a set of ${size}. ${n} of ${q.goal} done`}>
           {how && room && !ready && (
             <Animated.View entering={FadeIn} exiting={FadeOut.duration(160)}><Figure figure={how.figure} height={132} paused={minutes && since === null && n > 0} /></Animated.View>
           )}
@@ -163,7 +165,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
           <Text style={[s.of, { color: ink }]}>of {goal}</Text>
           {!minutes && <View style={s.sets}>{Array.from({ length: sets }, (_, i) => <View key={i} style={[s.setBox, hot && { borderColor: C.ember }, (i < filled || ready) && { backgroundColor: ink, borderColor: ink }]} />)}</View>}
           {rest !== null && !ready ? (
-            <Text style={[type.h2, type.num]} accessibilityLiveRegion="polite">Rest {clock(restLeft / 60)}</Text>
+            <Text style={[type.h2, type.num]}>Rest {clock(restLeft / 60)}</Text>
           ) : <Text style={[type.muted, { color: ink2, textAlign: 'center' }]}>{hint}</Text>}
         </Pressable>
 
@@ -185,7 +187,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
             </View>
           ))}
           {inHealth > shown && !ready && <Btn label={`Count the ${formatAmount(inHealth, 'minutes')} in Apple Health`} block onPress={() => { feel.done(); pause(Math.min(q.goal, inHealth)); }} />}
-          {note ? <Text style={[type.alert, { textAlign: 'center', color: ink }]} accessibilityLiveRegion="polite">{note}</Text> : null}
+          {note ? <Said style={[type.alert, { textAlign: 'center', color: ink }]}>{note}</Said> : null}
           <Hold label={busy ? 'Confirming…' : ready ? 'Hold to confirm' : minutes ? `Reach ${goal} to confirm` : `Hold to confirm all ${q.goal}`} hot={hot} disabled={busy || done || (minutes && !ready)} onDone={confirmIt} />
           <Btn kind="quiet" hot={hot} label="I can't do this today" disabled={done} onPress={() => setSheet('swap')} />
         </View>
@@ -196,7 +198,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
         {how && (
           <>
             <Figure figure={how.figure} height={190} />
-            <Text style={type.muted}>Works your {wk?.focus}.</Text>
+            <Text style={type.muted}>Works {wk?.focus.startsWith('the ') ? '' : 'your '}{wk?.focus}.</Text>
             {how.steps.map((step, i) => (
               <View key={i} style={s.step}><Text style={s.stepN}>{i + 1}</Text><Text style={[type.body, { flex: 1 }]}>{step}</Text></View>
             ))}
@@ -228,7 +230,7 @@ function Session({ q, today }: { q: ServerQuest; today: Today }) {
         <Reward payout={payout} heat={heatOf(today.quests)} next={next && nameOf(next.workout)} onNext={() => next && open(next.id)}
           onPoints={() => router.dismissTo('/character')} onClose={() => router.dismissTo('/today')} />
       )}
-      <SysWindow visible={kept} heat={heatOf(today.quests)} title="Saved on this phone"
+      <SysWindow visible={kept} onBack={() => router.dismissTo('/today')} heat={heatOf(today.quests)} title="Saved on this phone"
         actions={<>{next && <Btn small label={`Next: ${nameOf(next.workout)}`} kind="primary" onPress={() => open(next.id)} />}<Btn small label="Today" kind={next ? 'default' : 'primary'} onPress={() => router.dismissTo('/today')} /></>}>
         <Text style={type.body}>There is no signal. The System pays when it is back, and it has to be before midnight.</Text>
       </SysWindow>

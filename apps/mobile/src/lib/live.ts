@@ -3,7 +3,7 @@
 import { formatAmount, type Measured } from '@arc-rpg/rules';
 import * as Notifications from 'expo-notifications';
 import { questLive } from '../widgets';
-import type { Counts } from './day';
+import { type Counts, keyOf } from './day';
 import { LIVE_ID, readTell } from './outside';
 import { read } from './store';
 import type { ServerQuest } from './supabase';
@@ -21,11 +21,15 @@ const ICON: Record<Measured, string> = {
 let mine = questLive?.getInstances()[0];
 const running = read<Counts>('counts')?.since;
 let of = running?.key.split(' ')[0]; // the quest it is about: a tap on it opens that one, so another quest needs another
+let about = running?.key; // the same, with its workout, for what is shown and for what will ring
 let queue: Promise<unknown> = Promise.resolve();
 /** Shows it, or with null takes it away. One change at a time, in the order they were asked for. */
 export function showLive(live: Live | null): void {
+  about = live ? keyOf(live.quest) : undefined;
   queue = queue.then(() => Promise.all([show(live), ring(live)])).catch(() => {});
 }
+/** It goes with its quest: confirmed on the watch, swapped, its day over or its character gone. */
+export function keepLive(open: ServerQuest[]): void { if (about && !open.some(q => keyOf(q) === about)) showLive(null); }
 
 async function show(live: Live | null) {
   if (!questLive) return;
@@ -62,7 +66,7 @@ async function ring(live: Live | null) {
   await Notifications.scheduleNotificationAsync({
     identifier: LIVE_ID,
     content: { title: rest ? `Next set of ${rest.set}` : `${formatAmount(q.goal, q.unit)} in`, body: rest ? `The rest is over. ${name}.` : `${name}: hold to confirm it.`, sound: 'default', data: { url: `/quest/${q.id}` } },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: live.until, channelId: 'quests' },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: live.until, channelId: 'timers' },
   });
 }
 

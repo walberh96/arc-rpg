@@ -2,8 +2,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Btn, Head, Text, type } from '../components/ui';
+import { Btn, Head, SafeAreaView, Text, type } from '../components/ui';
 import { localDay } from '../lib/day';
 import { useGame } from '../lib/game';
 import { type LogEvent, readEvents, sayError } from '../lib/supabase';

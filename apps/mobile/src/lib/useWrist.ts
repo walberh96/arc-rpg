@@ -7,18 +7,18 @@ import { countedAt } from './counts';
 import { type Counts, isDone, keyOf } from './day';
 import type { News, Payout } from './game';
 import { read } from './store';
-import { API_KEY, API_URL, Refused, sayError, type ServerQuest, supabase, type Today } from './supabase';
+import { API_KEY, API_URL, Refused, sayError, type ServerQuest, signedIn, supabase, type Today } from './supabase';
 import { wristOf } from './wrist';
 
 type Confirmed = { confirm: string; progress: number };
 type Counted = { counts?: string };
 
 /** The day for the watch, with the person's pass to the server: the access token, never the one that renews it, because
- *  a session renewed on two devices ends on both. */
+ *  a session renewed on two devices ends on both. Empty when nobody is signed in here. */
 async function packed(today: Today | null): Promise<string> {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!today || !session) return '';
-  return JSON.stringify({ ...wristOf(today, read<number>('rest') ?? 45, countedAt(today.day)), api: { url: API_URL, key: API_KEY, token: session.access_token, until: session.expires_at ?? 0 } });
+  if (!today) return '';
+  const pass = await signedIn().catch(() => null); // without signal it may not be renewed: the day goes, and the pass when there is one
+  return JSON.stringify({ ...wristOf(today, read<number>('rest') ?? 45, countedAt(today.day)), api: { url: API_URL, key: API_KEY, token: pass?.access_token ?? '', until: pass?.expires_at ?? 0 } });
 }
 
 let sent: string | null = null;
@@ -26,15 +26,16 @@ async function send(today: Today | null) {
   const wrist = await packed(today);
   if (wrist === sent) return;
   sent = wrist;
+  const message = { wrist, at: Date.now() }; // they travel by two ways, and the older may arrive last
   try {
-    await updateApplicationContext({ wrist });
+    await updateApplicationContext(message);
     // The face is redrawn at once; without this the watch reads the context when it next opens the app.
-    if (await getIsComplicationEnabled()) transferCurrentComplicationUserInfo({ wrist });
+    if (await getIsComplicationEnabled()) transferCurrentComplicationUserInfo(message);
   } catch { sent = null; } // no watch, or no app on it yet
 }
 
 export function useWrist({ today, load, confirm, count, tell }: {
-  today: Today | null; load: () => Promise<void>;
+  today: Today | null; load: () => Promise<unknown>;
   confirm: (q: ServerQuest, progress: number) => Promise<Payout | null>;
   count: (q: ServerQuest, n: number, when: number) => void;
   /** Something came of it while nobody looked. */
@@ -49,13 +50,13 @@ export function useWrist({ today, load, confirm, count, tell }: {
     return await confirm(q, progress);
   };
   const asked = useEffectEvent(async (m: Partial<Confirmed>, reply: ((answer: Record<string, unknown>) => void) | null) => {
-    if (!m.confirm) { await load(); reply?.({ wrist: await packed(read<Today>('today')) }); return; }
+    if (!m.confirm) { await load(); reply?.({ wrist: await packed(read<Today>('today')), at: Date.now() }); return; }
     try {
       const paid = await pay(m as Confirmed);
       reply?.(paid ? { paid: JSON.stringify(paid.paid satisfies Paid) } : { waiting: true });
     } catch (e) {
       // The watch had it paid by itself, and the answer was lost.
-      if (e instanceof Refused && e.reason === 'already-confirmed') { reply?.({ done: true }); load(); } else reply?.({ refused: sayError(e) });
+      reply?.(e instanceof Refused && e.reason === 'already-confirmed' ? { done: true } : { refused: sayError(e) });
     }
   });
   /** Confirmed on the watch when nothing could be reached. */

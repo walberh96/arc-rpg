@@ -49,10 +49,10 @@ function Frame({ figure, at, height }: { figure: Shape; at: SharedValue<Drawn>; 
         <Rect x={0} y={BOX.floor} width={BOX.w} height={1.5} fill={`url(#${id})`} />
         {/* The glow is two wide strokes under the body: a shadow would be worked out again on every frame. */}
         {GLOW.flatMap(([width, opacity]) => (['body', 'near'] as const).map(part => <Part key={`${part}${width}`} at={at} part={part} stroke={C.t1} width={width} opacity={opacity} />))}
-        <Part at={at} part="far" fill="#16295a" stroke="#7f95c4" />
-        <Part at={at} part="body" fill="#2a57c4" stroke={C.ink} />
+        <Part at={at} part="far" fill={C.figFar} stroke={C.figFarLine} />
+        <Part at={at} part="body" fill={C.fig} stroke={C.ink} />
         <Part at={at} part="band" stroke={C.ink2} width={1.8} />
-        <Part at={at} part="near" fill="#2a57c4" stroke={C.ink} />
+        <Part at={at} part="near" fill={C.fig} stroke={C.ink} />
         <Part at={at} part="held" fill={C.ink2} stroke={C.ink} />
         {(figure.dots ?? []).map(([x, y, r], i) => <Circle key={i} cx={x} cy={BOX.floor - y} r={r} fill="none" stroke={C.ink2} strokeWidth={2} />)}
       </Svg>

@@ -3,8 +3,7 @@ import { QUEST_STATS, addDays, formatAmount, weekday } from '@arc-rpg/rules';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Btn, Head, Icon, IconBtn, Text, type } from '../components/ui';
+import { Btn, Head, Icon, IconBtn, SafeAreaView, Text, type } from '../components/ui';
 import { useGame } from '../lib/game';
 import { type DayRow, type Lifetime, readDays, readLifetime, sayError } from '../lib/supabase';
 import { C, F, STAT_NAME } from '../lib/theme';
@@ -32,7 +31,7 @@ export default function History() {
     readDays(`${month}-01`, lastDay(month)).then(rows => { if (on) { setMonths(m => ({ ...m, [month]: rows })); setNote(''); } }, e => { if (on) setNote(sayError(e)); });
     return () => { on = false; };
   }, [month, have, tries]);
-  useEffect(() => { readLifetime().then(setAll, () => {}); }, [tries]);
+  useEffect(() => { readLifetime().then(setAll, e => setNote(sayError(e))); }, [tries]);
   if (!today) return null;
 
   const c = today.character, rows = months[month] ?? [];
@@ -45,7 +44,7 @@ export default function History() {
       <Head title="History" onBack={() => router.dismissTo('/character')} />
       <ScrollView contentContainerStyle={s.content}>
         <View style={s.tiles}>
-          <Tile n={c.streak} label="day streak" /><Tile n={c.best} label="longest" /><Tile n={(all ?? []).reduce((a, x) => a + x.times, 0)} label="quests done" />
+          <Tile n={c.streak} label="day streak" /><Tile n={c.best} label="longest" /><Tile n={all?.reduce((a, x) => a + x.times, 0)} label="quests done" />
         </View>
 
         <View style={s.month}>
@@ -60,7 +59,7 @@ export default function History() {
             const day = `${month}-${String(i + 1).padStart(2, '0')}`, quests = rows.filter(r => r.day === day);
             const done = quests.filter(q => q.confirmed_at).length, cleared = quests.length > 0 && done === quests.length;
             return (
-              <View key={day} style={s.cell} accessible accessibilityLabel={`${shortDay(day)}: ${cleared ? 'day cleared' : quests.length ? `${done} of ${quests.length} quests` : 'no quests'}`}>
+              <View key={day} style={s.cell} accessible accessibilityLabel={!have ? shortDay(day) : `${shortDay(day)}: ${cleared ? 'day cleared' : quests.length ? `${done} of ${quests.length} quests` : 'no quests'}`}>
                 <View style={[s.day, quests.length > 0 && { borderColor: C.edge }, cleared && s.cleared, day === today.day && s.now]}>
                   <Text style={[s.dayN, !quests.length && { color: C.ink2 }]}>{i + 1}</Text>
                   {cleared ? <Icon name="check" size={14} /> : (
@@ -93,8 +92,9 @@ export default function History() {
   );
 }
 
-const Tile = ({ n, label }: { n: number; label: string }) => (
-  <View style={s.tile} accessible accessibilityLabel={`${n} ${label}`}><Text style={s.tileN}>{fmt(n)}</Text><Text style={type.muted}>{label}</Text></View>
+/** A number, or a dash until it is known. */
+const Tile = ({ n, label }: { n?: number; label: string }) => (
+  <View style={s.tile} accessible accessibilityLabel={`${n ?? 'Unknown'} ${label}`}><Text style={s.tileN}>{n === undefined ? '–' : fmt(n)}</Text><Text style={type.muted}>{label}</Text></View>
 );
 
 const s = StyleSheet.create({

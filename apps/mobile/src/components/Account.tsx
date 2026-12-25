@@ -6,16 +6,19 @@ import { useGame } from '../lib/game';
 import { call, sayAuth, sayError, supabase } from '../lib/supabase';
 import { Field } from './form';
 import { Hold } from './Hold';
-import { Btn, Foot, Text, type } from './ui';
+import { Btn, Foot, Said, Text, type } from './ui';
 
-/** The person signed in on this phone, from the session it keeps. */
-export function useUser(): [User | null, (u: User | null) => void] {
-  const [user, setUser] = useState<User | null>(null);
-  useEffect(() => { supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null)); }, []);
+/** The person signed in on this phone. Undefined while it is not known: without signal, once their pass has run out. */
+export function useUser(): [User | undefined, (u: User) => void] {
+  const [user, setUser] = useState<User>();
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_, session) => { if (session) setUser(session.user); });
+    return () => data.subscription.unsubscribe();
+  }, []);
   return [user, setUser];
 }
 
-export function LinkEmail({ user, onLinked, onClose }: { user: User | null; onLinked: (u: User) => void; onClose: () => void }) {
+export function LinkEmail({ user, onLinked, onClose }: { user: User | undefined; onLinked: (u: User) => void; onClose: () => void }) {
   const { leave } = useGame();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -23,13 +26,21 @@ export function LinkEmail({ user, onLinked, onClose }: { user: User | null; onLi
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const address = email.trim();
+  const out = async () => {
+    setBusy(true); setNote('');
+    try { await leave(); } catch (e) { feel.stop(); setNote(sayError(e)); setBusy(false); }
+  };
 
   if (user?.email)
     return (
       <>
         <Text style={type.h2} accessibilityRole="header">Your character is kept</Text>
         <Text style={type.body}>It is linked to {user.email}. On another phone, choose &quot;I already have one&quot; and open it with a code.</Text>
-        <Foot><Btn label="Done" kind="primary" block onPress={onClose} /><Btn label="Sign out on this phone" kind="quiet" onPress={leave} /></Foot>
+        <Foot>
+          {note ? <Said style={type.alert}>{note}</Said> : null}
+          <Btn label="Done" kind="primary" block onPress={onClose} />
+          <Btn label="Sign out on this phone" kind="quiet" disabled={busy} onPress={out} />
+        </Foot>
       </>
     );
 
@@ -55,7 +66,7 @@ export function LinkEmail({ user, onLinked, onClose }: { user: User | null; onLi
       <Text style={type.body}>{sent ? `Enter the 6-digit code we sent to ${address}.` : 'It opens on this phone only. Link an email, and it opens on any other with a code. The email is used for nothing else.'}</Text>
       {sent ? <Field key="code" label="Code" value={code} onChange={v => { setCode(v); if (v.length === 6) confirm(v); }} kind="code" autoFocus /> : <Field key="email" label="Email" value={email} onChange={setEmail} placeholder="you@example.com" kind="email" />}
       <Foot>
-        {note ? <Text style={type.alert} accessibilityLiveRegion="polite">{note}</Text> : null}
+        {note ? <Said style={type.alert}>{note}</Said> : null}
         {sent
           ? <Btn label="Confirm" kind="primary" block disabled={busy || code.length !== 6} onPress={() => confirm(code)} />
           : <Btn label="Link this email" kind="primary" block disabled={busy || !/^\S+@\S+\.\S+$/.test(address)} onPress={link} />}
@@ -73,14 +84,14 @@ export function Delete({ name, onClose }: { name: string; onClose: () => void })
   const [note, setNote] = useState('');
   const erase = async () => {
     setBusy(true); setNote('');
-    try { await call('delete-account'); await leave(); } catch (e) { feel.stop(); setNote(sayError(e)); setBusy(false); }
+    try { await call('delete-account'); await leave(true); } catch (e) { feel.stop(); setNote(sayError(e)); setBusy(false); }
   };
   return (
     <>
       <Text style={type.h2} accessibilityRole="header">Delete {name}?</Text>
       <Text style={type.body}>The character, its stats, every quest, the log, your weight and the account are erased from the server. It can&apos;t be undone.</Text>
       <Foot>
-        {note ? <Text style={type.alert} accessibilityLiveRegion="polite">{note}</Text> : null}
+        {note ? <Said style={type.alert}>{note}</Said> : null}
         <Hold label={busy ? 'Deleting…' : 'Hold to delete everything'} disabled={busy} onDone={erase} cold />
         <Btn label="Keep my character" kind="quiet" onPress={onClose} />
       </Foot>

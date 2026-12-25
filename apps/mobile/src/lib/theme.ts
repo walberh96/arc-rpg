@@ -11,6 +11,8 @@ export const C = {
   line: 'rgba(237,243,255,0.14)',
   ink: '#edf3ff',
   ink2: '#aabbd9',
+  /** The moving figure: the body and its near side, and the side farther away. */
+  fig: '#2a57c4', figFar: '#16295a', figFarLine: '#7f95c4',
   t1: '#3f7bff',
   t5: '#ffb02e',
   t6: '#fff1b8',

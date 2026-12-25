@@ -1,11 +1,11 @@
 // Form parts shared by creating the character, signing in and the Body tab.
 import { type Gear, type Limit, type Units, cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@arc-rpg/rules';
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { type ComponentRef, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { feel } from '../lib/feel';
 import { C, F } from '../lib/theme';
 import { DAY_NAME } from '../lib/words';
-import { Btn, Icon, Text, type } from './ui';
+import { Btn, Icon, say, Text, type } from './ui';
 
 const KEYS = {
   text: { keyboardType: 'default', autoCapitalize: 'words' },
@@ -14,16 +14,19 @@ const KEYS = {
   // It submits itself with its sixth digit, so it does without the "Done" bar iOS puts over a number pad.
   code: { keyboardType: 'number-pad', autoComplete: 'one-time-code', textContentType: 'oneTimeCode', maxLength: 6 },
 } as const;
+/** Android draws the cursor and what is selected in a teal of its own. */
+export const CARET = Platform.select({ android: { cursorColor: C.ink, selectionColor: C.edge } });
 
 export function Field({ label, value, onChange, kind = 'text', ...rest }: {
   label: string; value: string; onChange: (v: string) => void; kind?: keyof typeof KEYS; placeholder?: string; maxLength?: number; autoFocus?: boolean; onSubmit?: () => void;
 }) {
   const [on, setOn] = useState(false);
-  const { onSubmit, ...input } = rest;
+  const { onSubmit, ...input } = rest, field = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={{ flex: 1, gap: 6 }}>
-      <Text style={s.fieldLabel}>{label}</Text>
-      <TextInput {...KEYS[kind]} {...input} maxFontSizeMultiplier={1.6} style={[s.input, on && { borderColor: C.ink }]} value={value} onChangeText={onChange} placeholderTextColor={C.edge} autoCorrect={false}
+      {/* It is a label as on a page: a tap goes to its field, and a screen reader reads it there. */}
+      <Text style={s.fieldLabel} accessible={false} importantForAccessibility="no" onPress={() => field.current?.focus()}>{label}</Text>
+      <TextInput ref={field} {...KEYS[kind]} {...CARET} {...input} maxFontSizeMultiplier={1.6} style={[s.input, on && { borderColor: C.ink }]} value={value} onChangeText={onChange} placeholderTextColor={C.edge} autoCorrect={false}
         onFocus={() => setOn(true)} onBlur={() => setOn(false)} onSubmitEditing={onSubmit} returnKeyType={onSubmit ? 'go' : kind === 'code' ? 'default' : 'done'} accessibilityLabel={label} keyboardAppearance="dark" />
     </View>
   );
@@ -117,9 +120,9 @@ export function Chips<T extends string | number>({ all, on, onPick, name, sub, a
 /** A value moved one step at a time between two ends. */
 export const Stepper = ({ value, min, max, onChange, name, a11y }: { value: number; min: number; max: number; onChange: (n: number) => void; name: (n: number) => string; a11y: string }) => (
   <View style={s.stepper}>
-    <Btn label="−" a11y={`${a11y}: earlier`} disabled={value <= min} onPress={() => { feel.pick(); onChange(value - 1); }} />
-    <Text style={[type.h2, type.num]} accessibilityLiveRegion="polite">{name(value)}</Text>
-    <Btn label="+" a11y={`${a11y}: later`} disabled={value >= max} onPress={() => { feel.pick(); onChange(value + 1); }} />
+    <Btn label="−" a11y={`${a11y}: earlier`} disabled={value <= min} onPress={() => { feel.pick(); onChange(value - 1); say(name(value - 1)); }} />
+    <Text style={[type.h2, type.num]}>{name(value)}</Text>
+    <Btn label="+" a11y={`${a11y}: later`} disabled={value >= max} onPress={() => { feel.pick(); onChange(value + 1); say(name(value + 1)); }} />
   </View>
 );
 

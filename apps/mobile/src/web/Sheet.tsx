@@ -25,6 +25,7 @@ export function Sheet({ userId, email }: { userId: string; email: string }) {
         <span className="muted who-is">{email}</span>
         <button className="btn quiet" onClick={signOut}>Sign out</button>
       </header>
+      {sheet && state === 'failed' && <p className="alert" role="status">This may be out of date. {note} <button className="btn quiet" onClick={load}>Try again</button></p>}
       {sheet ? <Page {...sheet} /> : (
         <main className="empty">
           {state === 'loading' ? <p className="lead" role="status">Opening your character…</p>

@@ -10,7 +10,7 @@ import { C, F, RANK_NAME, STAT_NAME } from '../lib/theme';
 import { resultText, taskText } from '../lib/words';
 import { LiveTest } from './LiveTest';
 import { RankMoment } from './Reward';
-import { Btn, Chip, Foot, Icon, Panel, Sheet, Text, type } from './ui';
+import { Btn, Chip, Foot, Icon, Panel, Said, Sheet, Text, type } from './ui';
 
 export function Exam({ today }: { today: Today }) {
   const { act } = useGame();
@@ -25,16 +25,17 @@ export function Exam({ today }: { today: Today }) {
     setBusy(true); setNote('');
     try {
       const next = await act(body);
+      setAsking(false); setTaking(null);
       if (next.character.rank !== c.rank) { feel.done(); setRanked(next.character.rank); }
     } catch (e) { feel.stop(); setNote(sayError(e)); }
-    finally { setBusy(false); setAsking(false); setTaking(null); }
+    finally { setBusy(false); }
   };
 
   const task = taking === null ? null : exam?.tasks[taking] ?? null;
   return (
     <>
       {exam?.state === 'open' && (
-        <Pressable onPress={() => setAsking(true)} accessibilityRole="button" accessibilityLabel={`Rank ${exam.rank} exam. Your stats clear the bar.`}>
+        <Pressable onPress={() => { setNote(''); setAsking(true); }} accessibilityRole="button" accessibilityLabel={`Rank ${exam.rank} exam. Your stats clear the bar.`}>
           <Panel style={s.card} border={C.ink} fill={C.void}>
             <Letter rank={exam.rank} />
             <View style={{ flex: 1, gap: 2 }}>
@@ -70,13 +71,12 @@ export function Exam({ today }: { today: Today }) {
               </View>
               {t.done
                 ? <View style={s.done}><Icon name="check" size={20} /><Text style={type.h3}>Done</Text></View>
-                : <Btn label="Take it" a11y={`Take it: ${taskText(t, today.units)}`} kind="primary" small disabled={busy} onPress={() => setTaking(i)} />}
+                : <Btn label="Take it" a11y={`Take it: ${taskText(t, today.units)}`} kind="primary" small disabled={busy} onPress={() => { setNote(''); setTaking(i); }} />}
             </Panel>
           ))}
           <Text style={type.muted}>Fall short on a task and you record what you managed. The exam ends, and you can try again in {EXAM_RETRY_DAYS} days.</Text>
         </View>
       )}
-      {note ? <Text style={type.alert}>{note}</Text> : null}
 
       <Sheet visible={asking && exam?.state === 'open'} onClose={() => setAsking(false)}>
         {exam && (
@@ -87,11 +87,15 @@ export function Exam({ today }: { today: Today }) {
               <View key={`${t.stat} ${t.workout}`} style={s.line}><Text style={[type.body, { flex: 1 }]}>{taskText(t, today.units)}</Text><Text style={type.muted}>{STAT_NAME[t.stat]}</Text></View>
             ))}
             <Text style={type.muted}>Your daily quests pay as usual. Fall short on one task and you can try again in {EXAM_RETRY_DAYS} days.</Text>
-            <Foot><Btn label="Start the exam" kind="primary" block disabled={busy} onPress={() => run({ action: 'exam-start' })} /><Btn kind="quiet" label="Not today" onPress={() => setAsking(false)} /></Foot>
+            <Foot>
+              {note ? <Said style={type.alert}>{note}</Said> : null}
+              <Btn label="Start the exam" kind="primary" block disabled={busy} onPress={() => run({ action: 'exam-start' })} />
+              <Btn kind="quiet" label="Not today" onPress={() => setAsking(false)} />
+            </Foot>
           </>
         )}
       </Sheet>
-      <LiveTest trial={task} units={today.units} title={`Rank ${exam?.rank} exam`} busy={busy} onClose={() => setTaking(null)}
+      <LiveTest trial={task} units={today.units} title={`Rank ${exam?.rank} exam`} busy={busy} note={note} onClose={() => setTaking(null)}
         onDone={n => run({ action: 'exam-task', index: taking, got: n })}
         footer={n => task && <Text style={[type.lead, { textAlign: 'center' }]}>{n >= task.target ? 'That is the bar. The task is done.' : `Short of ${resultText(task.target, task.unit, today.units)}. Saving it ends the exam.`}</Text>} />
       <RankMoment rank={ranked} title={ranked ? RANK_NAME[ranked as keyof typeof RANK_NAME] : ''} onClose={() => setRanked(null)} onPoints={() => { setRanked(null); router.navigate('/character'); }} />

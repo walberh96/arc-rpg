@@ -1,19 +1,20 @@
 // Creating the character: six steps, the tests done with the phone as the judge, and then the System shows who came out.
 import { type Gear, type Limit, type Measured, QUEST_STATS, TIERS, type Tier, type Units, benchmark, onScale } from '@arc-rpg/rules';
 import { router } from 'expo-router';
-import { type ReactNode, useEffect, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chips, Days, Field, GEAR_NAME, HeightField, okHeight, okWeight, Pick, Picks, round2, UnitsPick, WeightField } from '../components/form';
 import { LiveTest, type Trial } from '../components/LiveTest';
 import { Scan } from '../components/Scan';
-import { Btn, IconBtn, Panel, Text, type } from '../components/ui';
+import { Btn, IconBtn, Panel, SafeAreaView, Said, Text, type } from '../components/ui';
+import { whereabouts } from '../lib/day';
 import { feel } from '../lib/feel';
 import { useGame } from '../lib/game';
 import { readTell, setTell } from '../lib/outside';
-import { call, sayAuth, sayError, supabase, type Today } from '../lib/supabase';
+import { call, Refused, sayAuth, sayError, signedIn, supabase, type Today } from '../lib/supabase';
 import { C, RANK_NAME, STAT_NAME } from '../lib/theme';
+import { useBack } from '../lib/useBack';
 import { LIMIT_NAME, nameOf } from '../lib/words';
 
 const HOW_MEASURED: Record<Measured, string> = { str: 'in one go', cor: 'in one go', agi: 'in one minute', sta: 'without stopping' };
@@ -23,7 +24,7 @@ const STEPS = 6;
 const homeUnits = (): Units => (/-(US|LR|MM)\b/.test(Intl.DateTimeFormat().resolvedOptions().locale) ? 'imperial' : 'metric');
 
 export default function Create() {
-  const { set } = useGame();
+  const { set, load } = useGame();
   const [[step, forward], setAt] = useState<[number, boolean]>([1, true]);
   const [name, setName] = useState('');
   const [units, setUnits] = useState(homeUnits);
@@ -42,10 +43,7 @@ export default function Create() {
 
   const go = (to: number) => { setNote(''); setAt([to, to > step]); };
   const back = () => (step === 1 ? router.dismissTo('/') : go(step - 1));
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { back(); return true; });
-    return () => sub.remove();
-  });
+  useBack(back);
 
   // A test counts for the workout it was done with: a limit picked afterwards may ask for another one.
   const standard = (stat: Measured) => benchmark(stat, { limits, gear });
@@ -56,19 +54,22 @@ export default function Create() {
     setBusy(true); setNote('');
     try {
       // The account is made here, with the character: opening the app to look leaves nothing on the server.
-      if (!(await supabase.auth.getSession()).data.session) {
+      if (!(await signedIn())) {
         const { error } = await supabase.auth.signInAnonymously();
         if (error) return setNote(sayAuth(error));
       }
       const test = Object.fromEntries(QUEST_STATS.flatMap(stat => (measured(stat) === undefined ? [] : [[stat, measured(stat)]])));
       const today = await call<Today>('create-character', {
-        name: name.trim(), units, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, heightCm: round2(heightCm), weightKg: round2(weightKg),
+        name: name.trim(), units, ...whereabouts(), heightCm: round2(heightCm), weightKg: round2(weightKg),
         limits, gear, restDays, tier, test: { ...test, res: trained },
       });
       feel.done();
       setMade(today);
-    } catch (e) { feel.stop(); setNote(sayError(e)); }
-    finally { setBusy(false); }
+    } catch (e) {
+      // It was made and the answer got lost on the way: this phone opens it.
+      if (e instanceof Refused && e.reason === 'character-exists' && (await load()) === 'ready') return;
+      feel.stop(); setNote(sayError(e));
+    } finally { setBusy(false); }
   };
 
   if (made) return <Made today={made} onGo={() => set(made)} />;
@@ -159,7 +160,7 @@ export default function Create() {
             <Text style={type.h1} accessibilityRole="header">{at.title}</Text>
             {at.lead && <Text style={type.lead}>{at.lead}</Text>}
             <View style={{ gap: 10 }}>{at.body}</View>
-            {note ? <Text style={type.alert} accessibilityLiveRegion="polite">{note}</Text> : null}
+            {note ? <Said style={type.alert}>{note}</Said> : null}
           </ScrollView>
         </Animated.View>
         <View style={s.foot}>
