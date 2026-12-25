@@ -29,6 +29,9 @@
   --thermal:linear-gradient(90deg,var(--t1),var(--t2) 25%,var(--t3) 50%,var(--t4) 72%,var(--t5) 90%,var(--t6));
   --hot-face:linear-gradient(180deg,#ffd45e,#ff9a2e 50%,var(--t4));
 
+  /* The moving figure: the body and its near side, and the side farther away */
+  --fig:#2a57c4; --fig-far:#16295a; --fig-far-line:#7f95c4;
+
   /* Type */
   --display:'Chakra Petch','Arial Narrow','Avenir Next Condensed',sans-serif;   /* numbers and short titles, weight 700 */
   --body:'Instrument Sans','Avenir Next','Segoe UI',system-ui,sans-serif;
@@ -156,6 +159,14 @@ button.quest:hover{--bc:var(--ink)}
 .call.l{left:0;text-align:left}
 .call.r{right:0;text-align:right}
 
+/* ---------- moving figure: how a workout is done, in the body scan's lines ----------
+   In the app it goes between its poses; with reduced motion it stands in the first and the last. */
+.mover{display:block}
+.mover path{fill:var(--fig);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+.mover .far{fill:var(--fig-far);stroke:var(--fig-far-line)}
+.mover .floor{stroke:var(--edge);stroke-width:1.5}
+.mover.glow{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--t1) 70%,transparent))}
+
 /* ---------- pick: one choice in a list ---------- */
 .pick{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r);border:1.5px solid var(--edge);background:transparent;color:var(--ink);font:500 var(--fs-body)/1.3 var(--body);text-align:left}
 .pick::before{content:'';flex:none;width:22px;height:22px;border-radius:2px;border:1.5px solid var(--edge)}
@@ -168,6 +179,19 @@ button.quest:hover{--bc:var(--ink)}
 .field input{width:100%;min-width:0;height:56px;padding:0 var(--s4);border-radius:var(--r);border:1.5px solid var(--edge);background:var(--void);font:400 18px var(--body);-moz-appearance:textfield;appearance:textfield}
 .field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .field input:focus{border-color:var(--ink);outline:0}
+
+/* ---------- row: a setting or a way in, with what it says now ---------- */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 var(--fs-body)/1.4 var(--body);text-align:left}
+.row:first-child{border-top:0}
+.row small{display:block;margin-top:2px;font:400 var(--fs-support)/1.35 var(--body);color:var(--ink-2)}
+
+/* ---------- sheet: from the bottom of the screen ----------
+   What it asks for stays in view under what scrolls. */
+.sheet{display:flex;flex-direction:column;overflow:hidden;border-radius:6px 6px 0 0;background:var(--raise);color:var(--ink)}
+.sheet .grab{flex:none;width:40px;height:4px;margin:12px auto 18px;border-radius:2px;background:var(--edge)}
+.sheet .sheet-body{display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:0 20px 16px}
+.sheet .sheet-foot{flex:none;display:flex;flex-direction:column;gap:10px;padding:14px 20px 20px;border-top:1px solid var(--line)}
+.sheet h2{font:600 var(--fs-title)/1.3 var(--body);text-wrap:balance}
 
 /* ---------- tabs ---------- */
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--surface)}

@@ -1,0 +1,61 @@
+# The README's pictures of the app, taken as the demo character plays its day: it signs in with a code, does its first
+# quest and passes the rank D exam. make.sh runs it, after `pnpm demo`. Not on a Sunday, the demo's rest day.
+appId: com.walberh96.arcrpg
+name: Pictures
+---
+- runFlow: ../../.maestro/parts/open.yaml
+- tapOn: I already have one
+- tapOn: Email
+- inputText: demo@example.test
+- tapOn: Send the code
+- extendedWaitUntil: { visible: Enter the 6-digit code.*, timeout: 15000 }
+- runScript: code.js
+- inputText: ${output.code}
+- extendedWaitUntil: { visible: Today's quest, timeout: 20000 }
+
+# A quest: how it is done, half counted with its rest, the count in, and what it paid.
+- tapOn: '.*Strength.*0 of \d+'
+- tapOn: How
+- extendedWaitUntil: { visible: Got it, timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: how
+- tapOn: Got it
+- repeat: { times: 3, commands: [{ tapOn: Add a set of .* }] }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: quest
+- repeat: { while: { notVisible: Hold to confirm }, commands: [{ tapOn: Add a set of .* }] } # until then it says "all 40"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: ready
+- longPressOn: Hold to confirm
+- extendedWaitUntil: { visible: .* confirmed, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: reward
+- tapOn: Today
+- scrollUntilVisible: { element: '26-day streak', direction: UP } # typed keys leave Android's focus on the quest
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: today
+- tapOn: Character
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: character
+
+# Exam day: four tasks, each taken as if it was done, and the rank.
+- tapOn: Today
+- tapOn: Rank D exam.*
+- tapOn: Start the exam
+- extendedWaitUntil: { visible: '30 push-ups in one go', timeout: 15000 }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { text: 'Take it.*', index: 0 }
+      - tapOn: I already did it
+      - tapOn: Save
+      - waitForAnimationToEnd: { timeout: 3000 }
+- scrollUntilVisible: { element: Ends at midnight, direction: UP }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: exam
+- tapOn: 'Take it.*'
+- tapOn: I already did it
+- tapOn: Save
+- extendedWaitUntil: { visible: Every task confirmed in one day.*, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 3500 }
+- takeScreenshot: rank

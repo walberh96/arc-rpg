@@ -118,7 +118,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .scrim.center{justify-content:center;padding:20px}
 .sheet{max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:var(--s3) 20px 26px;border-radius:0;border-top:1.5px solid var(--edge);background:var(--surface)}
 .sheet.on-hot{border-top:0;background:var(--hot-face);color:var(--ember)}
-.grab{align-self:center;flex:none;width:44px;height:5px;border-radius:3px;background:var(--edge)}
+.sheet .grab{align-self:center;flex:none;width:44px;height:5px;margin:0;border-radius:3px;background:var(--edge)}
 .on-hot .grab{background:var(--ember)}
 .sheet h2{font:700 24px/1.15 var(--display);text-wrap:balance}
 .how{display:flex;flex-direction:column;gap:var(--s3)}
@@ -224,7 +224,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 
 <div class="shell">
   <nav class="side left" id="left" aria-label="Scenes">
-    <div class="brand"><b class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="30" height="30" aria-hidden="true"><defs><linearGradient id="arcg0" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg0)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></b><span>Phone mockup, 17 Dec 2026. Tap through it, or jump to a scene.</span></div>
+    <div class="brand"><b class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="30" height="30" aria-hidden="true"><defs><linearGradient id="arcg0" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg0)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></b><span>The design the app was built from, 17 Dec 2026. Where the two differ, the app is right. Tap through it, or jump to a scene.</span></div>
     <div id="groups" class="stack" style="gap:var(--s5)"></div>
   </nav>
   <main class="stage" id="stage">

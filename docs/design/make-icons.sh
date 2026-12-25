@@ -12,7 +12,7 @@ icon() {
   local stroke=${5:-url(#r)} side=$(( $2 * $3 ))
   # The arc's own box is 53 wide, stroke included, centred on 44, 49 of its 88 grid.
   cat > "$tmp/icon.html" <<HTML
-<!doctype html><style>html,body{margin:0;width:$2px;height:$2px;${4:+background:$4}}svg{position:absolute;left:50%;top:50%;width:${side}px;height:${side}px;transform:translate(-50%,-50%);${6:-}}</style>
+<!doctype html><style>html,body{position:relative;margin:0;width:$2px;height:$2px;${4:+background:$4}}svg{position:absolute;left:50%;top:50%;width:${side}px;height:${side}px;transform:translate(-50%,-50%);${6:-}}</style>
 <svg viewBox="17 22 54 54" fill="none"><defs>$ramp</defs><path d="M22 50A22 22 0 1 1 46 71" stroke="$stroke" stroke-width="9" stroke-linecap="round"/></svg>
 HTML
   "$chrome" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$tmp/profile" --default-background-color=00000000 \
@@ -25,6 +25,7 @@ icon icon-tinted.png 1024 0.58 '#000' '#fff'
 icon splash-icon.png 512 0.9
 icon android-icon-foreground.png 1024 0.4
 icon android-icon-monochrome.png 1024 0.4 '' '#fff'
+icon notification-icon.png 96 0.9 '' '#fff'    # Android draws it as a silhouette
 icon favicon.png 64 0.9
 rm -f "$out/android-icon-background.png"    # a flat colour in app.json
 ls -1 "$out"

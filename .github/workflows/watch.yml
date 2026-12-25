@@ -1,0 +1,17 @@
+# The watch's Swift must compile. It needs a Mac, and GitHub does not always have one free, so it runs only when that code changes.
+name: Watch
+on:
+  push:
+    branches: [main]
+    paths: [apps/mobile/targets/**, package.json, .github/workflows/watch.yml]
+  pull_request:
+    paths: [apps/mobile/targets/**, package.json, .github/workflows/watch.yml]
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm run typecheck:watch # no package is needed for it

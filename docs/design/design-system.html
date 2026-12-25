@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arc RPG design system</title>
-<meta name="claude:search" content="The design system of Arc RPG, a fitness app that plays like a role-playing game. It shows the dark blue colour tokens with a thermal ramp from blue to gold, the angular display type, the cut-corner panels, and the base components: buttons, chips, bars, the heat ring, the arc mark, the quest card, the System window, the stat row and the body scan figure. A dark reference page to read, also known as a style guide or component library.">
+<meta name="claude:search" content="The design system of Arc RPG, a fitness app that plays like a role-playing game. It shows the dark blue colour tokens with a thermal ramp from blue to gold, the angular display type, the cut-corner panels, and the base components: buttons, chips, bars, the heat ring, the arc mark, the quest card, the System window, the sheet, the stat row, the body scan and the moving figure. A dark reference page to read, also known as a style guide or component library.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
@@ -55,7 +55,7 @@ h3.k{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transfo
 <header>
   <span class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="44" height="44" aria-hidden="true"><defs><linearGradient id="arcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></span>
   <h1 class="sr">Arc RPG design system</h1>
-  <p>The tokens and the base components of the app, as they are in <code>arc-rpg.css</code>. The phone mockup is built only from these.</p>
+  <p>The tokens and the base components, as they are in <code>arc-rpg.css</code>. The phone app follows them, and the web page is built from the file itself.</p>
 </header>
 
 <section aria-labelledby="h-rules">
@@ -77,6 +77,8 @@ h3.k{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transfo
     <div class="sw"><i style="background:var(--raise)"></i><b>raise</b>#13203c. Panels.</div>
     <div class="sw"><i style="background:var(--raise-2)"></i><b>raise-2</b>#1c2d52. Selected, pressed.</div>
     <div class="sw"><i style="background:var(--edge)"></i><b>edge</b>#4f6fae. Borders of panels, controls and tracks, 3.7:1.</div>
+    <div class="sw"><i style="background:var(--fig)"></i><b>fig</b>#2a57c4. The moving figure.</div>
+    <div class="sw"><i style="background:var(--fig-far)"></i><b>fig-far</b>#16295a. Its far side, lined in #7f95c4.</div>
   </div>
   <h3 class="k">Ink</h3>
   <div class="tok">
@@ -238,6 +240,34 @@ h3.k{font:600 var(--fs-support)/1.2 var(--body);letter-spacing:.1em;text-transfo
         <label class="field" for="dsName"><span>Name</span><input id="dsName" type="text" value="Kestrel" autocomplete="off"></label>
       </div>
       <p>Rows of 56px. A chosen row changes its border, its fill and its box, never only its colour.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="k">Moving figure</h3>
+      <div class="stage row" style="justify-content:space-around">
+        <svg class="mover glow" viewBox="0 0 160 122" width="128" aria-hidden="true"><path class="floor" d="M12 114H148"/><path class="far" d="M48.4 32.7L39 43.9L43.2 47.7L53.7 37.6ZM39.1 48.9L51.2 58.9L53.8 56.1L43.1 44.7ZM51 60L55 60L55 56L51 56ZM45.8 63.6L46.4 86.2L53.6 86.5L56.2 64ZM46.1 87.5L45.9 110.1L50.3 110.5L53.7 88.1ZM46.8 113.6L57.2 112.8L57.2 109.2L46.8 108.4Z"/><path d="M46.5 66.4L54.9 66.6L55.7 57.6L46.1 57.4ZM46.3 56.2L55.5 56.4L55.9 48.2L47.1 48ZM46.9 46.6L56.1 46.8L58.4 39.2L56.5 33.8L51.5 32.3L46.1 34.4L45.4 41ZM54.3 35.2L53.9 25.6L49.5 25.6L48.7 35.1ZM50.1 29.1L54.6 28.2L56.9 25.2L57.3 22.2L56.8 19.2L57.6 17.7L56.2 15.7L53.5 13.5L51.8 15.5L48.3 13L48.2 16.4L44.4 16L46.2 19.6L43.7 21.4L46.7 23.4L47.2 26.4Z"/><path d="M48.4 32.7L39 43.9L43.2 47.7L53.7 37.6ZM39.1 48.9L51.2 58.9L53.8 56.1L43.1 44.7ZM51 60L55 60L55 56L51 56ZM45.9 64.2L49.3 86.6L56.5 86L56.2 63.4ZM49.1 87.6L49.8 110.2L54.2 110.4L56.7 87.9ZM50.8 113.6L61.2 112.8L61.2 109.2L50.8 108.4Z"/></svg>
+        <svg class="mover glow" viewBox="0 0 160 122" width="128" aria-hidden="true"><path class="floor" d="M12 114H148"/><path class="far" d="M78.4 54.5L68.9 65.6L72.9 69.5L83.6 59.5ZM68.9 70.6L80.7 80.9L83.3 78.2L72.9 66.5ZM80.5 82L84.5 82L84.5 78L80.5 78ZM74.8 84.7L71.9 107.1L78.9 108.6L85 86.7ZM75.1 104.7L52.5 102.9L51.9 107.3L74 112.2ZM48.6 105.3L54.5 113.9L57.7 112.1L53.2 102.7Z"/><path d="M75.4 88.2L83.8 88.6L84.9 79.6L75.3 79.1ZM75.6 77.9L84.8 78.4L85.4 70.2L76.6 69.8ZM76.5 68.4L85.7 68.9L88.2 61.4L86.5 55.9L81.6 54.2L76.1 56.1L75.2 62.7ZM84.3 57.2L84.2 47.7L79.8 47.4L78.7 56.9ZM80.3 51L84.8 50.2L87.2 47.3L87.7 44.3L87.3 41.3L88.2 39.9L86.9 37.8L84.2 35.6L82.5 37.5L79 34.9L78.8 38.3L75.1 37.7L76.7 41.4L74.2 43L77.1 45.2L77.5 48.2Z"/><path d="M78.4 54.5L68.9 65.6L72.9 69.5L83.6 59.5ZM68.9 70.6L80.7 80.9L83.3 78.2L72.9 66.5ZM80.5 82L84.5 82L84.5 78L80.5 78ZM80.3 90.2L102.9 90.5L103.5 83.4L81.1 79.9ZM100.1 87.7L101.8 110.3L106.2 110.3L107.7 87.7ZM102.8 113.6L113.2 112.8L113.2 109.2L102.8 108.4Z"/></svg>
+      </div>
+      <p>How a workout is done, in the body scan's lines. In the app it goes from one pose to the other; with reduced motion it stands in both. Every one of the workouts has its own.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="k">Sheet</h3>
+      <div class="stage" style="padding:0;background:var(--void)">
+        <div class="sheet" style="margin-top:28px"><span class="grab"></span><div class="sheet-body"><h2>Take a full rest?</h2><p>For an injury or an illness. No quests are issued and your streak holds until you end it.</p></div><div class="sheet-foot"><button type="button" class="btn primary block">Start the full rest</button><button type="button" class="btn quiet">Not now</button></div></div>
+      </div>
+      <p>It comes from the bottom, and a pull or a tap outside closes it. What it asks for stays in view under what scrolls, on a small phone and with large text too.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="k">Row</h3>
+      <div class="stage">
+        <div>
+          <button type="button" class="row"><span>Rest days<small>Wednesday and Sunday</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="row"><span>Notifications<small>7:00 AM, and 9:00 PM if a quest is open</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <p>A setting, or a way in. Under its name, what it says now, so most of the time it does not have to be opened.</p>
     </div>
 
     <div class="demo">

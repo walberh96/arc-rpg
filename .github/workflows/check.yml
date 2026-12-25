@@ -1,4 +1,5 @@
-# What a change must pass: the rules, the phone's and the web page's code, the watch's, and the server played end to end.
+# What a change must pass: the rules, the phone's and the web page's code, and the server played end to end. The watch's
+# code has its own, watch.yml.
 name: Check
 on:
   push:
@@ -23,7 +24,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm export:web
-        env: { EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321, EXPO_PUBLIC_SUPABASE_ANON_KEY: not-a-key }
+        env: { EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321, EXPO_PUBLIC_SUPABASE_KEY: not-a-key }
 
   server:
     runs-on: ubuntu-latest
@@ -38,9 +39,3 @@ jobs:
       - run: pnpm typecheck:server
       - run: pnpm db:start
       - run: pnpm test:server
-
-  watch:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: npm run typecheck:watch # no package is needed for it
