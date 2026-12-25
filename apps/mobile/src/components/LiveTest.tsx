@@ -22,7 +22,7 @@ const ASK = {
 export type Trial = Pick<ExamTask, 'stat' | 'workout' | 'unit'> & { target?: number };
 
 /** A number set with a finger: typed on the figure itself, or moved by one and by ten. */
-export function Count({ value, onChange, max, label }: { value: number; onChange: (n: number) => void; max: number; label: string }) {
+function Count({ value, onChange, max, label }: { value: number; onChange: (n: number) => void; max: number; label: string }) {
   const to = (n: number) => { feel.pick(); onChange(Math.max(0, Math.min(max, n))); };
   return (
     <View style={s.count}>

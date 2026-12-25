@@ -65,7 +65,7 @@ const fromRow = (r: QuestRow): Quest => ({
   confirmed: r.confirmed_at !== null, swappedFrom: r.swapped_from, cut: r.cut,
 });
 
-export type Profile = { name: string; units: 'imperial' | 'metric'; heightCm: number | null; weightKg: number | null };
+type Profile = { name: string; units: 'imperial' | 'metric'; heightCm: number | null; weightKg: number | null };
 export type Person = { state: rules.Character; day: string; profile: Profile };
 
 /**

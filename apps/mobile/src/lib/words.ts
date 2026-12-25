@@ -89,7 +89,7 @@ export function eventText({ kind, data: d }: LogEvent, units: Units): { title: s
   }
 }
 /** "Strength 6 to 5, Core 5 to 4", or what a slip smaller than a point says. */
-export function slipText(d: Record<string, any>): string { // eslint-disable-line @typescript-eslint/no-explicit-any
+export function slipText(d: Record<string, any>): string {
   const fell = (Object.keys(d.before ?? {}) as Stat[]).filter(s => d.after[s] < d.before[s]).map(s => `${STAT_NAME[s]} ${d.before[s]} to ${d.after[s]}`);
   return fell.length ? fell.join(', ') : 'A little, on every stat. No number changed';
 }

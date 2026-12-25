@@ -9,6 +9,7 @@
     "test": "pnpm -r test",
     "test:server": "node --test supabase/server.test.ts",
     "demo": "deno run -A --config supabase/functions/deno.json supabase/demo.ts",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "pnpm --filter mobile typecheck",
     "typecheck:server": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts supabase/demo.ts",
     "typecheck:watch": "for t in watch watch-face; do xcrun -sdk watchsimulator swiftc -typecheck -parse-as-library -swift-version 5 -target arm64-apple-watchos11.0-simulator apps/mobile/targets/_shared/*.swift apps/mobile/targets/$t/*.swift || exit 1; done",
@@ -18,6 +19,8 @@
     "env:local": "supabase status -o env | sed -n -e 's/^API_URL=/EXPO_PUBLIC_SUPABASE_URL=/p' -e 's/^ANON_KEY=/EXPO_PUBLIC_SUPABASE_ANON_KEY=/p' > apps/mobile/.env.local"
   },
   "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "supabase": "^3.6.0"
   }
 }

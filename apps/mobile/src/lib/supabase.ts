@@ -57,7 +57,7 @@ export async function rows<T>(query: PromiseLike<{ data: unknown; error: { messa
   return data as T[];
 }
 
-export type LogEvent = { id: number; at: string; kind: string; data: Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type LogEvent = { id: number; at: string; kind: string; data: Record<string, any> };
 export type DayRow = { day: string; stat: Measured; workout: string; unit: 'reps' | 'minutes'; goal: number; confirmed_at: string | null };
 export type Lifetime = { stat: Measured; workout: string; unit: 'reps' | 'minutes'; times: number; total: number; first_day: string; last_day: string };
 export type Weight = { day: string; kg: number; source: 'app' | 'health' };
