@@ -37,5 +37,7 @@ jobs:
         with: { deno-version: v2.x }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck:server
+      # The project's ports are among those Linux lends to outgoing connections: kept aside, none is taken when it starts.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
       - run: pnpm db:start
       - run: pnpm test:server
