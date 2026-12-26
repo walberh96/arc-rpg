@@ -103,7 +103,10 @@ until it does.
 
 App Store Connect asks what the app collects. The answer is in [privacy.md](privacy.md) and, as
 Apple names it, in `ios.privacyManifests` of `app.json`: a name, an email if the person links one,
-health and fitness data, and an id; none of it is used to track anybody.
+health and fitness data, and an id; none of it is used to track anybody. It also asks every health
+and fitness app to [declare whether it is a regulated medical
+device](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information/),
+and whether the publisher is a trader in the European Union.
 
 ## 3. Android and its watches
 
@@ -162,7 +165,9 @@ EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_KEY=… pnpm export:web
 ```
 
 It leaves the page in `apps/mobile/dist`, for any static host. Every address must answer with
-`index.html`. The functions accept a call from any page, because what they check is the
+`index.html`, except three pages the stores ask for, which are not written yet: the privacy policy,
+a way to get help, and [how to delete an account and its data without the
+app](https://support.google.com/googleplay/android-developer/answer/13327111). The functions accept a call from any page, because what they check is the
 person's token and never a cookie.
 
 ## 5. Before inviting anyone
@@ -172,7 +177,8 @@ person's token and never a cookie.
   written from published sources, and no trainer or physiotherapist has reviewed them.
 - **A license**, if others may use the code. Without one, nobody may.
 - **A privacy policy at a public address.** Apple and Google ask for one; [privacy.md](privacy.md) is the
-  draft.
+  draft. Google also wants it [linked inside the
+  app](https://support.google.com/googleplay/android-developer/answer/9859455), and the app has no link to it yet.
 - **The name.** On 2026-12-26 no app was called Rankborn on the US App Store, Google Play or Steam, and
   rankborn.com and rankborn.app were free. Still open: the US trademark office's own search
   (tmsearch.uspto.gov), the stores of other countries, and registering the two domains.
