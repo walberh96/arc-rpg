@@ -84,23 +84,24 @@ test('today returns the same quests, and each person reads only their own rows',
   assert.deepEqual(others.body, []);
 });
 
+// Each confirmation says how far it got: a plank or a wall sit is timed, and on some days it is the day's quest.
 test('a confirmed quest pays its XP once', async () => {
   const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
-  const paid = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[0].id } });
+  const paid = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[0].id, progress: quests[0].goal } });
   assert.equal(paid.status, 200, JSON.stringify(paid.body));
   assert.equal(paid.body.paid.xp, 100);
   assert.equal(paid.body.character.xp, 100);
   assert.equal(paid.body.quests[0].confirmed, true);
   assert.equal((await state(a))[0].state.xp, 100);
 
-  const twice = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[0].id } });
+  const twice = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[0].id, progress: quests[0].goal } });
   assert.deepEqual([twice.status, twice.body.error], [409, 'already-confirmed']);
   assert.equal((await state(a))[0].state.xp, 100, 'the second confirmation paid nothing');
 });
 
 test('two confirmations at the same moment pay once', async () => {
   const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
-  const both = await Promise.all([1, 2].map(() => call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[1].id } })));
+  const both = await Promise.all([1, 2].map(() => call('/functions/v1/confirm-quest', { token: a.token, body: { questId: quests[1].id, progress: quests[1].goal } })));
   assert.deepEqual(both.map(r => r.status).sort(), [200, 409]);
   assert.equal((await state(a))[0].state.xp, 200);
 });
@@ -143,7 +144,7 @@ test('a client cannot pay itself, confirm for itself, or touch another person', 
 test('the fourth confirmation clears the day, and the System log holds what was paid', async () => {
   const { quests } = (await call('/functions/v1/today', { token: a.token })).body;
   const last = quests.find((q: { confirmed: boolean }) => !q.confirmed);
-  const cleared = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: last.id } });
+  const cleared = await call('/functions/v1/confirm-quest', { token: a.token, body: { questId: last.id, progress: last.goal } });
   assert.equal(cleared.status, 200, JSON.stringify(cleared.body));
   assert.equal(cleared.body.paid.day.streak, 1);
   assert.equal(cleared.body.paid.xp, 300);
