@@ -2,8 +2,8 @@
 /** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
 module.exports = config => ({
   type: 'watch',
-  name: 'ArcRPGWatch',
-  displayName: 'Arc RPG',
+  name: 'RankbornWatch',
+  displayName: 'Rankborn',
   bundleIdentifier: '.watch',
   icon: '../../assets/icon.png',
   deploymentTarget: '11.0',

@@ -1,5 +1,5 @@
 # Opens the app as on a new phone: a development build takes its code from Metro, a release build already has it.
-appId: com.walberh96.arcrpg
+appId: com.walberh96.rankborn
 ---
 - launchApp:
     clearState: true
@@ -7,7 +7,7 @@ appId: com.walberh96.arcrpg
 - runFlow:
     when: { visible: '(?i)development servers' }
     commands:
-      - openLink: arcrpg://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083
+      - openLink: rankborn://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083
       # iOS may ask before a link opens an app, and a fresh development build shows its own menu over the first screen.
       - runFlow: { when: { visible: 'Open' }, commands: [{ tapOn: 'Open' }] }
       - extendedWaitUntil: { visible: Create your character, timeout: 60000 }

@@ -3,7 +3,7 @@
 -- A device counts and confirms; only the server pays (docs/concept.md). So a signed-in person
 -- may read their own rows and write one thing: the progress of a quest that is not confirmed.
 -- XP, level, stats, rank and streak live in characters.state and are written only by the Edge
--- Functions, which connect as the tables' owner and run the rules of @arc-rpg/rules.
+-- Functions, which connect as the tables' owner and run the rules of @rankborn/rules.
 
 create table public.characters (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -14,7 +14,7 @@ create table public.characters (
   -- Stored in metric, shown in the person's units.
   height_cm numeric check (height_cm > 0),
   weight_kg numeric check (weight_kg > 0),
-  -- The Character of @arc-rpg/rules, as it is: level, XP, points, rank, streak, stats, limits, gear, rest days.
+  -- The Character of @rankborn/rules, as it is: level, XP, points, rank, streak, stats, limits, gear, rest days.
   state jsonb not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

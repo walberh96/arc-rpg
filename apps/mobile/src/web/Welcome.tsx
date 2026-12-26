@@ -1,6 +1,7 @@
 // The way in: a character linked to an email opens here with a code. It is made and played on the phone.
 import type { FormEvent } from 'react';
-import { Mark } from '../components/ui';
+import { STACKED } from '../components/brand';
+import { Brand } from '../components/ui';
 import { useCode } from '../lib/useCode';
 
 export function Welcome() {
@@ -8,7 +9,7 @@ export function Welcome() {
   const submit = (e: FormEvent) => { e.preventDefault(); if (sent) verify(code); else send(); };
   return (
     <main className="way-in">
-      <div className="wordmark"><Mark size={56} /><span>Arc <i>RPG</i></span></div>
+      <div className="name"><Brand art={STACKED} height={210} /></div>
       <h1>Your character, on a wide screen.</h1>
       <p className="lead">It is made and played on the phone. Here you look at it: the sheet, your year, everything you have done and the System log.</p>
       <form onSubmit={submit}>

@@ -1,6 +1,6 @@
 // What the page shows, read straight from the tables: row-level security answers only with the person's own rows, and
 // a read never issues a day. Only the phone does that, because it says where the person is.
-import { type Character, QUEST_STATS, addDays, isRestDay, startDay } from '@arc-rpg/rules';
+import { type Character, QUEST_STATS, addDays, isRestDay, startDay } from '@rankborn/rules';
 import { useCallback, useEffect, useState } from 'react';
 import { localDay } from '../lib/day';
 import { type DayRow, type Lifetime, readLifetime, rows, sayError, supabase, type Today } from '../lib/supabase';

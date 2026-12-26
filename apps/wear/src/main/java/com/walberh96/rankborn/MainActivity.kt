@@ -1,5 +1,5 @@
 // The day on the wrist: the heat, the four quests, and each of them being done (QuestScreen.kt).
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.app.PendingIntent
 import android.content.Context
@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun DayScreen(open: (String) -> Unit) {
   val now by rememberNow(60_000) // a minute shows a timer that runs, and midnight the next day
-  val today = Store.today(now) ?: return Message(if (Store.wrist == null) "Arc RPG" else "A new day")
+  val today = Store.today(now) ?: return Message(if (Store.wrist == null) "Rankborn" else "A new day")
   val list = rememberTransformingLazyColumnState()
   val shape = rememberTransformationSpec()
   // The first and the last thing keep clear of the round corners, on a watch of any size.
@@ -180,7 +180,7 @@ class MainActivity : ComponentActivity() {
   var alone by remember { mutableStateOf(false) }
   Page(foot = { Main("Open it") { scope.launch { if (Phone.open()) sent = true else alone = true } } }) {
     Text(title, style = strong, textAlign = TextAlign.Center)
-    Text(if (alone) "Your phone is not near. Open Arc RPG there, and the day's quest shows here." else "Open Arc RPG on your phone, and the day's quest shows here.", style = small, color = ink2, textAlign = TextAlign.Center)
+    Text(if (alone) "Your phone is not near. Open Rankborn there, and the day's quest shows here." else "Open Rankborn on your phone, and the day's quest shows here.", style = small, color = ink2, textAlign = TextAlign.Center)
   }
   val style = OpenOnPhoneDialogDefaults.curvedTextStyle
   OpenOnPhoneDialog(sent, { sent = false }, curvedText = { openOnPhoneDialogCurvedText("Look at your phone", style) })

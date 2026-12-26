@@ -3,7 +3,7 @@ import 'expo-sqlite/localStorage/install';
 import { type AuthError, createClient, isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
-import type { Character, Measured, Paid, Quest } from '@arc-rpg/rules';
+import type { Character, Measured, Paid, Quest } from '@rankborn/rules';
 
 export const API_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 export const API_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';

@@ -1,4 +1,4 @@
-package com.walberh96.arcrpg.wear
+package com.walberh96.rankborn.wear
 
 import android.os.Handler
 import android.os.Looper
@@ -37,7 +37,7 @@ class WearService : WearableListenerService() {
 
   private fun run(id: String?, json: String) {
     // The phone may be asleep in a pocket. It goes back to sleep when this is done, or after half a minute.
-    val awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "arcrpg:wrist")
+    val awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rankborn:wrist")
     awake.acquire(PATIENCE_MS)
     Handler(Looper.getMainLooper()).post {
       val host = checkNotNull((application as ReactApplication).reactHost)

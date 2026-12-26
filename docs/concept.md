@@ -1,4 +1,4 @@
-# Arc RPG: the concept
+# Rankborn: the concept
 
 The idea as rules and numbers. It was read from the prototype
 ([prototype/first-prototype.html](prototype/first-prototype.html)) on 2026-12-16 and
@@ -8,7 +8,7 @@ set against what training studies measure; [Where the numbers come from](#where-
 says what changed and why. They are still numbers to tune, now with a reason each.
 
 The prototype holds the idea, not the design. The design is in [design/](design/):
-`arc-rpg.css` (the tokens and the base components), `design-system.html`, and
+`rankborn.css` (the tokens and the base components), `design-system.html`, and
 `phone-mockup.html`, the pages the app was built from. Where a mockup and the app differ, the
 app is right.
 
@@ -307,7 +307,7 @@ that ended, stats that slipped, an exam that opened.
 - **On Android** the Home Screen widget shows the day and its four quests, and turns to the next
   day within the hour. Nothing runs on the Lock Screen there: the message at the end of a timer
   or a rest does that work. Android holds messages back to save battery, so the person can let
-  Arc RPG's ring on time.
+  Rankborn's ring on time.
 
 ## On the wrist
 
@@ -364,10 +364,14 @@ Chosen on 2026-12-17, from four groups of proposals: dark, with blue tones.
 - **The character is the stat sheet.** In the Character tab a figure in outline stands where
   a radar chart was: each part of the body is lit by its stat (head: Resolve; chest and arms:
   Strength; abdomen: Core; hips and legs: Agility; the heart: Stamina).
-- **The mark** is an open arc in the ramp's colours: the same ring that shows the day.
+- **The name is one scene, not a typed word** (2026-12-26): the R is a hooded hunter, the A a mountain,
+  the N a staircase of six ranks, the B two System windows, the O a gate with someone coming out.
+  One strike cuts RANK from BORN, and one sword is both the K's stem and the last N's. **The logo**
+  is the first R close up, the light of its eye cutting through the hood. `design/brand.mjs` draws
+  them. The ring that shows the day stays an open arc.
 
 The tokens, the components and their four rules (thermal is data, no state by colour alone,
-48px targets, 13px floor) are in [design/arc-rpg.css](design/arc-rpg.css).
+48px targets, 13px floor) are in [design/rankborn.css](design/rankborn.css).
 
 ## Decided against (2026-12-16)
 

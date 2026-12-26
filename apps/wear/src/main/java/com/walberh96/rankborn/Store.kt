@@ -1,5 +1,5 @@
 // The watch's side of the game: what the phone sent, what is counted here, and the ways to confirm it. It pays nothing.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.annotation.SuppressLint
 import android.app.Application
@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
-class ArcRpg : Application() {
+class Rankborn : Application() {
   override fun onCreate() { super.onCreate(); Store.open(this) }
 }
 

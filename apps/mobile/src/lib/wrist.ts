@@ -1,6 +1,6 @@
 // What the watch is sent: the days in words and numbers, so it needs no rule of the game. targets/_shared/Wrist.swift
 // reads it, and a name that changes here changes there.
-import { formatAmount, getWorkout, isLoaded, loadFor, setSize, xpToClear } from '@arc-rpg/rules';
+import { formatAmount, getWorkout, isLoaded, loadFor, setSize, xpToClear } from '@rankborn/rules';
 import { isDone, keyOf } from './day.ts';
 import { daysAhead, glance } from './glance.ts';
 import type { Today } from './supabase';

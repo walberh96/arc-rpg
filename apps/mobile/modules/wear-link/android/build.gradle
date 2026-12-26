@@ -3,7 +3,7 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'com.walberh96.arcrpg'
+group = 'com.walberh96.rankborn'
 version = '1.0.0'
 
 expoModule {
@@ -11,7 +11,7 @@ expoModule {
 }
 
 android {
-  namespace "com.walberh96.arcrpg.wear"
+  namespace "com.walberh96.rankborn.wear"
 }
 
 dependencies {

@@ -1,5 +1,5 @@
 // Takes a day for a watch with no phone beside it, as the emulator is: `pnpm wear:day` sends it (apps/wear/day.ts).
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.content.BroadcastReceiver
 import android.content.Context

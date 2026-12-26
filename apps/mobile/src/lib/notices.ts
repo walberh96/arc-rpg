@@ -1,6 +1,6 @@
 // What the System sends outside the app, and when. docs/concept.md, "Outside the app". Worked out with the rules the
 // server uses, so it needs no push server: with nothing done in between, the day it announces is the day that is issued.
-import { addDays, startDay } from '@arc-rpg/rules';
+import { addDays, startDay } from '@rankborn/rules';
 import { isDone } from './day.ts';
 import type { ServerQuest, Today } from './supabase';
 import { fmt, lower } from './words.ts';

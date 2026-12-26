@@ -1,5 +1,5 @@
 // The body weight: the last one, and twelve weeks of it as a line that is read with a finger.
-import { type Units, addDays, dayNumber, formatWeight, kgToLb } from '@arc-rpg/rules';
+import { type Units, addDays, dayNumber, formatWeight, kgToLb } from '@rankborn/rules';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';

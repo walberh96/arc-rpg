@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "dependencies": {
-    "@arc-rpg/rules": "workspace:*",
+    "@rankborn/rules": "workspace:*",
     "@bacons/apple-targets": "^5.0.0",
     "@expo-google-fonts/chakra-petch": "^0.4.1",
     "@expo-google-fonts/instrument-sans": "^0.4.2",

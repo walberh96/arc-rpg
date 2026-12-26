@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/screenshots/banner.webp" alt="Arc RPG: a fitness app that plays like a role-playing game. Three of its screens: today's quests, a finished count and the character sheet." width="100%">
+  <img src="docs/screenshots/banner.webp" alt="Rankborn: a fitness app that plays like a role-playing game. Three of its screens: today's quests, a finished count and the character sheet." width="100%">
 </p>
 
-# Arc RPG
+# Rankborn
 
 A fitness app that plays like a role-playing game. You are the player character: the System
 issues four quests a day, you do them and confirm them, and your numbers go up. Your stats are

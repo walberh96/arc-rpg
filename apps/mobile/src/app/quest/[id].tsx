@@ -1,7 +1,7 @@
 // One quest, being done: count the reps in sets or run the timer, then hold to confirm. The screen heats up with the
 // count, and turns hot when it is in. The device only counts; the server pays and the System says what it paid.
-import { type SwapReason, cutGoal, formatAmount, getWorkout, isLoaded, loadFor, setSize, swapReasons } from '@arc-rpg/rules';
-import { HOW } from '@arc-rpg/rules/howto';
+import { type SwapReason, cutGoal, formatAmount, getWorkout, isLoaded, loadFor, setSize, swapReasons } from '@rankborn/rules';
+import { HOW } from '@rankborn/rules/howto';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

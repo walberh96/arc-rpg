@@ -1,5 +1,5 @@
 // The day on this phone, and what is left of it. Pure, so the notices, the widgets and their tests use the same.
-import { dayNumber, type Quest } from '@arc-rpg/rules';
+import { dayNumber, type Quest } from '@rankborn/rules';
 
 /** Today's date on this phone, "2026-12-25". */
 export const localDay = (now = new Date()): string => new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);

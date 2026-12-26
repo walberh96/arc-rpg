@@ -1,5 +1,5 @@
 // Creating the character: six steps, the tests done with the phone as the judge, and then the System shows who came out.
-import { type Gear, type Limit, type Measured, QUEST_STATS, TIERS, type Tier, type Units, benchmark, onScale } from '@arc-rpg/rules';
+import { type Gear, type Limit, type Measured, QUEST_STATS, TIERS, type Tier, type Units, benchmark, onScale } from '@rankborn/rules';
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';

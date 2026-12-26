@@ -2,7 +2,7 @@
 import SwiftUI
 import WatchConnectivity
 
-@main struct ArcRPGWatch: App {
+@main struct RankbornWatch: App {
   @Environment(\.scenePhase) private var phase
   private let store = Store.shared
 
@@ -27,7 +27,7 @@ struct Home: View {
     NavigationStack(path: $store.path) {
       TimelineView(.everyMinute) { time in // a minute shows a timer that runs, and midnight the next day
         if let today = store.today(at: time.date) { DayList(today: today, level: store.wrist?.level ?? 1, now: time.date) } else {
-          Message(title: store.wrist == nil ? "Arc RPG" : "A new day", text: "Open Arc RPG on your phone, and the day's quest shows here.")
+          Message(title: store.wrist == nil ? "Rankborn" : "A new day", text: "Open Rankborn on your phone, and the day's quest shows here.")
         }
       }
       .navigationDestination(for: String.self) { key in

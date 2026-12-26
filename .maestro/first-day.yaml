@@ -1,8 +1,8 @@
 # The first day, played on a phone: a character is made with nothing measured, a quest is counted, confirmed and paid,
 # and the account is deleted, so it leaves nothing behind.
-# It needs the stack up (`dev up arc-rpg`) and the app on a booted phone, iOS or Android, in development or release:
+# It needs the stack up (`dev up rankborn`) and the app on a booted phone, iOS or Android, in development or release:
 #   maestro test .maestro/first-day.yaml        (--udid <id> when more than one is booted)
-appId: com.walberh96.arcrpg
+appId: com.walberh96.rankborn
 name: The first day
 ---
 - runFlow: parts/open.yaml

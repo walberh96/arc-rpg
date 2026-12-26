@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, createCharacter, startDay, startRest } from '@arc-rpg/rules';
+import { addDays, createCharacter, startDay, startRest } from '@rankborn/rules';
 import { glances } from './glance.ts';
 import { notices } from './notices.ts';
 import type { Today } from './supabase';
@@ -40,8 +40,8 @@ test('the widget has seven days written, each from its midnight, and turns hot w
   assert.deepEqual(week.map(g => g.date.getDate()), [14, 15, 16, 17, 18, 19, 20, 21]);
   assert.equal(week[7].props.title, 'Open the app', 'after a week nobody opened it');
   assert.ok(week.slice(1).every(g => g.date.getHours() === 0));
-  assert.deepEqual([week[0].props.count, week[0].props.title, week[0].props.url], ['0/4', nameOf(t.quests[0].workout), 'arcrpg://quest/q0']);
-  assert.equal(week[1].props.url, 'arcrpg://today', 'a day not issued yet has no quest to open');
+  assert.deepEqual([week[0].props.count, week[0].props.title, week[0].props.url], ['0/4', nameOf(t.quests[0].workout), 'rankborn://quest/q0']);
+  assert.equal(week[1].props.url, 'rankborn://today', 'a day not issued yet has no quest to open');
   assert.deepEqual([week[6].props.over, week[6].props.count], ['Rest day', '']);
   const [two, hot] = [glances(done(t, 2), at(MON, '12:00'))[0].props, glances(done(t), at(MON, '12:00'))[0].props];
   assert.deepEqual([two.count, two.heat, two.title], ['2/4', 0.5, nameOf(t.quests[2].workout)]);

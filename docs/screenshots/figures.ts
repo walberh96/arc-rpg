@@ -6,7 +6,7 @@ import { getWorkout } from '../../packages/rules/src/index.ts';
 
 const SHOW = ['run', 'pullups', 'kbswing', 'jacks', 'climbers', 'cycling', 'deadlift', 'chairbox'];
 const COLS = 4, W = BOX.w + 40, H = BOX.h + 40, PARTS = ['far', 'body', 'near', 'held'] as const;
-// The tokens of docs/design/arc-rpg.css.
+// The tokens of docs/design/rankborn.css.
 const STYLE = `svg{stroke-linejoin:round;stroke-linecap:round;stroke-width:1.2}
 .g1{fill:none;stroke:#3f7bff;stroke-width:11;opacity:.12}.g2{fill:none;stroke:#3f7bff;stroke-width:6;opacity:.22}
 .far{fill:#16295a;stroke:#7f95c4}.body,.near{fill:#2a57c4;stroke:#edf3ff}.held{fill:#aabbd9;stroke:#edf3ff}

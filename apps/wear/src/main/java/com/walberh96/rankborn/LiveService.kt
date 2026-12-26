@@ -1,6 +1,6 @@
 // What runs outside the app: a timer or a rest goes on with the wrist down or another app in front, shows on the watch face
 // as an ongoing activity, and is felt when it ends.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.app.AlarmManager
 import android.app.Notification

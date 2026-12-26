@@ -1,6 +1,6 @@
 // On the watch face: the day's heat with the quests confirmed, or the next one in words. Seven days are written ahead, so at
 // midnight it turns to the next day's quests by itself.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.graphics.drawable.Icon
 import androidx.compose.ui.graphics.toArgb
@@ -41,7 +41,7 @@ fun glances(now: Long = System.currentTimeMillis()): List<Glance> {
 
 class Face : SuspendingTimelineComplicationDataSourceService() {
   override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
-    val none = data(request.complicationType, nobody, "", 0f, "Arc RPG: open it on your phone first") ?: return null
+    val none = data(request.complicationType, nobody, "", 0f, "Rankborn: open it on your phone first") ?: return null
     return ComplicationDataTimeline(none, glances().map {
       TimelineEntry(TimeInterval(Instant.ofEpochMilli(it.from), Instant.ofEpochMilli(it.until)), data(request.complicationType, it.words, it.tally, it.heat, it.says)!!)
     })

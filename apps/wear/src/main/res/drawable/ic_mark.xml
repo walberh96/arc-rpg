@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mark in one colour: for a watch face, a notice and the icon a theme tints. -->
+<!-- The logo in one colour: for a watch face, a notice and the icon a theme tints. Written by docs/design/brand.mjs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-  <group android:translateX="-5.60" android:translateY="-7.60" android:scaleX="0.4" android:scaleY="0.4">
-    <path android:pathData="M22 50A22 22 0 1 1 46 71" android:strokeWidth="9" android:strokeLineCap="round" android:strokeColor="#fff" />
+  <group android:translateX="3.5" android:translateY="3.3" android:scaleX="0.0857" android:scaleY="0.0857">
+    <path android:fillType="evenOdd" android:fillColor="#fff" android:pathData="M6 24L34 0L118 0L150 30L150 31.3L30 52L42 96L100 96L122 84L150 68L150 84L118 116L152 178L168 200L112 200L78 132L42 132L38 200L18 190L-34 202L-10 160L2 112Z" />
+    <path android:fillType="evenOdd" android:fillColor="#fff" android:pathData="M42 78L118 50L232 12L124 74L96 88Z" />
   </group>
 </vector>

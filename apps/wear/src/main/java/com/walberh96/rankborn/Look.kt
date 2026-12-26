@@ -1,6 +1,6 @@
-// The tokens of docs/design/arc-rpg.css and the few pieces every screen is made of. The ground is black, as a watch wants
-// it, and the open arc of the mark goes around the glass.
-package com.walberh96.arcrpg
+// The tokens of docs/design/rankborn.css and the few pieces every screen is made of. The ground is black, as a watch wants
+// it, and the day's open arc goes around the glass.
+package com.walberh96.rankborn
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -75,7 +75,7 @@ val small = TextStyle(fontSize = 14.sp, fontFeatureSettings = SAME_WIDTH)
 val strong = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = SAME_WIDTH)
 fun figure(size: Int) = TextStyle(fontSize = size.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = SAME_WIDTH)
 
-/** The mark's open arc, filled with the heat. It turns `sweep` degrees from `start`, where 0 is three o'clock. `still`: the
+/** The day's open arc, filled with the heat. It turns `sweep` degrees from `start`, where 0 is three o'clock. `still`: the
  *  wrist is down, and only the heat is lit. */
 @Composable fun Arc(share: Float, width: Dp, modifier: Modifier = Modifier, start: Float = 180f, sweep: Float = 270f, still: Boolean = false) {
   Canvas(modifier) {

@@ -44,7 +44,7 @@ struct Counts: Codable {
 
 /// What the app and its face both read.
 enum Kept {
-  private static let box = UserDefaults(suiteName: "group.com.walberh96.arcrpg") ?? .standard
+  private static let box = UserDefaults(suiteName: "group.com.walberh96.rankborn") ?? .standard
   static func read<T: Decodable>(_ key: String) -> T? { box.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) } }
   static func write(_ key: String, _ value: (some Encodable)?) { box.set(value.flatMap { try? JSONEncoder().encode($0) }, forKey: key) }
 }
@@ -98,7 +98,7 @@ func clock(_ minutes: Double) -> String {
   return "\(s / 60):\(String(format: "%02d", s % 60))"
 }
 
-// The tokens of docs/design/arc-rpg.css.
+// The tokens of docs/design/rankborn.css.
 extension Color {
   init(_ hex: UInt) { self.init(red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255) }
   static let void = Color(0x060b17), surface = Color(0x0b1326), raise = Color(0x13203c), edge = Color(0x4f6fae)

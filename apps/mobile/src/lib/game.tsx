@@ -2,7 +2,7 @@
 // answer stays on the phone, so the app opens at once and a day already issued can be done without signal; a
 // confirmation made without it waits here and is sent as soon as the server answers. It lives outside React: on Android
 // the watch asks for it with no screen open (wristTask.android.ts).
-import type { Character, Paid } from '@arc-rpg/rules';
+import type { Character, Paid } from '@rankborn/rules';
 import { addNetworkStateListener } from 'expo-network';
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';

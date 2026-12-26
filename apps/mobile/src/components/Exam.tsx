@@ -1,5 +1,5 @@
 // The rank exam on Today: a card when it opens, the day itself, the wait after a miss, the rank when it passes.
-import { type ExamTask, EXAM_RETRY_DAYS, RANK_BARS, dayNumber, examTasks } from '@arc-rpg/rules';
+import { type ExamTask, EXAM_RETRY_DAYS, RANK_BARS, dayNumber, examTasks } from '@rankborn/rules';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';

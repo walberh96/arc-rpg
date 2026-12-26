@@ -1,8 +1,9 @@
 // The character on a wide screen: the sheet, today, the year, everything done and the System log. Nothing here changes it.
-import { QUEST_STATS, formatAmount, nextUnlocks, xpToClear } from '@arc-rpg/rules';
+import { QUEST_STATS, formatAmount, nextUnlocks, xpToClear } from '@rankborn/rules';
 import { type CSSProperties, useEffect, useState } from 'react';
+import { LINE } from '../components/brand';
 import { Scan } from '../components/Scan';
-import { Mark } from '../components/ui';
+import { Brand } from '../components/ui';
 import { WeightCard } from '../components/Weight';
 import { localDay } from '../lib/day';
 import { type Lifetime, type LogEvent, readEvents, sayError, supabase, type Today } from '../lib/supabase';
@@ -21,7 +22,7 @@ export function Sheet({ userId, email }: { userId: string; email: string }) {
   return (
     <div className="web">
       <header>
-        <div className="wordmark"><Mark size={44} /><span>Arc <i>RPG</i></span></div>
+        <div className="name"><Brand art={LINE} height={56} /></div>
         <span className="muted who-is">{email}</span>
         <button className="btn quiet" onClick={signOut}>Sign out</button>
       </header>

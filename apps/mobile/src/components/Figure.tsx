@@ -1,6 +1,6 @@
 // How a workout is done, as a figure that moves: the body of the scan going between the poses of its how-to.
 // Its paths are worked out on the UI thread, frame by frame; with reduced motion it stands in its first and last pose.
-import { BOX, type Drawn, type Figure as Shape, draw, poseAt } from '@arc-rpg/rules/howto';
+import { BOX, type Drawn, type Figure as Shape, draw, poseAt } from '@rankborn/rules/howto';
 import { useEffect, useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedProps, useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue } from 'react-native-reanimated';

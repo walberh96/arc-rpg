@@ -1,5 +1,5 @@
 // Today: the level, the XP, the stats and the day's four quests, as the server issued them.
-import { XP_PER_CLEARED_DAY, XP_PER_PLACED_POINT, XP_PER_QUEST, addDays, dayNumber, formatAmount, startDay, xpToClear } from '@arc-rpg/rules';
+import { XP_PER_CLEARED_DAY, XP_PER_PLACED_POINT, XP_PER_QUEST, addDays, dayNumber, formatAmount, startDay, xpToClear } from '@rankborn/rules';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';

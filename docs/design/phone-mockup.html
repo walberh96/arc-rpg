@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arc RPG phone mockup</title>
-<meta name="claude:search" content="A clickable mockup of the Arc RPG fitness phone app after its redesign. You create a character, take a live fitness test, open a daily quest full screen, tap to count sets, hold to confirm, and see the level, rank exam, character sheet and Lock Screen. A dark page with a phone in the middle, a list of scenes on the left and design notes on the right. Also known as an app prototype or UI walkthrough.">
+<title>Rankborn phone mockup</title>
+<meta name="claude:search" content="A clickable mockup of the Rankborn fitness phone app after its redesign. You create a character, take a live fitness test, open a daily quest full screen, tap to count sets, hold to confirm, and see the level, rank exam, character sheet and Lock Screen. A dark page with a phone in the middle, a list of scenes on the left and design notes on the right. Also known as an app prototype or UI walkthrough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arc-rpg.css">
+<link rel="stylesheet" href="rankborn.css">
 <style>
 /* Layout: the phone in the middle, the list of scenes on the left, what each scene answers on the right.
    On a phone the mockup fills the screen and the list opens from a button.
-   Every colour, size and component comes from arc-rpg.css; this file only lays screens out. */
+   Every colour, size and component comes from rankborn.css; this file only lays screens out. */
 html,body{height:100%}
 body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
 .shell{display:grid;grid-template-columns:264px minmax(0,1fr) 320px;height:100%}
@@ -151,7 +151,6 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 .ob-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
 .ob-foot{display:flex;flex-direction:column;gap:6px}
 .mark{align-self:flex-start;margin-top:auto;display:flex;flex-direction:column;gap:20px}
-.mark .wordmark{font-size:44px}
 .triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 .two-up{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -224,7 +223,7 @@ body{margin:0;background:var(--void);color:var(--ink);font:400 var(--fs-body)/1.
 
 <div class="shell">
   <nav class="side left" id="left" aria-label="Scenes">
-    <div class="brand"><b class="wordmark"><svg class="arc-mark" viewBox="0 0 88 88" width="30" height="30" aria-hidden="true"><defs><linearGradient id="arcg0" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7bff"/><stop offset=".5" stop-color="#d44fb0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg0)" stroke-width="9" stroke-linecap="round"/></svg>Arc <i>RPG</i></b><span>The design the app was built from, 17 Dec 2026. Where the two differ, the app is right. Tap through it, or jump to a scene.</span></div>
+    <div class="brand"><img src="brand/rankborn-line.svg" alt="Rankborn" width="240"><span>The design the app was built from, 17 Dec 2026. Where the two differ, the app is right. Tap through it, or jump to a scene.</span></div>
     <div id="groups" class="stack" style="gap:var(--s5)"></div>
   </nav>
   <main class="stage" id="stage">
@@ -381,8 +380,6 @@ function statRows(stats, placed, prog, spend) {
     return `<div class="stat"><div><span class="s-name">${name}</span><span class="s-means">${means}${extra}</span></div><div class="s-right"><span class="s-val num">${v}</span>${spend ? `<button type="button" class="icon-btn" data-a="spend" data-v="${id}" aria-label="Add a point to ${name}">${I.plus}</button>` : ''}</div>${prog ? `<div class="s-next">${bar(p * 100, 'stat slim')}<span class="num">${Math.round(p * 100)}% to ${stats[id] + 1}</span></div>` : ''}</div>`;
   }).join('')}</div>`;
 }
-// The mark: an open arc in the ramp's colours.
-const ARC = px => `<svg class="arc-mark" viewBox="0 0 88 88" width="${px}" height="${px}" aria-hidden="true"><defs><linearGradient id="arcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--t1)"/><stop offset=".5" stop-color="var(--t3)"/><stop offset="1" stop-color="var(--t5)"/></linearGradient></defs><path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/></svg>`;
 
 // The character, in straight strokes on a 220 x 440 grid; the right side is the left one mirrored.
 const FIG = {
@@ -420,7 +417,7 @@ const obNext = (to, label = 'Next') => `<div class="ob-foot"><button type="butto
 const picks = (list, key) => list.map((l, i) => `<button type="button" class="pick" data-a="pick" data-v="${key}:${i}" aria-pressed="${N[key].includes(i)}">${l}</button>`).join('');
 
 const VIEW = {
-  welcome: () => `<div class="ob"><div class="mark">${ARC(92)}<span class="wordmark">Arc <i>RPG</i></span></div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
+  welcome: () => `<div class="ob"><div class="mark"><img src="brand/rankborn.svg" alt="Rankborn" width="320"></div><h1>You are the player character.</h1><p class="lead">The System issues the quest. You do it and confirm it. Your numbers go up.</p><div class="ob-foot"><button type="button" class="btn primary block" data-a="show" data-v="ob-name">Create your character</button><button type="button" class="btn quiet" data-a="go" data-v="today">I already have one</button></div></div>`,
 
   'ob-name': () => `<div class="ob">${obTop(1, 'welcome')}<h1>What should the System call you?</h1><div class="ob-body"><label class="field" for="obName"><span>Name</span><input id="obName" type="text" maxlength="24" autocomplete="off" value="${N.name}" placeholder="Kestrel"></label></div>${obNext('ob-body')}</div>`,
 
@@ -429,7 +426,7 @@ const VIEW = {
     const fields = m
       ? `<div class="two-up"><label class="field" for="obCm"><span>Height, cm</span><input id="obCm" type="number" inputmode="numeric" value="${v(178)}" placeholder="178"></label><label class="field" for="obKg"><span>Weight, kg</span><input id="obKg" type="number" inputmode="decimal" value="${v(80.9)}" placeholder="77"></label></div>`
       : `<div class="triple"><label class="field" for="obFt"><span>Height, ft</span><input id="obFt" type="number" inputmode="numeric" value="${v(5)}" placeholder="5"></label><label class="field" for="obIn"><span>in</span><input id="obIn" type="number" inputmode="numeric" value="${v(10)}" placeholder="10"></label><label class="field" for="obLb"><span>Weight, lb</span><input id="obLb" type="number" inputmode="decimal" value="${v(178.4)}" placeholder="170"></label></div>`;
-    return `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body">${unitPick()}<button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button>${fields}${N.health ? '<p class="foot">From Apple Health. Arc RPG keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`;
+    return `<div class="ob">${obTop(2, 'ob-name')}<h1>Your body</h1><p class="lead">Optional. Your weight sets how heavy a rank exam lift is.</p><div class="ob-body">${unitPick()}<button type="button" class="pick" data-a="health" aria-pressed="${N.health}"><span>Read it from Apple Health<small>Weight, runs and exercise minutes. You can change this later.</small></span></button>${fields}${N.health ? '<p class="foot">From Apple Health. Rankborn keeps reading your weight from there.</p>' : ''}</div>${obNext('ob-limits')}</div>`;
   },
   'ob-limits': () => `<div class="ob">${obTop(3, 'ob-body')}<h1>Anything you can't do?</h1><p class="lead">For an injury or for good. You are only issued quests you can do. There is no skip.</p><div class="ob-body">${picks(LIMITS, 'limits')}</div>${obNext('ob-gear', N.limits.length ? 'Next' : 'I can do all of these')}</div>`,
 
@@ -530,7 +527,7 @@ const VIEW = {
 
   lock() {
     const n = doneCount(), nx = S.quests[nextOpen()];
-    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Arc RPG, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app">${ARC(28)}</span><div><b>Arc RPG<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app">${ARC(28)}</span><div><b>Arc RPG<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app">${ARC(28)}</span><div><b>Arc RPG<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
+    return `<div class="lock"><div class="date">Wednesday, December 16</div><time>9:02</time><div class="widgets"><div class="ring" style="--p:${(heat() * 100).toFixed(0)}" role="img" aria-label="${n} of 4 quests confirmed"><b class="num">${n}/4</b></div><div class="w-rect"><span>Rankborn, ${n} of 4 quests</span><small>Next: ${nx.name}, ${amount(nx)}</small></div></div><div class="push"><span class="app"><img src="brand/logo.svg" alt="" width="28"></span><div><b>Rankborn<span>now</span></b><p>3 hours left. 3 quests still open: bicycle crunches, lunges and the run.</p></div></div><div class="push"><span class="app"><img src="brand/logo.svg" alt="" width="28"></span><div><b>Rankborn<span>2:15 PM</span></b><p>Rank D exam available. Your stats clear the bar.</p></div></div><div class="push"><span class="app"><img src="brand/logo.svg" alt="" width="28"></span><div><b>Rankborn<span>7:00 AM</span></b><p>Daily quest issued: 60 pike push-ups, 100 bicycle crunches, 70 lunges and a 15-minute run.</p></div></div></div>`;
   }
 };
 
@@ -626,7 +623,7 @@ function render() {
   after();
   $('#groups').innerHTML = SCENES.map(([name, list]) => `<div class="group"><h2>${name}</h2>${list.map(s => `<button type="button" data-scene="${s[0]}" aria-current="${s[0] === cur}">${s[1]}</button>`).join('')}</div>`).join('');
   const s = SCENE[cur];
-  $('#notes').innerHTML = `<h2>${s[1]}</h2><div class="ids">${s[2].map(i => `<span class="chip">${i}</span>`).join('')}</div><p>${s[3]}</p><p class="fine">Built only from the tokens and components of <b>arc-rpg.css</b>. The chips are the ideas of the review this screen answers.</p>`;
+  $('#notes').innerHTML = `<h2>${s[1]}</h2><div class="ids">${s[2].map(i => `<span class="chip">${i}</span>`).join('')}</div><p>${s[3]}</p><p class="fine">Built only from the tokens and components of <b>rankborn.css</b>. The chips are the ideas of the review this screen answers.</p>`;
 }
 function after() {
   // bars that pay in: start where they were, then move

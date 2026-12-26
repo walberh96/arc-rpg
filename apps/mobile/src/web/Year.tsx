@@ -1,5 +1,5 @@
 // The days trained, week by week. A day's blue grows with the quests confirmed in it; in words, under the mouse or the arrows.
-import { addDays, formatAmount } from '@arc-rpg/rules';
+import { addDays, formatAmount } from '@rankborn/rules';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { DayRow } from '../lib/supabase';
 import { nameOf, plural, shortDay, weekdayName } from '../lib/words';

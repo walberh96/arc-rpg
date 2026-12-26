@@ -1,13 +1,15 @@
 // The way in, for a phone with no character on it yet: the welcome, or why it can't be opened.
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { Btn, Mark, SafeAreaView, Text, type } from '../components/ui';
+import { STACKED } from '../components/brand';
+import { Brand, Btn, SafeAreaView, Text, type } from '../components/ui';
 import { useGame } from '../lib/game';
-import { C, F } from '../lib/theme';
+import { C } from '../lib/theme';
 
 export default function Start() {
   const { status, error, signedOut, load } = useGame();
+  const { width } = useWindowDimensions();
 
   if (status === 'error')
     return (
@@ -22,8 +24,7 @@ export default function Start() {
   return (
     <SafeAreaView style={s.screen}>
       <Animated.View style={s.mark} entering={FadeIn.duration(600)}>
-        <View style={{ marginLeft: -18 }}><Mark /></View>{/* its drawing starts that far inside its box */}
-        <Text style={s.word}>ARC <Text style={{ color: C.ink2 }}>RPG</Text></Text>
+        <Brand art={STACKED} height={Math.min(260, (width - 48) / STACKED.ratio)} />
       </Animated.View>
       <Animated.View style={{ gap: 16 }} entering={FadeInDown.delay(180).duration(500)}>
         <Text style={type.h1} accessibilityRole="header">You are the player character.</Text>
@@ -41,7 +42,6 @@ export default function Start() {
 const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface },
   screen: { flex: 1, justifyContent: 'flex-end', gap: 16, padding: 24, backgroundColor: C.surface },
-  mark: { gap: 16, marginBottom: 8 },
-  word: { fontFamily: F.display, fontSize: 28, letterSpacing: 0.6, color: C.ink },
+  mark: { alignItems: 'center', marginBottom: 24 },
   foot: { marginTop: 24, marginBottom: 8, gap: 8 },
 });

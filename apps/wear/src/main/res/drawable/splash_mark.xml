@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mark while the app opens. -->
+<!-- The logo while the app opens. Written by docs/design/brand.mjs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-  <group android:translateX="-11.20" android:translateY="-15.20" android:scaleX="0.8" android:scaleY="0.8">
-    <path android:pathData="M22 50A22 22 0 1 1 46 71" android:strokeWidth="9" android:strokeLineCap="round">
-      <aapt:attr name="android:strokeColor">
-        <gradient android:type="linear" android:startX="22" android:startY="71" android:endX="66" android:endY="28">
-          <item android:offset="0" android:color="#3f7bff" />
-          <item android:offset="0.5" android:color="#d44fb0" />
-          <item android:offset="1" android:color="#ffb02e" />
+  <group android:translateX="7" android:translateY="6.7" android:scaleX="0.1714" android:scaleY="0.1714">
+    <path android:fillType="evenOdd" android:fillColor="#edf3ff" android:pathData="M6 24L34 0L118 0L150 30L150 31.3L30 52L42 96L100 96L122 84L150 68L150 84L118 116L152 178L168 200L112 200L78 132L42 132L38 200L18 190L-34 202L-10 160L2 112Z" />
+    <path android:fillType="evenOdd" android:fillColor="#a9badb" android:pathData="M118 0L150 30L150 31.3L133 34.2L104 10Z" />
+    <path android:fillType="evenOdd" android:fillColor="#a9badb" android:pathData="M150 68L150 84L118 116L104 100L133 77.7Z" />
+    <path android:fillType="evenOdd" android:fillColor="#a9badb" android:pathData="M12 118L18 190L-34 202L-4 162Z" />
+    <path android:fillType="evenOdd" android:fillColor="#a9badb" android:pathData="M30 120L42 132L38 200L27 194Z" />
+    <path android:fillType="evenOdd" android:pathData="M42 78L118 50L232 12L124 74L96 88Z">
+      <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="42" android:startY="12" android:endX="232" android:endY="12">
+          <item android:offset="0" android:color="#7a6cff" />
+          <item android:offset="0.22" android:color="#d44fb0" />
+          <item android:offset="0.46" android:color="#ff6a3d" />
+          <item android:offset="0.72" android:color="#ffb02e" />
+          <item android:offset="1" android:color="#fff1b8" />
         </gradient>
       </aapt:attr>
     </path>

@@ -1,5 +1,5 @@
 // One quest on the wrist: a tap adds a set or runs the timer, and when the count is in the arc is full and it confirms.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -124,7 +124,7 @@ import kotlinx.coroutines.launch
         Answer.Done -> close()
         Answer.Waiting -> {
           feel.performHapticFeedback(HapticFeedbackType.Confirm)
-          note = Note("Saved on your watch", if (Store.hasPass) "There is no signal: the System pays when it is back, and it has to be before midnight." else "Open Arc RPG on your phone before midnight, and the System pays it.")
+          note = Note("Saved on your watch", if (Store.hasPass) "There is no signal: the System pays when it is back, and it has to be before midnight." else "Open Rankborn on your phone before midnight, and the System pays it.")
         }
         is Answer.Refused -> { feel.performHapticFeedback(HapticFeedbackType.Reject); note = Note("Not paid", answer.why) }
       }

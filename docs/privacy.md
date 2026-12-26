@@ -3,7 +3,7 @@
 *Draft. Whoever publishes the app reads it, adds who they are and how to reach them, and puts it
 at a public address.*
 
-Arc RPG keeps what it needs to run your character, and nothing else. It has no ads, no
+Rankborn keeps what it needs to run your character, and nothing else. It has no ads, no
 analytics and no trackers, and your data is not sold or shared.
 
 ## What the server keeps

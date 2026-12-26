@@ -1,7 +1,7 @@
 // What the phone sends (apps/mobile/src/lib/wrist.ts) and what this watch counted on top of it. The app, its tile and its
 // complication share it. The Apple Watch has the same in targets/_shared/Wrist.swift: change the three together. The phone and
 // the watch are updated on their own, so what is added from here on needs a default.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import java.time.Instant
 import java.time.ZoneId
@@ -88,7 +88,7 @@ class Today(val day: Day, val counts: Counts, /** False on a day the phone has n
 }
 data class Words(val over: String, val title: String, val detail: String)
 /** What stands where no day is known. */
-val nobody = Words("Arc RPG", "Open the app", "on your phone first")
+val nobody = Words("Rankborn", "Open the app", "on your phone first")
 
 fun today(wrist: Wrist?, counts: Counts, now: Long, zone: ZoneId = ZoneId.systemDefault()): Today? {
   val first = wrist?.days?.firstOrNull() ?: return null

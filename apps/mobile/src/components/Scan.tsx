@@ -1,7 +1,7 @@
 // The body scan: the character in outline, each zone lit by its stat. Drawn from the figure in
 // docs/design/phone-mockup.html. Head: Resolve. Chest and arms: Strength. Abdomen: Core. Hips and
 // legs: Agility. The heart: Stamina. A line passes over it once, and each zone lights as it goes by.
-import { type Character, type Stat, benchmark, bodyAt, inBody, isMeasured } from '@arc-rpg/rules';
+import { type Character, type Stat, benchmark, bodyAt, inBody, isMeasured } from '@rankborn/rules';
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, Extrapolation, interpolate, type SharedValue, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';

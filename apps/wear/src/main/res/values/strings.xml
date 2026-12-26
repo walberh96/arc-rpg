@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What the system shows of the app. The screens' own words are in the code, beside the rules they follow. -->
 <resources>
-  <string name="app_name">Arc RPG</string>
+  <string name="app_name">Rankborn</string>
   <string name="today">Today\'s quest</string>
   <string name="tile_about">The day\'s heat and the next quest</string>
 </resources>

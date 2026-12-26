@@ -1,6 +1,6 @@
 // What a confirmation paid, one moment after another, each larger than the one before: the quest in a System window,
 // the day cleared in a hot sheet, the level on the whole screen. docs/concept.md, "Moments".
-import { benchmark, bodyAt, inBody, isMeasured, xpToClear } from '@arc-rpg/rules';
+import { benchmark, bodyAt, inBody, isMeasured, xpToClear } from '@rankborn/rules';
 import { type ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedProps, useSharedValue, withDelay, withTiming, ZoomIn } from 'react-native-reanimated';
@@ -78,7 +78,7 @@ export function Reward({ payout, heat, next, onNext, onPoints, onClose }: {
 
 const Arc = Animated.createAnimatedComponent(Path);
 const ARC_LENGTH = 103;
-/** The mark's open arc, drawn around the new rank while the hand feels it grow. */
+/** An open arc, as the day's ring, drawn around the new rank while the hand feels it grow. */
 function RankArt({ rank }: { rank: string }) {
   const { width } = useWindowDimensions(), size = Math.min(320, width - 48);
   const drawn = useSharedValue(0);

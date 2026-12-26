@@ -1,6 +1,6 @@
-// The tokens of docs/design/arc-rpg.css, as React Native needs them. A new colour or size goes into
-// arc-rpg.css first, then here.
-import type { Rank, Stat } from '@arc-rpg/rules';
+// The tokens of docs/design/rankborn.css, as React Native needs them. A new colour or size goes into
+// rankborn.css first, then here.
+import type { Rank, Stat } from '@rankborn/rules';
 
 export const C = {
   void: '#060b17',

@@ -1,5 +1,5 @@
 // The web: one wide page that looks at the character and changes nothing (docs/concept.md, "The first release").
-import '../../../../docs/design/arc-rpg.css';
+import '../../../../docs/design/rankborn.css';
 import '../web/web.css';
 import { ChakraPetch_700Bold } from '@expo-google-fonts/chakra-petch/700Bold';
 import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';

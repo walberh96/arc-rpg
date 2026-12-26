@@ -1,6 +1,6 @@
 # Supabase
 
-The backend of Arc RPG, run locally in containers (`pnpm db:start`, ports 55320 to 55329). What
+The backend of Rankborn, run locally in containers (`pnpm db:start`, ports 55320 to 55329). What
 it takes to run it for real is in [../docs/going-live.md](../docs/going-live.md).
 
 - `migrations/`: four tables (the character, the day's quests, the System log and the weights)

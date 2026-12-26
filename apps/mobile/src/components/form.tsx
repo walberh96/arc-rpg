@@ -1,5 +1,5 @@
 // Form parts shared by creating the character, signing in and the Body tab.
-import { type Gear, type Limit, type Units, cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@arc-rpg/rules';
+import { type Gear, type Limit, type Units, cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@rankborn/rules';
 import { type ComponentRef, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { feel } from '../lib/feel';

@@ -1,7 +1,7 @@
 // Measuring a stat by doing it: the phone keeps the time and the person says how many. The starting test, a stat
 // measured again and an exam's task are all this one, so they all measure the same thing.
-import { type ExamTask, TEST_MAX, type Units, formatLift, kgToLb, lbToKg, onScale } from '@arc-rpg/rules';
-import { HOW } from '@arc-rpg/rules/howto';
+import { type ExamTask, TEST_MAX, type Units, formatLift, kgToLb, lbToKg, onScale } from '@rankborn/rules';
+import { HOW } from '@rankborn/rules/howto';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';

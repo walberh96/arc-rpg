@@ -1,5 +1,5 @@
 // The days that were trained, month by month, and everything done since the character was made.
-import { QUEST_STATS, addDays, formatAmount, weekday } from '@arc-rpg/rules';
+import { QUEST_STATS, addDays, formatAmount, weekday } from '@rankborn/rules';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';

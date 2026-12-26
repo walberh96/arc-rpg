@@ -2,7 +2,7 @@
 import {
   type Character, type ExamTask, type Limit, type Measured, POINTS_PER_LEVEL, POINTS_PER_RANK, POINTS_PER_STREAK_MARK, type Stat, type SwapReason, type Units,
   type Unlock, benchmark, bodyAt, formatAmount, formatLift, formatWeight, getWorkout, inBody, isMeasured,
-} from '@arc-rpg/rules';
+} from '@rankborn/rules';
 import type { LogEvent, ServerQuest } from './supabase';
 import { RANK_NAME, STAT_NAME } from './theme.ts';
 

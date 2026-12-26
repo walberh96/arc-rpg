@@ -16,7 +16,7 @@ val phoneKey = file("../mobile/android/app/debug.keystore")
 val mine = Properties().apply { file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
 
 android {
-  namespace = "com.walberh96.arcrpg"
+  namespace = "com.walberh96.rankborn"
   compileSdk = 37
   defaultConfig {
     applicationId = (expo["android"] as Map<*, *>)["package"] as String

@@ -15,7 +15,7 @@
   <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" tools:ignore="HighSamplingRate" />
 
   <application
-    android:name=".ArcRpg"
+    android:name=".Rankborn"
     android:allowBackup="false"
     android:fullBackupContent="false"
     android:dataExtractionRules="@xml/backup"

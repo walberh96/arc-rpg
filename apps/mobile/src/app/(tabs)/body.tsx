@@ -1,6 +1,6 @@
 // Body: the weight, and everything the person sets. Each row opens a sheet that saves by itself. Limits, gear and rest
 // days shape the days from tomorrow on.
-import { QUEST_STATS, type Units, formatHeight, isMeasured } from '@arc-rpg/rules';
+import { QUEST_STATS, type Units, formatHeight, isMeasured } from '@rankborn/rules';
 import Constants from 'expo-constants';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
@@ -82,7 +82,7 @@ export default function BodyScreen() {
           <Row line label="Account" detail={!user ? 'Not known without signal' : linked ? `Linked to ${user.email}` : 'No email linked'} onPress={() => open('account')} />
           <Row line label="Delete my character" detail="And everything the server keeps about you" onPress={() => open('delete')} />
         </Group>
-        <Text style={type.muted}>Arc RPG {Constants.expoConfig?.version}. The workouts are general, not medical advice. If something hurts, stop.</Text>
+        <Text style={type.muted}>Rankborn {Constants.expoConfig?.version}. The workouts are general, not medical advice. If something hurts, stop.</Text>
       </ScrollView>
       <Sheet visible={sheet.open} onClose={close}><View key={sheet.n} style={{ gap: 14 }}>{editor[sheet.what]}</View></Sheet>
     </SafeAreaView>
@@ -199,7 +199,7 @@ function EditTell({ today, done }: Edit) {
       )}
       {refused && (
         <>
-          <Said style={type.alert}>The phone doesn&apos;t let Arc RPG send notifications. You can allow them in its settings.</Said>
+          <Said style={type.alert}>The phone doesn&apos;t let Rankborn send notifications. You can allow them in its settings.</Said>
           <Btn label="Open the settings" block onPress={() => Linking.openSettings()} />
         </>
       )}
@@ -228,9 +228,9 @@ function Health({ done }: { done: () => void }) {
   return (
     <>
       <Title>{on ? 'Apple Health is connected' : 'Apple Health is not connected'}</Title>
-      <Text style={type.body}>Arc RPG reads two things and writes none. Your weight, to follow it here. And the workouts of the day: a run, a walk or a ride you already did is offered when it is that day&apos;s quest. The workouts never leave this phone.</Text>
+      <Text style={type.body}>Rankborn reads two things and writes none. Your weight, to follow it here. And the workouts of the day: a run, a walk or a ride you already did is offered when it is that day&apos;s quest. The workouts never leave this phone.</Text>
       {note ? <Said style={type.body}>{note}</Said> : null}
-      <Text style={type.muted}>If nothing comes, look at what it may read: in the Health app, your picture, then Apps, then Arc RPG.</Text>
+      <Text style={type.muted}>If nothing comes, look at what it may read: in the Health app, your picture, then Apps, then Rankborn.</Text>
       <Foot>
         <Btn label="Done" kind="primary" block onPress={done} />
         {on && <Btn label="Stop reading it" kind="quiet" onPress={() => { leaveHealth(); done(); }} />}

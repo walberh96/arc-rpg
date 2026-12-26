@@ -1,5 +1,5 @@
 // The character sheet: the rank, the body scan, each stat with what it means in the body, and what is still ahead.
-import { type Measured, RANK_BARS, XP_PER_PLACED_POINT, benchmark, isMeasured, nextUnlocks } from '@arc-rpg/rules';
+import { type Measured, RANK_BARS, XP_PER_PLACED_POINT, benchmark, isMeasured, nextUnlocks } from '@rankborn/rules';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';

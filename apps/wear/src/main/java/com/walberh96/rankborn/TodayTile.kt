@@ -1,5 +1,5 @@
 // The tile, one swipe from the watch face: the day's heat, the next quest, and the way to it.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.content.ComponentName
 import androidx.compose.ui.graphics.Color
@@ -47,7 +47,7 @@ class TodayTile : Material3TileService(
 ) {
   override suspend fun MaterialScope.tileResponse(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile = tile(
     timeline(
-      timelineEntry(face(nobody, "", 0f, "Arc RPG: open it on your phone first", "Open")),
+      timelineEntry(face(nobody, "", 0f, "Rankborn: open it on your phone first", "Open")),
       *glances().map { timelineEntry(face(it.words, it.tally, it.heat, it.says, if (it.open) "Do it" else "Open"), timeInterval(it.from.milliseconds, it.until.milliseconds)) }.toTypedArray(),
     ),
   )
@@ -57,7 +57,7 @@ class TodayTile : Material3TileService(
       ActionBuilders.launchAction(ComponentName(this@TodayTile, MainActivity::class.java), mapOf(MainActivity.QUEST to ActionBuilders.stringExtra(NEXT))), id = "open",
     )
     return primaryLayout(
-      titleSlot = { text((if (tally.isEmpty()) "Arc RPG" else words.over).layoutString, typography = Typography.TITLE_SMALL, color = ink2.tile) },
+      titleSlot = { text((if (tally.isEmpty()) "Rankborn" else words.over).layoutString, typography = Typography.TITLE_SMALL, color = ink2.tile) },
       mainSlot = {
         row(
           width = expand(), height = expand(), modifier = LayoutModifier.contentDescription(says), verticalAlignment = LayoutElementBuilders.VERTICAL_ALIGN_CENTER,
@@ -79,7 +79,7 @@ class TodayTile : Material3TileService(
     )
   }
 
-  /** The mark's arc: its track, or the heat over it. */
+  /** The day's arc: its track, or the heat over it. */
   private fun arc(share: Float, colours: List<Pair<Float, Color>>?): LayoutElement {
     val line = ArcLine.Builder().setThickness(dp(7f)).setLength(degrees(270 * share))
     if (colours == null) line.setColor(ColorBuilders.argb(edge.copy(alpha = 0.45f).toArgb()))

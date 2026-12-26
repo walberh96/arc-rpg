@@ -1,4 +1,4 @@
-package com.walberh96.arcrpg.wear
+package com.walberh96.rankborn.wear
 
 import android.net.Uri
 import com.google.android.gms.tasks.Tasks

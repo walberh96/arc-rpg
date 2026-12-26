@@ -1,6 +1,6 @@
 // The watch: it is told each time the day changes, and it answers with what it counted and what was confirmed on it. A
 // message from the watch runs this with the phone in a pocket: an iPhone opens the app behind, and Android runs only this.
-import type { Paid } from '@arc-rpg/rules';
+import type { Paid } from '@rankborn/rules';
 import { countedAt } from './counts';
 import { type Counts, isDone, keyOf } from './day';
 import type { News, Payout } from './game';

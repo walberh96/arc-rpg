@@ -22,7 +22,7 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@arc-rpg/rules':
+      '@rankborn/rules':
         specifier: workspace:*
         version: link:../../packages/rules
       '@bacons/apple-targets':

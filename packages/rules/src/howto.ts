@@ -1,5 +1,5 @@
 // How each workout is done: three steps, the most common mistake and a figure that moves. Kept out of
-// index.ts, so the server does not load it: import it from '@arc-rpg/rules/howto'.
+// index.ts, so the server does not load it: import it from '@rankborn/rules/howto'.
 
 import type { Figure } from './figure.ts';
 import { agi } from './howto/agi.ts';

@@ -1,6 +1,6 @@
 # The README's pictures of the app, taken as the demo character plays its day: it signs in with a code, does its first
 # quest and passes the rank D exam. make.sh runs it, after `pnpm demo`. Not on a Sunday, the demo's rest day.
-appId: com.walberh96.arcrpg
+appId: com.walberh96.rankborn
 name: Pictures
 ---
 - runFlow: ../../.maestro/parts/open.yaml

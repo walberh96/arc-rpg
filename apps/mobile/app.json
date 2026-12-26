@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Arc RPG",
-    "slug": "arc-rpg",
+    "name": "Rankborn",
+    "slug": "rankborn",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.walberh96.arcrpg",
+      "bundleIdentifier": "com.walberh96.rankborn",
       "icon": {
         "light": "./assets/icon.png",
         "dark": "./assets/icon.png",
@@ -16,7 +16,7 @@
       },
       "entitlements": {
         "com.apple.security.application-groups": [
-          "group.com.walberh96.arcrpg"
+          "group.com.walberh96.rankborn"
         ]
       },
       "infoPlist": {
@@ -82,7 +82,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.walberh96.arcrpg",
+      "package": "com.walberh96.rankborn",
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
       ]
@@ -91,12 +91,12 @@
       "favicon": "./assets/favicon.png",
       "output": "single",
       "bundler": "metro",
-      "name": "Arc RPG",
-      "description": "Your character in Arc RPG on a wide screen: today's quest, your stats, the days you trained and everything you have done.",
+      "name": "Rankborn",
+      "description": "Your character in Rankborn on a wide screen: today's quest, your stats, the days you trained and everything you have done.",
       "themeColor": "#0b1326",
       "backgroundColor": "#0b1326"
     },
-    "scheme": "arcrpg",
+    "scheme": "rankborn",
     "plugins": [
       "expo-router",
       "expo-sqlite",
@@ -120,7 +120,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Arc RPG reads your body weight, to draw it, and your workouts of the day, so a run you already did counts for its quest.",
+          "NSHealthShareUsageDescription": "Rankborn reads your body weight, to draw it, and your workouts of the day, so a run you already did counts for its quest.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }
@@ -131,7 +131,7 @@
       [
         "expo-widgets",
         {
-          "groupIdentifier": "group.com.walberh96.arcrpg",
+          "groupIdentifier": "group.com.walberh96.rankborn",
           "enableAndroid": true,
           "widgets": [
             {

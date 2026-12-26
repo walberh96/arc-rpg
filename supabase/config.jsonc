@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "arc-rpg",
+  "project_id": "rankborn",
 
   "api": {
     "enabled": true,
@@ -285,8 +285,8 @@
 
       // The app signs in and links an email with the 6-digit code these carry: there is no web page for a link.
       "template": {
-        "magic_link": { "subject": "Your Arc RPG code", "content_path": "./supabase/templates/magic_link.html" },
-        "email_change": { "subject": "Keep your Arc RPG character", "content_path": "./supabase/templates/email_change.html" }
+        "magic_link": { "subject": "Your Rankborn code", "content_path": "./supabase/templates/magic_link.html" },
+        "email_change": { "subject": "Keep your Rankborn character", "content_path": "./supabase/templates/email_change.html" }
       },
 
       // Uncomment to customize notification email template

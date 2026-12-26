@@ -1,4 +1,4 @@
-// The base components of docs/design/arc-rpg.css, drawn for React Native.
+// The base components of docs/design/rankborn.css, drawn for React Native.
 import { StatusBar } from 'expo-status-bar';
 import { Children, createContext, type ReactNode, use, useEffect, useId, useLayoutEffect, useState } from 'react';
 import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, Text as RNText, ScrollView, type StyleProp, StyleSheet, type TextProps, type TextStyle, useWindowDimensions, View, type ViewProps, type ViewStyle } from 'react-native';
@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Polygon, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { feel } from '../lib/feel';
-import { C, CUT, F, HOT, RAMP, TARGET, THERMAL } from '../lib/theme';
+import { C, CUT, F, HOT, RAMP, TARGET } from '../lib/theme';
+import { type Drawing, PAINT } from './brand';
 
 /** How far a text may grow with the phone's text size: the larger it already is, the less, as the system's own styles do. */
 export const grows = (fontSize = 16): number => (fontSize >= 40 ? 1.15 : fontSize >= 22 ? 1.4 : 2);
@@ -221,20 +222,22 @@ export function Moment({ visible, label, figure, art, title, children, actions, 
   );
 }
 
-/** The mark: an open arc in the ramp's colours. */
-export function Mark({ size = 92 }: { size?: number }) {
-  const id = 'g' + useId().replace(/[^a-zA-Z0-9]/g, ''); // SVG ids must be plain: React's carry colons
+/** The name or the logo, as docs/design/brand.mjs draws them. */
+export function Brand({ art, height }: { art: Drawing; height: number }) {
+  const id = 'b' + useId().replace(/[^a-zA-Z0-9]/g, ''); // SVG ids must be plain: React's carry colons
+  const used = [...new Set(art.layers.map(([paint]) => paint).filter(p => p in PAINT))];
   return (
-    <Svg width={size} height={size} viewBox="0 0 88 88">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="1" x2="1" y2="0">
-          <Stop offset="0" stopColor={THERMAL[0][1]} />
-          <Stop offset="0.5" stopColor={THERMAL[2][1]} />
-          <Stop offset="1" stopColor={THERMAL[4][1]} />
-        </LinearGradient>
-      </Defs>
-      <Path d="M22 50A22 22 0 1 1 46 71" fill="none" stroke={`url(#${id})`} strokeWidth={9} strokeLinecap="round" />
-    </Svg>
+    <View accessible accessibilityRole="image" accessibilityLabel="Rankborn">
+      <Svg width={height * art.ratio} height={height} viewBox={art.box}>
+        <Defs>
+          {used.map(p => {
+            const [[x1, y1], [x2, y2], stops] = PAINT[p];
+            return <LinearGradient key={p} id={id + p} x1={x1} y1={y1} x2={x2} y2={y2}>{stops.map(([at, colour]) => <Stop key={at} offset={at} stopColor={colour} />)}</LinearGradient>;
+          })}
+        </Defs>
+        {art.layers.map(([paint, d], i) => <Path key={i} d={d} fill={paint in PAINT ? `url(#${id + paint})` : paint} fillRule="evenodd" />)}
+      </Svg>
+    </View>
   );
 }
 

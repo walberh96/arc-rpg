@@ -1,5 +1,5 @@
 {
-  "name": "arc-rpg",
+  "name": "rankborn",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.5.0",
@@ -16,7 +16,7 @@
     "export:web": "pnpm --filter mobile exec expo export -p web",
     "wear": "cd apps/wear && ./gradlew installDebug",
     "wear:check": "cd apps/wear && ./gradlew testDebugUnitTest lintDebug assembleDebug",
-    "wear:day": "adb shell am broadcast --include-stopped-packages -n com.walberh96.arcrpg/.Put --es wrist $(node apps/wear/day.ts | base64)",
+    "wear:day": "adb shell am broadcast --include-stopped-packages -n com.walberh96.rankborn/.Put --es wrist $(node apps/wear/day.ts | base64)",
     "db:start": "supabase start -x vector,logflare && pnpm env:local",
     "db:stop": "supabase stop",
     "env:local": "supabase status -o env | sed -n -e 's/^API_URL=/EXPO_PUBLIC_SUPABASE_URL=/p' -e 's/^PUBLISHABLE_KEY=/EXPO_PUBLIC_SUPABASE_KEY=/p' > apps/mobile/.env.local"

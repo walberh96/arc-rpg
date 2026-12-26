@@ -1,5 +1,5 @@
 // The days trained, as a grid of weeks. Pure, for the page and its test.
-import { addDays, weekday } from '@arc-rpg/rules';
+import { addDays, weekday } from '@rankborn/rules';
 import type { DayRow } from '../lib/supabase';
 
 export type Day = { day: string; quests: DayRow[]; done: number; ahead: boolean };

@@ -2,6 +2,6 @@
 <!-- How the phone finds this app on the watch: apps/mobile/modules/wear-link has its own. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@array/android_wear_capabilities">
   <string-array name="android_wear_capabilities" translatable="false">
-    <item>arc_rpg_watch</item>
+    <item>rankborn_watch</item>
   </string-array>
 </resources>

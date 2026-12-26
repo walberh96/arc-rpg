@@ -20,7 +20,7 @@ struct FaceView: View {
   @Environment(\.widgetFamily) private var family
   let entry: Entry
 
-  private var words: (over: String, title: String, detail: String) { entry.today?.words ?? ("Arc RPG", "Open the app", "on your phone first") }
+  private var words: (over: String, title: String, detail: String) { entry.today?.words ?? ("Rankborn", "Open the app", "on your phone first") }
   private var heat: Double { entry.today?.heat(at: entry.date) ?? 0 }
   private var count: String { entry.today.map { $0.day.quests.isEmpty ? "" : "\($0.confirmed)/\($0.day.quests.count)" } ?? "" }
 
@@ -50,7 +50,7 @@ struct FaceView: View {
   }
 }
 
-@main struct ArcRPGFace: Widget {
+@main struct RankbornFace: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "today", provider: Provider()) { FaceView(entry: $0) }
       .configurationDisplayName("Today's quest")

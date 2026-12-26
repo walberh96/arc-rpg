@@ -1,6 +1,6 @@
 // The way between this watch and the phone, over Google's Data Layer: apps/mobile/modules/wear-link is the phone's end.
 // What is left there is kept until the other side has it, with either app closed.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import android.content.Intent
 import androidx.concurrent.futures.await
@@ -26,7 +26,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class Confirmed(val confirm: String, val progress: Double)
 
 object Phone {
-  private const val APP = "arc_rpg_phone"
+  private const val APP = "rankborn_phone"
   private val data get() = Wearable.getDataClient(Store.app)
   private val apps get() = Wearable.getCapabilityClient(Store.app)
 
@@ -58,7 +58,7 @@ object Phone {
   /** Opens the app on the phone, or its page in the store when the phone does not have it. False when no phone is near. */
   suspend fun open(): Boolean = quietly {
     val there = apps.getCapability(APP, CapabilityClient.FILTER_ALL).await().nodes.isNotEmpty()
-    val page = (if (there) "arcrpg://today" else "market://details?id=${Store.app.packageName}").toUri()
+    val page = (if (there) "rankborn://today" else "market://details?id=${Store.app.packageName}").toUri()
     RemoteActivityHelper(Store.app).startRemoteActivity(Intent(Intent.ACTION_VIEW, page).addCategory(Intent.CATEGORY_BROWSABLE)).await()
     true
   } ?: false

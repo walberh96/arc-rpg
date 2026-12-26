@@ -1,6 +1,6 @@
 // The quest being done, outside the app: its timer or the rest between two sets on the Lock Screen and in the Dynamic
 // Island, and a notification when it ends, for the phone that is locked in a pocket.
-import { formatAmount, type Measured } from '@arc-rpg/rules';
+import { formatAmount, type Measured } from '@rankborn/rules';
 import * as Notifications from 'expo-notifications';
 import { questLive } from '../widgets';
 import { type Counts, keyOf } from './day';
@@ -44,7 +44,7 @@ async function show(live: Live | null) {
   if (was && of === q.id) { await was.update(props, new Date(until)); return; }
   await was?.end('immediate');
   mine = undefined;
-  mine = questLive.start(props, `arcrpg://quest/${q.id}`, new Date(until)); // throws when the person turned Live Activities off
+  mine = questLive.start(props, `rankborn://quest/${q.id}`, new Date(until)); // throws when the person turned Live Activities off
   of = q.id;
 }
 

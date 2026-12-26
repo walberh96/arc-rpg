@@ -1,10 +1,11 @@
-# CLAUDE.md — Arc RPG
+# CLAUDE.md — Rankborn
 
-A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, public, at
-`~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app's first
+A fitness app that plays like a role-playing game: `walberh96/rankborn`, public, at
+`~/Projects/Personal/rankborn`. A pnpm monorepo, scaffolded on 2026-12-16; the app's first
 loop was built on 2026-12-17, and the rest on 2026-12-24 and 25: live tests, 102 workouts with a
 moving figure each, history, notices, widgets, Apple Health, the web page, the Apple Watch app,
-Android and its watches. It was called Stoke until 2026-12-17.
+Android and its watches. It was called Stoke until 2026-12-17 and Arc RPG until
+2026-12-26.
 
 ## Where things are
 
@@ -16,7 +17,7 @@ Every file opens with a comment that says what it is for: read that before guess
     its code), `(tabs)/` with `today`, `character` and `body`, `quest/[id]` (counting, How, the
     swap, confirming), `history`, `log`. `_layout.web.tsx` and `index.web.tsx` are the web page:
     one read-only page, its parts in `src/web/`.
-  - `src/components/`: `ui.tsx` (the base components of `arc-rpg.css`), `LiveTest`, `Exam`,
+  - `src/components/`: `ui.tsx` (the base components of `rankborn.css`), `LiveTest`, `Exam`,
     `Reward`, `News`, `Scan`, `Figure`, `form` and the rest.
   - `src/lib/`: `game.tsx` (today's data shared by every screen, and `act()`), `counts.ts` (what is
     counted on this phone), `outside.ts` (what leaves the app when the day changes: notices,
@@ -24,7 +25,7 @@ Every file opens with a comment that says what it is for: read that before guess
     `wrist.ts` (the day in words for the widgets and the watches), `wristTalk.ts` (what a watch asks
     the phone, over `wristLink.ts`: WatchConnectivity or Google's Data Layer), `wristTask.android.ts`
     (the same with the app closed, started by `index.js`), `health.ts`, `words.ts`,
-    `theme.ts` (the tokens of `arc-rpg.css`), `supabase.ts`. A `.web.ts` beside a file is its
+    `theme.ts` (the tokens of `rankborn.css`), `supabase.ts`. A `.web.ts` beside a file is its
     version for a browser.
   - `src/widgets/`: the widgets and the Live Activity, in React with `expo-widgets`:
     `TodayQuest.tsx` for iOS, `TodayQuest.android.tsx` for Android.
@@ -36,7 +37,7 @@ Every file opens with a comment that says what it is for: read that before guess
   `Phone.kt` the Data Layer, `Wrist.kt` what the phone sends, `QuestScreen.kt` the count,
   `LiveService.kt` a timer or a rest with the wrist down, `Face.kt` the complication and
   `TodayTile.kt` the tile. `day.ts` makes the day it is tested with from the phone's own code.
-- `packages/rules` (`@arc-rpg/rules`): the rules of `docs/concept.md` as plain TypeScript, with
+- `packages/rules` (`@rankborn/rules`): the rules of `docs/concept.md` as plain TypeScript, with
   no build step: `scale.ts` (stats, ranks, levels), `units.ts`, `workouts.ts` (the table and
   the day's pick), `game.ts` (a character, issuing a day with decay, paying a confirmation,
   points, settings, swaps, full rest), `exam.ts` (measuring, benchmarks and rank exams),
@@ -58,10 +59,10 @@ Every file opens with a comment that says what it is for: read that before guess
 ## Commands
 
 ```sh
-dev up arc-rpg        # Supabase in containers, then Metro on :8083 in its Rex tab
+dev up rankborn        # Supabase in containers, then Metro on :8083 in its Rex tab
 pnpm env:local        # writes apps/mobile/.env.local (git-ignored) from the running Supabase; db:start runs it
-dev down arc-rpg --all  # stops both
-pnpm ios              # builds the development build onto the Arc RPG simulator
+dev down rankborn --all  # stops both
+pnpm ios              # builds the development build onto the Rankborn simulator
 pnpm demo             # makes "Kestrel", a character with weeks behind it: demo@example.test, code in the local inbox (:55324)
 pnpm test             # the rules' tests and the app's (Node's own test runner)
 pnpm test:server      # the server's end-to-end check; the local Supabase must be up
@@ -89,10 +90,10 @@ played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its 
   Live Activity are React, through `expo-widgets` (since 2026-12-24). HealthKit, the widgets and
   the watch need a development build, never Expo Go.
 - **Ports of its own:** Metro on 8083 and Supabase on 55320-55329. 8081, 8082 and 5432x
-  belong to other projects on this Mac. Its simulators are the devices named Arc RPG and Arc RPG
+  belong to other projects on this Mac. Its simulators are the devices named Rankborn and Rankborn
   Watch, paired; never use another project's.
 - **The server pays.** XP, stat progress and ranks are paid on Supabase, from
-  `@arc-rpg/rules`, so the phone, the watch and the web always agree. A device counts and
+  `@rankborn/rules`, so the phone, the watch and the web always agree. A device counts and
   confirms; it never grants: a client reads its own rows and writes only a quest's progress.
   Game logic goes in `packages/rules` with its test, never in a function or in SQL.
 - **The local edge runtime mounts each rules file it imports**, one by one, when the stack
@@ -113,7 +114,7 @@ played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its 
   `pnpm env:local`; it is never committed. Restart Metro after writing it. Its key is the
   publishable one (`EXPO_PUBLIC_SUPABASE_KEY`): Supabase retires `anon` and `service_role` in 2027.
 - **The Apple Watch app** is built with the phone's: `pnpm exec expo prebuild -p ios`, then the
-  `ArcRPG` scheme in Xcode onto the pair. A new target or a new file in `targets/` needs the
+  `Rankborn` scheme in Xcode onto the pair. A new target or a new file in `targets/` needs the
   prebuild again.
 - **Android** builds with `pnpm exec expo prebuild -p android` and `./gradlew :app:assembleDebug
   -PreactNativeArchitectures=arm64-v8a` in `apps/mobile/android`, with
@@ -123,9 +124,9 @@ played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its 
   A release build talks to the local server only with `android:usesCleartextTraffic="true"` put by
   hand in the generated manifest. The emulator is not kept on this Mac (it and Gradle's cache take
   8 GB). It comes back with `sdkmanager "emulator" "system-images;android-36;google_apis;arm64-v8a"` and
-  `avdmanager create avd -n Arc_RPG -d pixel_8 -k "system-images;android-36;google_apis;arm64-v8a"`, both
+  `avdmanager create avd -n Rankborn -d pixel_8 -k "system-images;android-36;google_apis;arm64-v8a"`, both
   in `$ANDROID_HOME/cmdline-tools/latest/bin`, and starts with `$ANDROID_HOME/emulator/emulator -avd
-  Arc_RPG`.
+  Rankborn`.
 - **The Wear OS app** finds the phone only with the same package and the same key: its debug build
   signs with the generated `apps/mobile/android/app/debug.keystore`, so prebuild Android first. Phone
   and watch update apart: a new field in what the phone sends needs a default in `Wrist.kt`, and
@@ -135,7 +136,7 @@ played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its 
   no local server: it goes through the phone. Two emulators are joined only by hand: `tools/wear-pair` in the vault's folder of
   the project does it and says how. The watches come back with
   `sdkmanager "system-images;android-37.0;android-wear-signed;arm64-v8a"` (Wear OS 3 is
-  `system-images;android-30;android-wear;arm64-v8a`) and `avdmanager create avd -n Arc_RPG_Watch -d wearos_large_round -k <that image>`.
+  `system-images;android-30;android-wear;arm64-v8a`) and `avdmanager create avd -n Rankborn_Watch -d wearos_large_round -k <that image>`.
 - **When the app runs code older than the files**, Metro kept a stale copy (it happened
   twice on 2026-12-17): restart it with `--clear` (`pnpm exec expo start --port 8083
   --dev-client --clear` in `apps/mobile`) and reopen the app before debugging anything.
@@ -146,13 +147,15 @@ played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its 
 - **The idea is [docs/concept.md](docs/concept.md)**: the loop, the rules and their numbers,
   and what was decided against. A rule that changes is changed there first, then in
   `packages/rules` with its test.
-- **The design is [docs/design/](docs/design/).** `arc-rpg.css` is the one source of tokens and
+- **The design is [docs/design/](docs/design/).** `rankborn.css` is the one source of tokens and
   base components; `phone-mockup.html` and `design-system.html` are built only from it. A new
-  colour, size or component goes into `arc-rpg.css` first, then into
+  colour, size or component goes into `rankborn.css` first, then into
   `apps/mobile/src/lib/theme.ts` or `ui.tsx`, then into a screen. Its four rules:
   thermal colour is today's effort and nothing else, no state by colour alone, 48px targets,
   no text under 13px. The look he chose on 2026-12-17: dark blue, cut-corner panels, Chakra
-  Petch, a body-scan figure as the character sheet, an open arc as the mark.
+  Petch, a body-scan figure as the character sheet. **The name and the logo are drawn, never typed**
+  (2026-12-26): `docs/design/brand.mjs` is their one source and writes the SVGs, the app's
+  `brand.ts` and the Wear OS drawables; `make-icons.sh` runs it and makes the icons.
 - **The README's pictures are the app's own** (`docs/screenshots/`). `make.sh` plays the demo's day
   on the simulator with `app.yaml`, draws the moving figures from the rules and builds the
   banner; the Lock Screen, the Home Screen, the watch, Android and the web are taken by hand and
@@ -160,10 +163,10 @@ played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its 
 - **The System is a pop-up with text.** It has no voice and no personality.
 - **The prototype shows the idea, not the design.**
   `docs/prototype/first-prototype.html` is where the concept was read from: do not copy its
-  screens. It still carries the first working name, Stoke; the app is Arc RPG since
-  2026-12-17.
+  screens. It still carries the first working name, Stoke; the app is Rankborn since
+  2026-12-26.
 - **The two design pages are also published** as claude.ai artifacts for him to look at; the
   vault's note of the project has their links. After changing a page, publish it again with
-  `arc-rpg.css` beside it.
+  `rankborn.css` and `brand/` beside it.
 - **Commits carry no `Co-Authored-By` trailer** and no "Generated with" footer. A commit
   message is a sentence that says what changed.

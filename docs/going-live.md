@@ -38,7 +38,7 @@ are wrong for a public one. Give the hosted project its own, at the end of that 
         "max_frequency": "1m",
         "smtp": {
           "enabled": true, "host": "<host>", "port": 587, "user": "<user>",
-          "pass": "env(SMTP_PASS)", "admin_email": "<sender>", "sender_name": "Arc RPG"
+          "pass": "env(SMTP_PASS)", "admin_email": "<sender>", "sender_name": "Rankborn"
         }
       }
     }
@@ -82,9 +82,9 @@ until it does.
 ## 2. The iPhone and the Apple Watch
 
 1. In `apps/mobile/app.json`, add the team's id as `ios.appleTeamId`.
-2. In the Apple Developer account, four identifiers: `com.walberh96.arcrpg`, its `.watch`, its
+2. In the Apple Developer account, four identifiers: `com.walberh96.rankborn`, its `.watch`, its
    `.watch.face` and its `.ExpoWidgetsTarget`. All four share the App Group
-   `group.com.walberh96.arcrpg`, and the first one also has HealthKit. EAS can make them when it
+   `group.com.walberh96.rankborn`, and the first one also has HealthKit. EAS can make them when it
    signs the build.
 3. The app reads the server's address when it is built. Both values are public by design:
 
@@ -173,4 +173,6 @@ person's token and never a cookie.
 - **A license**, if others may use the code. Without one, nobody may.
 - **A privacy policy at a public address.** Apple and Google ask for one; [privacy.md](privacy.md) is the
   draft.
-- **The name.** Whether Arc RPG is free in the stores and as a trademark is still open.
+- **The name.** On 2026-12-26 no app was called Rankborn on the US App Store, Google Play or Steam, and
+  rankborn.com and rankborn.app were free. Still open: the US trademark office's own search
+  (tmsearch.uspto.gov), the stores of other countries, and registering the two domains.

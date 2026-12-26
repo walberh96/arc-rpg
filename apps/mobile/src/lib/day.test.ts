@@ -1,7 +1,7 @@
 // What a phone counts and what Apple Health hands over, brought to what the game counts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type Quest, createCharacter, startDay } from '@arc-rpg/rules';
+import { type Quest, createCharacter, startDay } from '@rankborn/rules';
 import { counted, isStale, lastOfEachDay, minutesOf, timed, unheard, whereabouts, withMine } from './day.ts';
 
 const at = (time: string, day = '2026-12-14') => new Date(`${day}T${time}:00`);

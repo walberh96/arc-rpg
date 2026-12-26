@@ -1,5 +1,5 @@
 // The day as the phone sends it, and what is counted here on top. `pnpm wear:check` runs it with no watch.
-package com.walberh96.arcrpg
+package com.walberh96.rankborn
 
 import java.time.LocalDateTime
 import java.time.ZoneId

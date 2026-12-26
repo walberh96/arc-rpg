@@ -1,6 +1,6 @@
 // A day as a widget shows it, worked out here so the widget only lays it out. Seven days are written ahead, as the
 // notices are: at midnight the widget turns to the next day's quests by itself, without the app or a server.
-import { addDays, formatAmount, type Quest, startDay } from '@arc-rpg/rules';
+import { addDays, formatAmount, type Quest, startDay } from '@rankborn/rules';
 import { heatOf, isDone, nextQuest } from './day.ts';
 import type { Today } from './supabase';
 import { C, HOT_STOPS, heatColour, mix } from './theme.ts';
@@ -20,7 +20,7 @@ export type Glance = {
 /** Before there is a character on this phone. */
 export const NO_GLANCE: Glance = {
   heat: 0, colour: C.t1, face: [C.surface, C.surface], ink: C.ink, ink2: C.ink2, count: '',
-  over: 'Arc RPG', title: 'Open the app', detail: 'Your daily quest shows here', list: [], url: 'arcrpg://',
+  over: 'Rankborn', title: 'Open the app', detail: 'Your daily quest shows here', list: [], url: 'rankborn://',
 };
 const DAYS = 7;
 
@@ -42,7 +42,7 @@ export function glance({ character: { streak, resting }, quests }: Ahead): Glanc
     count: quests.length ? `${quests.filter(isDone).length}/${quests.length}` : '',
     over, title, detail,
     list: quests.map(q => ({ name: nameOf(q.workout), amount: amount(q), done: isDone(q) })),
-    url: next?.id ? `arcrpg://quest/${next.id}` : 'arcrpg://today',
+    url: next?.id ? `rankborn://quest/${next.id}` : 'rankborn://today',
   };
 }
 

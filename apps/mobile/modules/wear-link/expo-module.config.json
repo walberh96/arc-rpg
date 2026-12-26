@@ -1,4 +1,4 @@
 {
   "platforms": ["android"],
-  "android": { "modules": ["com.walberh96.arcrpg.wear.WearLinkModule"] }
+  "android": { "modules": ["com.walberh96.rankborn.wear.WearLinkModule"] }
 }

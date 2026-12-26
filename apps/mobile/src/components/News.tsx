@@ -1,5 +1,5 @@
 // What happened while nobody was looking, told once, one System window at a time.
-import { RANK_BARS } from '@arc-rpg/rules';
+import { RANK_BARS } from '@rankborn/rules';
 import { router } from 'expo-router';
 import { heatOf } from '../lib/day';
 import { type News as Item, useGame } from '../lib/game';
