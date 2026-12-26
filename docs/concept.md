@@ -311,25 +311,31 @@ that ended, stats that slipped, an exam that opened.
 
 ## On the wrist
 
-The Apple Watch counts and confirms what the phone was issued. It holds no rule of the game: the
-phone sends it the days as words and numbers.
+The watch counts and confirms what the phone was issued. It holds no rule of the game: the phone
+sends it the days as words and numbers. There are two apps, and they do the same: one for the Apple
+Watch, beside an iPhone, and one for Wear OS, beside an Android phone: a Galaxy Watch from the 4
+on, a Pixel Watch, or any other with Wear OS 3 or later.
 
 - **Counting:** a tap adds a set, or two fingers tapped together on the watches that know the
-  gesture; the crown makes the set larger or smaller, and the rest between two sets counts down.
-  A timed quest goes on with the wrist down, and the wrist is tapped when the time is in. What
-  one device counts shows on the other as it is counted, and the last count stands.
+  gesture; the crown or the bezel makes the set larger or smaller, and the rest between two sets
+  counts down. A timed quest goes on with the wrist down, and the wrist is tapped when the time is
+  in. What one device counts shows on the other as it is counted, and the last count stands.
 - **Confirming:** the watch asks the server itself, with a pass the phone gave it, which lasts an
   hour. When the pass has ended it asks through the phone, which does not have to be open. Without
   signal the confirmation waits, and goes by itself when there is some, with the app closed too.
   After the pass has ended it goes when either app is opened. It has to arrive before midnight.
 - **The watch face** shows the ring with the quests confirmed, and the next quest.
+- **On Wear OS** the day also has a tile, one swipe from the watch face, which opens the next quest;
+  and a timer that is running leaves its mark on the face, to go back to it. The ground is black, as
+  those watches ask, and a quest's heat fills the arc around the glass.
 - Creating a character, placing points, swaps, tests and exams stay on the phone, which is where
   the day is issued too.
 
 ## The first release
 
-- **The phone first**, with the whole loop. Then the web, then the Apple Watch, then Android.
-- **Android has the whole loop of the phone.** It has no Apple Health and no watch.
+- **The phone first**, with the whole loop. Then the web, then the Apple Watch, then Android and
+  its watches.
+- **Android has the whole loop of the phone**, and a watch. It has no Apple Health.
 - **The web is read-only at first:** one page, opened with the email that keeps the character:
   the sheet, today's quest as the phone counts it, the days trained, the next unlocks, the
   weight, everything done and the System log. It never issues a day, because only the phone
@@ -385,4 +391,4 @@ The tokens, the components and their four rules (thermal is data, no state by co
   softens the penalty.
 - **Muscle coverage:** track which muscles each week's quests worked and steer the rotation
   toward whatever is behind. Today the order of the table does it.
-- **Health Connect and a Wear OS app**, so Android has the weight, the workouts and the wrist too.
+- **Health Connect**, so Android has the weight and the workouts too.

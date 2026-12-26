@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The watch app, its tile, its complication, and what runs with no screen. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-feature android:name="android.hardware.type.watch" />
+
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" /> <!-- the screen with the wrist down -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- A quest being done runs as Android's own kind of health service, and that kind asks for one of its sensor permissions.
+       This is the one that asks the person nothing. No sensor is read. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+  <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" tools:ignore="HighSamplingRate" />
+
+  <application
+    android:name=".ArcRpg"
+    android:allowBackup="false"
+    android:fullBackupContent="false"
+    android:dataExtractionRules="@xml/backup"
+    android:icon="@mipmap/ic_launcher"
+    android:label="@string/app_name"
+    android:supportsRtl="true"
+    android:theme="@style/Watch">
+    <!-- The character is made on the phone, and the day comes from there. -->
+    <meta-data android:name="com.google.android.wearable.standalone" android:value="false" />
+
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:taskAffinity="" android:theme="@style/Watch.Start">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+
+    <service android:name=".LiveService" android:exported="false" android:foregroundServiceType="health" />
+    <service android:name=".LeftJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+
+    <!-- Exported for Google Play services, and WearableListenerService answers nobody else. -->
+    <service android:name=".PhoneService" android:exported="true">
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+        <data android:scheme="wear" android:host="*" android:path="/wrist" />
+      </intent-filter>
+    </service>
+
+    <service android:name=".TodayTile" android:exported="true" android:label="@string/today" android:description="@string/tile_about" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+      <intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" /></intent-filter>
+      <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/tile_preview" tools:ignore="SquareAndRoundTilePreviews" /> <!-- one picture, for any shape -->
+    </service>
+
+    <service android:name=".Face" android:exported="true" android:icon="@drawable/ic_mark" android:label="@string/today" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+      <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" /></intent-filter>
+      <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT,LONG_TEXT" />
+      <!-- It is told when something changes, and seven days are written ahead. -->
+      <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+    </service>
+
+    <!-- Midnight moves with the clock: the days written ahead are written again. -->
+    <receiver android:name=".ClockChanged" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

@@ -2,7 +2,7 @@
 # Makes the README's pictures from the app itself, on the booted "Arc RPG" simulator with the stack up. It starts the demo
 # character over and plays its day (app.yaml), frames what it took, draws the moving figures and builds the banner.
 #   docs/screenshots/make.sh             everything
-#   docs/screenshots/make.sh frame <png> <name> [radius]    only frames a picture taken by hand: the Lock Screen, the watch, Android
+#   docs/screenshots/make.sh frame <png> <name> [radius]    only frames a picture taken by hand: the Lock Screen, the watches (a round one: 200), Android
 set -e
 here=${0:A:h}; root=${here:h:h}
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

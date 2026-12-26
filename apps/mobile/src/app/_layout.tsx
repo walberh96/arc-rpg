@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Btn, Text, type } from '../components/ui';
-import { GameProvider, useGame } from '../lib/game';
+import { GameProvider, reopen, useGame } from '../lib/game';
 import { useNoticeTaps } from '../lib/outside';
 import { write } from '../lib/store';
 import { C } from '../lib/theme';
@@ -66,7 +66,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Text style={type.h1}>Something broke</Text>
       <Text style={type.lead}>Nothing you confirmed is lost.</Text>
       <Text style={type.muted}>{error.message}</Text>
-      <Btn label="Try again" kind="primary" block onPress={() => { if (broke++) write('today', null); retry(); }} />
+      <Btn label="Try again" kind="primary" block onPress={() => { if (broke++) write('today', null); reopen(); retry(); }} />
     </View>
   );
 }

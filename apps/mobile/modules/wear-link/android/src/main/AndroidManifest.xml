@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <application>
+    <!-- Exported for Google Play services, and WearableListenerService answers nobody else. -->
+    <service android:name=".WearService" android:exported="true">
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+        <data android:scheme="wear" android:host="*" android:path="/ask" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+        <data android:scheme="wear" android:host="*" android:pathPrefix="/left" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

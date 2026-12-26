@@ -4,8 +4,9 @@ What it takes to go from this repo to a character on somebody's phone. Everythin
 today and nothing has been deployed: the functions were bundled with the hosted runtime's own
 image, and the rest of these steps come from the documentation and have not been run.
 
-Three accounts are needed, and only a person can open them: Supabase, the Apple Developer
-Program, and somewhere to send email from (any SMTP service).
+Four accounts are needed, and only a person can open them: Supabase, the Apple Developer Program,
+Google Play Console for Android and its watches, and somewhere to send email from (any SMTP
+service).
 
 ## 1. The server
 
@@ -78,7 +79,7 @@ where u.is_anonymous and u.created_at < now() - interval '30 days'
 a CAPTCHA; the app does not send one, so turning it on would close the door to new characters
 until it does.
 
-## 2. The phone and the watch
+## 2. The iPhone and the Apple Watch
 
 1. In `apps/mobile/app.json`, add the team's id as `ios.appleTeamId`.
 2. In the Apple Developer account, four identifiers: `com.walberh96.arcrpg`, its `.watch`, its
@@ -104,7 +105,57 @@ App Store Connect asks what the app collects. The answer is in [privacy.md](priv
 Apple names it, in `ios.privacyManifests` of `app.json`: a name, an email if the person links one,
 health and fitness data, and an id; none of it is used to track anybody.
 
-## 3. The web page
+## 3. Android and its watches
+
+The phone's app and the watch's are two builds of one listing. They find each other only when both
+have the same package, which is set, and the same signature, which is step 2.
+
+1. The phone's app, with the two values of the section before:
+
+   ```sh
+   eas build -p android --profile production
+   ```
+
+2. The watch's app is a Gradle project of its own, [`apps/wear`](../apps/wear), and EAS does not
+   build it. Sign it with the same upload key: `eas credentials`, Android, then the option that
+   downloads the credentials to `credentials.json`. Write what it says into
+   `apps/wear/keystore.properties`, which git ignores as it does the keystore:
+
+   ```properties
+   storeFile=<the path to the .jks>
+   storePassword=…
+   keyAlias=…
+   keyPassword=…
+   ```
+
+   ```sh
+   cd apps/wear && ./gradlew bundleRelease   # build/outputs/bundle/release
+   ```
+
+   Every upload needs a higher `versionCode` in `apps/wear/build.gradle.kts`. The watch's start at
+   300,000,001 so they never meet the phone's: Google Play takes both from one list.
+3. In Play Console, one app. Under its form factors add Wear OS, and send the watch's bundle to
+   [its own track](https://support.google.com/googleplay/android-developer/answer/13295490). Google
+   reviews it against [the quality list for
+   watches](https://developer.android.com/docs/quality-guidelines/wear-app-quality): the
+   description has to say that there is a tile and a complication, and the watch's screenshots are
+   square, with no frame around them.
+4. Three declarations in "App content": what is collected, which is in [privacy.md](privacy.md); the
+   [health apps form](https://support.google.com/googleplay/android-developer/answer/14738291), for
+   activity and fitness; and the [foreground
+   service](https://support.google.com/googleplay/android-developer/answer/13392821) of type health
+   that keeps a quest's timer running on the watch, with a video of it.
+5. A personal account opened since November 2023 needs [12 people in a closed test for 14
+   days](https://support.google.com/googleplay/android-developer/answer/14151465) before the app can
+   be public. Start it early.
+
+**A real watch first.** It needs no store: turn on wireless debugging in the watch's developer
+options, `adb pair` it, then `pnpm wear` with the phone's development build on its phone. Only there
+can these be checked: a Galaxy Watch's bezel, the double pinch, how the vibration feels, TalkBack,
+the battery a timer takes, and the phone and the watch joined by their own app. On emulators they
+were joined by hand.
+
+## 4. The web page
 
 ```sh
 EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_KEY=… pnpm export:web
@@ -114,12 +165,12 @@ It leaves the page in `apps/mobile/dist`, for any static host. Every address mus
 `index.html`. The functions accept a call from any page, because what they check is the
 person's token and never a cookie.
 
-## 4. Before inviting anyone
+## 5. Before inviting anyone
 
 - **Someone who trains people reads the workouts.** Nobody has: the table in
   `packages/rules/src/workouts.ts`, the how-tos beside it and what each workout is worth were
   written from published sources, and no trainer or physiotherapist has reviewed them.
 - **A license**, if others may use the code. Without one, nobody may.
-- **A privacy policy at a public address.** Apple asks for one; [privacy.md](privacy.md) is the
+- **A privacy policy at a public address.** Apple and Google ask for one; [privacy.md](privacy.md) is the
   draft.
 - **The name.** Whether Arc RPG is free in the stores and as a trademark is still open.

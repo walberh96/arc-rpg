@@ -25,6 +25,8 @@ export function wristOf(today: Today, rest: number, countedAt: Record<string, nu
             /** Held still: it starts after 3 seconds to get in position. */
             hold: q.unit === 'minutes' && q.stat !== 'sta',
             goal: q.goal, progress: q.progress, when: countedAt[key] ?? 0, done: isDone(q),
+            /** Confirmed here and not at the server yet, for want of signal: the watch may have some. */
+            waits: !!q.waiting,
             set: setSize(q.goal),
             /** With a weight, one they could lift this many times; 0 without. */
             load: wk && isLoaded(wk) ? loadFor(q.goal) : 0,

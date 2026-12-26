@@ -1,4 +1,5 @@
 // What leaves the app is worked out ahead with the rules, so it can be checked without a phone: `pnpm test`.
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, createCharacter, startDay, startRest } from '@arc-rpg/rules';
@@ -7,6 +8,7 @@ import { notices } from './notices.ts';
 import type { Today } from './supabase';
 import { lower, nameOf } from './words.ts';
 import { wristOf } from './wrist.ts';
+import { sample } from '../../../wear/day.ts';
 
 const MON = '2026-12-14', SUN = '2026-12-20', on = { on: true, hour: 7 }, at = (day: string, time: string) => new Date(`${day}T${time}:00`);
 function day(date: string, over: Partial<Today['character']> = {}): Today {
@@ -71,4 +73,9 @@ test('the watch is sent today to do, six days to look at, and no rule to work ou
   assert.deepEqual(w.days[0].quests.map(q => q.when), [0, 1000, 0, 0], 'the last count stands, so each says when it was made');
   assert.deepEqual(wristOf({ ...t, character: { ...t.character, streak: 8, lastCleared: MON } }, 45).days.map(d => d.streak).slice(0, 3), [8, 8, 0], 'a day let go ends it, and the next one says so');
   assert.ok(!JSON.stringify(w).includes('null'), 'Swift reads every field');
+});
+
+test('the Android watch is tested with the day this phone sends', () => {
+  const kept = readFileSync(new URL('../../../wear/src/test/resources/wrist.json', import.meta.url), 'utf8');
+  assert.deepEqual(JSON.parse(kept), sample(MON), 'apps/wear/day.ts says how to write it again, and then `pnpm wear:check`');
 });

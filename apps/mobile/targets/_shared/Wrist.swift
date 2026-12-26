@@ -9,7 +9,8 @@ struct Quest: Codable {
   let timed, hold: Bool
   /// `when` it was counted, on the phone, in milliseconds as JavaScript has them.
   let goal, progress, when: Double
-  let done: Bool
+  /// `waits`: the phone has it confirmed, and no signal to send it.
+  let done, waits: Bool
   let set, load: Int
 }
 
@@ -66,7 +67,7 @@ struct Today {
   }
 
   func isDone(_ q: Quest) -> Bool { q.done || counts.paid.contains(q.key) || counts.waiting.contains(q.key) }
-  func waits(_ q: Quest) -> Bool { counts.waiting.contains(q.key) && !counts.paid.contains(q.key) && !q.done }
+  func waits(_ q: Quest) -> Bool { !counts.paid.contains(q.key) && (q.waits || counts.waiting.contains(q.key) && !q.done) }
   func count(_ q: Quest, at now: Date = .now) -> Double {
     if isDone(q) { return q.goal }
     let kept = counts.when[q.key] ?? 0 > q.when ? counts.at[q.key] ?? 0 : q.progress

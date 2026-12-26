@@ -9,8 +9,8 @@ issues four quests a day, you do them and confirm them, and your numbers go up. 
 measurements of what your body can do today, your level comes from XP, and each rank from E
 to S is earned by passing an exam.
 
-It runs on the iPhone, on Android and on the Apple Watch, with widgets and a web page, over a
-server of its own.
+It runs on the iPhone and on Android, on the Apple Watch and on the Galaxy Watch (or any other with
+Wear OS), with widgets and a web page, over a server of its own.
 
 > **In development.** All of it works on simulators against a local server. Nothing is published
 > yet, and no trainer or physiotherapist has reviewed its workouts. What is left is in
@@ -39,8 +39,8 @@ every stat.
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/screenshots/lock.webp" width="156" alt="The Lock Screen: the timer of a quest running, and the day as a ring"> | <img src="docs/screenshots/widget.webp" width="156" alt="The Home Screen: a widget with the day's ring and its four quests"> | <img src="docs/screenshots/watch.webp" width="132" alt="The Apple Watch app counting a set"> | <img src="docs/screenshots/android.webp" width="156" alt="Android: Today at rank D, with the first of four quests done"> |
-| **The Lock Screen.** A timer or a rest runs there and in the Dynamic Island. | **The Home Screen.** The day warms up as you go. | **The watch.** It counts and confirms by itself. The crown sets the size of a set. | **Android.** The whole loop of the phone, with its own widget. |
+| <img src="docs/screenshots/lock.webp" width="156" alt="The Lock Screen: the timer of a quest running, and the day as a ring"> | <img src="docs/screenshots/widget.webp" width="156" alt="The Home Screen: a widget with the day's ring and its four quests"> | <img src="docs/screenshots/watch.webp" width="132" alt="The Apple Watch app counting a set"><br><br><img src="docs/screenshots/wear.webp" width="132" alt="The same on a round Wear OS watch: 60 of 95 calf raises, with the heat in the arc around the glass"> | <img src="docs/screenshots/android.webp" width="156" alt="Android: Today at rank D, with the first of four quests done"> |
+| **The Lock Screen.** A timer or a rest runs there and in the Dynamic Island. | **The Home Screen.** The day warms up as you go. | **The watch**, Apple's or Galaxy. It counts and confirms by itself. The crown or the bezel sizes a set. | **Android.** The whole loop of the phone, with its own widget. |
 
 <img src="docs/screenshots/web.webp" width="100%" alt="The web page: the character sheet, today's quests, the days trained and the next unlocks on a wide screen">
 
@@ -74,6 +74,8 @@ All of it, with its numbers, is in [docs/concept.md](docs/concept.md).
 - [`apps/mobile`](apps/mobile): the app for iOS and Android and the web page, in one Expo
   project. Widgets and the Live Activity are React too; the Apple Watch app and its face are
   SwiftUI, in [`targets/`](apps/mobile/targets).
+- [`apps/wear`](apps/wear): the watch app for people with an Android phone, with its tile and its
+  complication, in Kotlin and Compose. A Gradle project of its own.
 - [`supabase`](supabase): the server. A person can read their own rows and write one thing, how
   far a quest has got; five Edge Functions run the rules and pay, one transaction each.
 - [`docs`](docs): the [concept](docs/concept.md), the [design](docs/design) (tokens, components
@@ -83,14 +85,21 @@ All of it, with its numbers, is in [docs/concept.md](docs/concept.md).
 
 ## Running it
 
-Node 24 (`.nvmrc`), pnpm 11, a container engine for Supabase, and Xcode for the iPhone and the
-watch, or the Android SDK.
+Node 24 (`.nvmrc`), pnpm 11, a container engine for Supabase, and Xcode for the iPhone and the Apple
+Watch, or the Android SDK and Java 17 for Android and its watches.
 
 ```sh
 pnpm install
 pnpm db:start      # the local Supabase, and the address the app reads
 pnpm ios           # builds the app onto a simulator and starts Metro on 8083
 pnpm demo          # a character with weeks behind it: sign in with demo@example.test, code at 127.0.0.1:55324
+```
+
+For a Wear OS watch or its emulator, connected with `adb`:
+
+```sh
+pnpm wear          # builds the watch app and installs it
+pnpm wear:day      # gives it a day to play, with no phone beside it
 ```
 
 The app needs a development build; Expo Go cannot run it. The web page opens at
@@ -100,8 +109,9 @@ The app needs a development build; Expo Go cannot run it. The web page opens at
 pnpm test          # the rules and the app's own logic
 pnpm test:server   # days played end to end on the local server, and everything it must refuse
 pnpm lint && pnpm typecheck && pnpm typecheck:server && pnpm typecheck:watch
+pnpm wear:check    # the Wear OS app: its tests, its lint and the build
 maestro test .maestro/first-day.yaml   # the first day, on a phone
 ```
 
-GitHub runs all but the last on every push, and the watch's types when its code changes. The
+GitHub runs all but the last on every push; each watch app is checked when its code changes. The
 pictures on this page are the app's own, made by [`docs/screenshots/make.sh`](docs/screenshots/make.sh).

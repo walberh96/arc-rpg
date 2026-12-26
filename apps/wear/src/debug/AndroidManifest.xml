@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in a build for developing: the local server speaks plain http, and a day can be put here with no phone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <application android:usesCleartextTraffic="true" tools:ignore="UnusedAttribute">
+    <receiver android:name=".Put" android:exported="true" tools:ignore="ExportedReceiver">
+      <intent-filter><action android:name="com.walberh96.arcrpg.PUT" /></intent-filter>
+    </receiver>
+  </application>
+</manifest>

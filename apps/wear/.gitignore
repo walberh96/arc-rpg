@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# The key that signs a release (docs/going-live.md).
+keystore.properties
+*.jks

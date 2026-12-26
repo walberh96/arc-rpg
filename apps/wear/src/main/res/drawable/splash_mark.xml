@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark while the app opens. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+  <group android:translateX="-11.20" android:translateY="-15.20" android:scaleX="0.8" android:scaleY="0.8">
+    <path android:pathData="M22 50A22 22 0 1 1 46 71" android:strokeWidth="9" android:strokeLineCap="round">
+      <aapt:attr name="android:strokeColor">
+        <gradient android:type="linear" android:startX="22" android:startY="71" android:endX="66" android:endY="28">
+          <item android:offset="0" android:color="#3f7bff" />
+          <item android:offset="0.5" android:color="#d44fb0" />
+          <item android:offset="1" android:color="#ffb02e" />
+        </gradient>
+      </aapt:attr>
+    </path>
+  </group>
+</vector>

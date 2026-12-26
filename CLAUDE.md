@@ -3,8 +3,8 @@
 A fitness app that plays like a role-playing game: `walberh96/arc-rpg`, public, at
 `~/Projects/Personal/arc-rpg`. A pnpm monorepo, scaffolded on 2026-12-16; the app's first
 loop was built on 2026-12-17, and the rest on 2026-12-24 and 25: live tests, 102 workouts with a
-moving figure each, history, notices, widgets, Apple Health, the web page, the Apple Watch app and
-Android. It was called Stoke until 2026-12-17.
+moving figure each, history, notices, widgets, Apple Health, the web page, the Apple Watch app,
+Android and its watches. It was called Stoke until 2026-12-17.
 
 ## Where things are
 
@@ -21,13 +21,21 @@ Every file opens with a comment that says what it is for: read that before guess
   - `src/lib/`: `game.tsx` (today's data shared by every screen, and `act()`), `counts.ts` (what is
     counted on this phone), `outside.ts` (what leaves the app when the day changes: notices,
     widgets, watch), `live.ts` (a running timer or rest outside the app), `glance.ts` and
-    `wrist.ts` (the day in words for the widgets and the watch), `health.ts`, `words.ts`,
+    `wrist.ts` (the day in words for the widgets and the watches), `wristTalk.ts` (what a watch asks
+    the phone, over `wristLink.ts`: WatchConnectivity or Google's Data Layer), `wristTask.android.ts`
+    (the same with the app closed, started by `index.js`), `health.ts`, `words.ts`,
     `theme.ts` (the tokens of `arc-rpg.css`), `supabase.ts`. A `.web.ts` beside a file is its
     version for a browser.
   - `src/widgets/`: the widgets and the Live Activity, in React with `expo-widgets`:
     `TodayQuest.tsx` for iOS, `TodayQuest.android.tsx` for Android.
   - `targets/`: the Apple Watch app and its face, in SwiftUI. `targets/_shared/Wrist.swift` reads
-    what `src/lib/wrist.ts` writes: change the two together.
+    what `src/lib/wrist.ts` writes: change the two together, and `apps/wear`'s `Wrist.kt`.
+  - `modules/wear-link/`: the phone's end of Google's Data Layer, an Expo module for Android.
+- `apps/wear`: the watch app for Android phones (Galaxy Watch4 and later, any Wear OS 3+), Kotlin and
+  Compose, a Gradle project of its own that pnpm does not see. `Store.kt` is its side of the game,
+  `Phone.kt` the Data Layer, `Wrist.kt` what the phone sends, `QuestScreen.kt` the count,
+  `LiveService.kt` a timer or a rest with the wrist down, `Face.kt` the complication and
+  `TodayTile.kt` the tile. `day.ts` makes the day it is tested with from the phone's own code.
 - `packages/rules` (`@arc-rpg/rules`): the rules of `docs/concept.md` as plain TypeScript, with
   no build step: `scale.ts` (stats, ranks, levels), `units.ts`, `workouts.ts` (the table and
   the day's pick), `game.ts` (a character, issuing a day with decay, paying a confirmation,
@@ -61,13 +69,17 @@ pnpm lint             # ESLint with Expo's rules
 pnpm typecheck        # the app and the web page, and the rules through them
 pnpm typecheck:server # the Edge Functions, with Deno
 pnpm typecheck:watch  # the watch's Swift, without building the app
+pnpm wear             # builds the Wear OS app onto the watch or emulator that adb sees
+pnpm wear:check       # its tests, its lint (a warning fails it) and the build
+pnpm wear:day         # gives that watch a sample day, with no phone beside it (debug build)
 pnpm export:web       # the web page as files, in apps/mobile/dist
 maestro test .maestro/first-day.yaml   # the first day on the booted simulator; Metro must be up
 pnpm exec supabase migration up   # applies a new migration to the local database
 ```
 
 A push runs `.github/workflows/check.yml`: the rules, lint, types and the web export, and the server
-played end to end. `watch.yml` checks the watch's types on a Mac when its code changes.
+played end to end. `watch.yml` checks the Apple Watch's types on a Mac when its code changes, and
+`wear.yml` runs `wear:check` when `apps/wear` does.
 
 ## Rules of this project
 
@@ -100,7 +112,7 @@ played end to end. `watch.yml` checks the watch's types on a Mac when its code c
 - **The app reads its Supabase address from `apps/mobile/.env.local`**, written by
   `pnpm env:local`; it is never committed. Restart Metro after writing it. Its key is the
   publishable one (`EXPO_PUBLIC_SUPABASE_KEY`): Supabase retires `anon` and `service_role` in 2027.
-- **The watch app** is built with the phone's: `pnpm exec expo prebuild -p ios`, then the
+- **The Apple Watch app** is built with the phone's: `pnpm exec expo prebuild -p ios`, then the
   `ArcRPG` scheme in Xcode onto the pair. A new target or a new file in `targets/` needs the
   prebuild again.
 - **Android** builds with `pnpm exec expo prebuild -p android` and `./gradlew :app:assembleDebug
@@ -110,10 +122,20 @@ played end to end. `watch.yml` checks the watch's types on a Mac when its code c
   on top: a new pop-up takes `onBack`, a screen with its own way out calls `useBack`.
   A release build talks to the local server only with `android:usesCleartextTraffic="true"` put by
   hand in the generated manifest. The emulator is not kept on this Mac (it and Gradle's cache take
-  8 GB). It comes back with `sdkmanager "emulator" "system-images;android-36;default;arm64-v8a"` and
-  `avdmanager create avd -n Arc_RPG -d pixel_8 -k "system-images;android-36;default;arm64-v8a"`, both
+  8 GB). It comes back with `sdkmanager "emulator" "system-images;android-36;google_apis;arm64-v8a"` and
+  `avdmanager create avd -n Arc_RPG -d pixel_8 -k "system-images;android-36;google_apis;arm64-v8a"`, both
   in `$ANDROID_HOME/cmdline-tools/latest/bin`, and starts with `$ANDROID_HOME/emulator/emulator -avd
   Arc_RPG`.
+- **The Wear OS app** finds the phone only with the same package and the same key: its debug build
+  signs with the generated `apps/mobile/android/app/debug.keystore`, so prebuild Android first. Phone
+  and watch update apart: a new field in what the phone sends needs a default in `Wrist.kt`, and
+  `apps/wear/src/test/resources/wrist.json` made again (`node apps/wear/day.ts 2026-12-14 > …`; a test
+  of the phone's fails until it is). What a library added lately can be missing
+  on Wear OS 3 and stop the app there: try it on that emulator too. A release build of the watch talks to
+  no local server: it goes through the phone. Two emulators are joined only by hand: `tools/wear-pair` in the vault's folder of
+  the project does it and says how. The watches come back with
+  `sdkmanager "system-images;android-37.0;android-wear-signed;arm64-v8a"` (Wear OS 3 is
+  `system-images;android-30;android-wear;arm64-v8a`) and `avdmanager create avd -n Arc_RPG_Watch -d wearos_large_round -k <that image>`.
 - **When the app runs code older than the files**, Metro kept a stale copy (it happened
   twice on 2026-12-17): restart it with `--clear` (`pnpm exec expo start --port 8083
   --dev-client --clear` in `apps/mobile`) and reopen the app before debugging anything.

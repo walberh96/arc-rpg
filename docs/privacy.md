@@ -27,7 +27,11 @@ Only you can read it: the server checks every request against your account.
   leave the phone: they only offer you the minutes you already did.
 - Notifications. The phone writes them itself.
 
-The watch keeps the week's quests and a pass to the server that lasts an hour at most.
+The watch keeps the week's quests, what you count on it and a pass to the server that lasts an hour
+at most. The iPhone and the Apple Watch pass them to each other. On Android, Google Play services
+carries them between the phone and the watch: over Bluetooth when they are near each other, and
+otherwise through Google's servers, [end-to-end
+encrypted](https://developer.android.com/training/wearables/data/overview).
 
 ## Deleting it
 

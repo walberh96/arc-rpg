@@ -64,6 +64,7 @@ enum Answer {
     wrist = try? JSONDecoder().decode(Wrist.self, from: Data(json.utf8)) // an empty one: nobody is signed in on the phone
     Kept.write("wrist", wrist)
     WidgetCenter.shared.reloadAllTimelines()
+    Task { await retry() } // what the phone confirmed without signal: this watch may have some
   }
 
   /// The phone's answer, or nil when it is not near or takes too long: opening its app behind can.

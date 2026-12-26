@@ -1,0 +1,22 @@
+# The Android watch's app must build, with its tests and lint clean. Only when its code changes: nothing else can break it,
+# and the day it is tested with is held to the phone's by check.yml.
+name: Wear
+on:
+  push:
+    branches: [main]
+    paths: [apps/wear/**, .github/workflows/wear.yml]
+  pull_request:
+    paths: [apps/wear/**, .github/workflows/wear.yml]
+permissions:
+  contents: read
+
+jobs:
+  wear:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+        working-directory: apps/wear

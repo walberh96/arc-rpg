@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Black from the first frame, with the mark while it opens: what a watch's screen wants. -->
+<resources>
+  <color name="ground">#0b1326</color>
+  <style name="Watch" parent="@android:style/Theme.DeviceDefault">
+    <item name="android:windowBackground">@android:color/black</item>
+  </style>
+  <style name="Watch.Start" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@android:color/black</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splash</item>
+    <item name="postSplashScreenTheme">@style/Watch</item>
+  </style>
+</resources>
